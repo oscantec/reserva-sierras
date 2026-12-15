@@ -1,67 +1,42 @@
-import { createClient } from '@supabase/supabase-js'
-
-// Vercel uses process.env without VITE_ prefix, development uses VITE_ prefix
-const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL
-const supabaseAnonKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY
-
-const supabase = createClient(supabaseUrl || '', supabaseAnonKey || '')
+import { getAdminClient, requireAdmin } from '../lib/supabase-admin.js'
+import { saveSecrets, stripSecrets } from '../lib/secrets.js'
+import { invalidateConfigCache } from '../lib/server-config.js'
 
 /**
- * 🔒 API Endpoint seguro para guardar la configuración de agua
- * Guarda tanto en la tabla site_config (para el cron) como valida los datos
+ * Guarda la configuración de agua (solo administradores).
+ * Las credenciales de Tuya van a la bóveda privada; el resto a site_config.
  */
 export default async function handler(req, res) {
-    if (req.method !== 'POST') {
-        return res.status(405).json({ error: 'Method not allowed' })
-    }
+    if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' })
+    const user = await requireAdmin(req, res)
+    if (!user) return
 
     try {
         const configData = req.body
+        if (!configData || !configData.tankConfigs) return res.status(400).json({ error: 'Invalid config data' })
 
-        // Simple validación
-        if (!configData || !configData.tankConfigs) {
-            return res.status(400).json({ error: 'Invalid config data' })
-        }
-
-        // CRÍTICO: El cron job espera credenciales en formato PLANO (legacy)
-        // Extraer credenciales de Tuya del formato anidado y agregarlas al nivel raíz
-        const flatConfig = {
-            ...configData,
-            // Formato plano para compatibilidad con cron-water-monitoring.js
+        await saveSecrets({
             tuyaAccessId: configData.tuyaConfig?.clientId || '',
             tuyaAccessSecret: configData.tuyaConfig?.clientSecret || '',
-            tuyaDeviceIdAbajo: configData.tuyaConfig?.zonaBaja?.deviceId || '',
-            tuyaDeviceIdArriba: configData.tuyaConfig?.zonaAlta?.deviceId || '',
-            tuyaDeviceIdCasa: configData.tuyaConfig?.zonaCasa?.deviceId || ''
-        }
-
-        console.log('💾 Guardando configuración con credenciales Tuya:', {
-            tuyaAccessId: flatConfig.tuyaAccessId ? '✅ Presente' : '❌ Faltante',
-            tuyaAccessSecret: flatConfig.tuyaAccessSecret ? '✅ Presente' : '❌ Faltante',
-            deviceIds: {
-                abajo: flatConfig.tuyaDeviceIdAbajo || 'N/A',
-                arriba: flatConfig.tuyaDeviceIdArriba || 'N/A',
-                casa: flatConfig.tuyaDeviceIdCasa || 'N/A'
-            }
         })
 
-        // Guardar en tabla site_config con AMBOS formatos (anidado y plano)
-        const { data, error } = await supabase
-            .from('site_config')
-            .upsert({
-                id: 1,
-                config_data: flatConfig,
-                updated_at: new Date().toISOString()
-            })
-            .select()
+        const publicPart = stripSecrets({
+            ...configData,
+            // Formato plano que usa el cron (los ID de dispositivo no son secretos)
+            tuyaDeviceIdAbajo: configData.tuyaConfig?.zonaBaja?.deviceId || '',
+            tuyaDeviceIdArriba: configData.tuyaConfig?.zonaAlta?.deviceId || '',
+            tuyaDeviceIdCasa: configData.tuyaConfig?.zonaCasa?.deviceId || '',
+        })
 
+        const admin = getAdminClient()
+        const { data: current } = await admin.from('site_config').select('config_data').eq('id', 1).maybeSingle()
+        const merged = stripSecrets({ ...(current?.config_data || {}), ...publicPart })
+        const { error } = await admin.from('site_config').upsert({ id: 1, config_data: merged, updated_at: new Date().toISOString() })
         if (error) throw error
-
-        console.log('✅ Configuración guardada exitosamente')
-        return res.status(200).json({ success: true, data })
-
+        invalidateConfigCache()
+        return res.status(200).json({ success: true })
     } catch (error) {
-        console.error('❌ Error saving config:', error)
-        return res.status(500).json({ error: error.message })
+        console.error('Error saving water config:', error.message)
+        return res.status(500).json({ error: 'No se pudo guardar la configuración' })
     }
 }

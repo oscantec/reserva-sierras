@@ -1,10 +1,4 @@
-import { createClient } from '@supabase/supabase-js'
-
-// Vercel uses process.env without VITE_ prefix, development uses VITE_ prefix
-const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL
-const supabaseAnonKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY
-
-const supabase = createClient(supabaseUrl || '', supabaseAnonKey || '')
+import { getAdminClient, requireAdmin } from '../lib/supabase-admin.js'
 
 /**
  * API endpoint para guardar y obtener datos históricos de agua
@@ -13,13 +7,15 @@ const supabase = createClient(supabaseUrl || '', supabaseAnonKey || '')
  */
 
 export default async function handler(req, res) {
+    const supabase = getAdminClient()
     if (req.method === 'GET') {
         // Obtener histórico de mediciones
         try {
-            const { zone, days = 7 } = req.query
+            const { zone } = req.query
+            const days = Math.min(Math.max(parseInt(req.query.days || '7', 10) || 7, 1), 90)
 
             const startDate = new Date()
-            startDate.setDate(startDate.getDate() - parseInt(days))
+            startDate.setDate(startDate.getDate() - days)
 
             let query = supabase
                 .from('water_measurements')
@@ -50,7 +46,9 @@ export default async function handler(req, res) {
         }
 
     } else if (req.method === 'POST') {
-        // Guardar nueva medición
+        // Guardar nueva medición (solo administradores)
+        const user = await requireAdmin(req, res)
+        if (!user) return
         try {
             const { zone, level_cm, volume_m3, percentage, tank_count } = req.body
 

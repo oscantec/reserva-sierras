@@ -1,24 +1,17 @@
+import { authFetch } from './authFetch'
 // Google Sheets API using Server-side Middleware (Vite Plugin)
 // This avoids browser CORS and Authenticaiton issues by running the fetch in Node.js
 
 const API_ENDPOINT = '/api/backend-sheets'
 
 export async function fetchSheetData(sheetName) {
-    const config = JSON.parse(localStorage.getItem('casacampestre_config') || '{}')
-
-    if (!config.googleSheetsId) {
-        console.warn('Google Sheets ID not configured')
-        return null
-    }
-
     try {
-        const response = await fetch(API_ENDPOINT, {
+        const response = await authFetch(API_ENDPOINT, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify({
-                sheetId: config.googleSheetsId,
                 sheetName: sheetName
             })
         })
@@ -53,15 +46,7 @@ export async function fetchHuespedesData() {
 }
 
 // Append a new row to the Huespedes sheet (2. BH)
-export async function appendHuespedData(data) {
-    const config = JSON.parse(localStorage.getItem('casacampestre_config') || '{}')
-
-    if (!config.googleSheetsId) {
-        console.warn('Google Sheets ID not configured')
-        return null
-    }
-
-    const sheetName = config.sheetNameHuespedes || '2. BH'
+export async function appendHuespedData(data, codigoUnico) {
 
     try {
         const response = await fetch('/api/backend-sheets-append', {
@@ -70,8 +55,7 @@ export async function appendHuespedData(data) {
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify({
-                sheetId: config.googleSheetsId,
-                sheetName: sheetName,
+                codigoUnico,
                 rowData: [
                     data.noReserva || '',
                     data.plataforma || '',
@@ -103,4 +87,17 @@ export async function appendHuespedData(data) {
         console.error('Error appending huesped data:', error)
         throw error
     }
+}
+
+// Verifica UNA reserva en el servidor (número + código único). Devuelve null si no existe.
+export async function lookupReserva(noReserva, codigo) {
+    const response = await fetch('/api/reserva-lookup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ noReserva, codigo })
+    })
+    if (response.status === 404) return null
+    if (!response.ok) throw new Error(`Server Error: ${response.status}`)
+    const result = await response.json()
+    return result.found ? result.reserva : null
 }

@@ -1,11 +1,6 @@
 import { TuyaContext } from '@tuya/tuya-connector-nodejs'
-import { createClient } from '@supabase/supabase-js'
-
-// Vercel uses process.env without VITE_ prefix, development uses VITE_ prefix
-const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL
-const supabaseAnonKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY
-
-const supabase = createClient(supabaseUrl || '', supabaseAnonKey || '')
+import { getAdminClient } from '../lib/supabase-admin.js'
+import { getSecrets } from '../lib/secrets.js'
 
 const TUYA_API_REGION = 'https://openapi.tuyaus.com'
 
@@ -80,21 +75,12 @@ function calculateMaxCubicVolume(height, length, width) {
  */
 export default async function handler(req, res) {
     // 🔒 SEGURIDAD: Verificar secreto del cron job
-    const providedSecret = req.query.secret || req.headers['x-cron-secret']
+    const bearer = (req.headers.authorization || '').replace(/^Bearer /, '')
+    const providedSecret = req.query.secret || req.headers['x-cron-secret'] || bearer
     const expectedSecret = process.env.CRON_SECRET
 
-    console.log('🔐 Verificando autorización:', {
-        provided: providedSecret ? `${providedSecret.substring(0, 10)}...` : 'MISSING',
-        expected: expectedSecret ? `${expectedSecret.substring(0, 10)}...` : 'NOT_SET',
-        match: providedSecret === expectedSecret
-    })
-
-    // ⚠️ ADVERTENCIA: Si no hay CRON_SECRET configurado, solo logueamos warning
-    // pero permitimos que el cron funcione (para evitar errores de deploy inicial)
     if (!expectedSecret) {
-        console.warn('⚠️ CRON_SECRET no configurado. El cron job está funcionando sin protección.')
-        console.warn('   Ve a Vercel → Settings → Environment Variables y agrega CRON_SECRET')
-        // Continuamos ejecutando el cron (temporalmente hasta que configuren el secret)
+        return res.status(500).json({ error: 'CRON_SECRET no configurado' })
     }
 
     // Si CRON_SECRET está configurado, exigimos que coincida
@@ -107,6 +93,7 @@ export default async function handler(req, res) {
 
     try {
         // 1. Obtener configuración desde Supabase
+        const supabase = getAdminClient()
         const { data: siteConfig } = await supabase
             .from('site_config')
             .select('config_data')  // <-- Corrected column name
@@ -120,8 +107,9 @@ export default async function handler(req, res) {
         const config = siteConfig.config_data
 
         // 2. Extraer credenciales Tuya usando la estructura plana
-        const clientId = process.env.TUYA_CLIENT_ID || config.tuyaAccessId
-        const clientSecret = process.env.TUYA_CLIENT_SECRET || config.tuyaAccessSecret
+        const secrets = await getSecrets()
+        const clientId = secrets.tuyaAccessId
+        const clientSecret = secrets.tuyaAccessSecret
 
         if (!clientId || !clientSecret) {
             return res.status(400).json({ error: 'Tuya credentials missing in config' })
@@ -222,9 +210,6 @@ export default async function handler(req, res) {
 
     } catch (error) {
         console.error('Error in water monitoring cron:', error)
-        return res.status(500).json({
-            success: false,
-            error: error.message
-        })
+        return res.status(500).json({ success: false, error: 'Error en el monitoreo' })
     }
 }

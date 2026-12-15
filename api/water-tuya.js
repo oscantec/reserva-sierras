@@ -1,5 +1,6 @@
 import { TuyaContext } from '@tuya/tuya-connector-nodejs'
 import { getServerConfig } from '../lib/server-config.js'
+import { requireAdmin } from '../lib/supabase-admin.js'
 
 /**
  * API endpoint para conectarse a sensores Tuya ultrasónicos
@@ -10,9 +11,9 @@ import { getServerConfig } from '../lib/server-config.js'
 export default async function handler(req, res) {
     // Configuración CORS
     res.setHeader('Access-Control-Allow-Credentials', true)
-    res.setHeader('Access-Control-Allow-Origin', '*')
+    res.setHeader('Access-Control-Allow-Origin', 'https://reservadelassierras.com')
     res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,PATCH,DELETE,POST,PUT')
-    res.setHeader('Access-Control-Allow-Headers', 'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version')
+    res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type')
 
     if (req.method === 'OPTIONS') {
         res.status(200).end()
@@ -23,16 +24,19 @@ export default async function handler(req, res) {
         return res.status(405).json({ success: false, error: 'Método no permitido' })
     }
 
+    const user = await requireAdmin(req, res)
+    if (!user) return
+
     try {
         const config = await getServerConfig()
 
         // deviceIds puede venir del cliente o armarse desde la config guardada
-        const deviceIds = req.query.deviceIds
-            || [config.tuyaDeviceIdAbajo, config.tuyaDeviceIdArriba, config.tuyaDeviceIdCasa].filter(Boolean).join(',')
+        // Solo los sensores configurados de la finca
+        const deviceIds = [config.tuyaDeviceIdAbajo, config.tuyaDeviceIdArriba, config.tuyaDeviceIdCasa].filter(Boolean).join(',')
 
         // Credenciales: primero variables de entorno (si existen), si no, la config de Supabase
-        const clientId = process.env.TUYA_CLIENT_ID || config.tuyaAccessId
-        const clientSecret = process.env.TUYA_CLIENT_SECRET || config.tuyaAccessSecret
+        const clientId = config.tuyaAccessId
+        const clientSecret = config.tuyaAccessSecret
 
         if (!clientId || !clientSecret) {
             return res.status(500).json({
@@ -81,7 +85,6 @@ export default async function handler(req, res) {
                         liquidLevelPercent: percentData ? percentData.value : null,
                         liquidDepth: depthData ? depthData.value : null,
                         liquidDepthMax: depthMaxData ? depthMaxData.value : null,
-                        rawData: statusResponse.result
                     })
 
                     console.log(`✅ Sensor ${deviceId}: ${percentData?.value}%`)
@@ -115,7 +118,7 @@ export default async function handler(req, res) {
         console.error('❌ Error en water-tuya API:', error)
         return res.status(500).json({
             success: false,
-            error: `Tuya API error: ${error.message}`
+            error: 'No se pudo consultar los sensores'
         })
     }
 }

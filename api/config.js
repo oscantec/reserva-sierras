@@ -1,10 +1,6 @@
-import { createClient } from '@supabase/supabase-js'
-
-// Vercel uses process.env without VITE_ prefix, development uses VITE_ prefix
-const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL
-const supabaseAnonKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY
-
-const supabase = createClient(supabaseUrl || '', supabaseAnonKey || '')
+import { getAdminClient, requireAdmin } from '../lib/supabase-admin.js'
+import { stripSecrets, splitSecrets, saveSecrets, secretsStatus } from '../lib/secrets.js'
+import { invalidateConfigCache } from '../lib/server-config.js'
 
 /**
  * Hace merge profundo de dos objetos.
@@ -14,107 +10,62 @@ const supabase = createClient(supabaseUrl || '', supabaseAnonKey || '')
 function deepMerge(target, source) {
     if (!target) return source
     if (!source) return target
-
     const result = { ...target }
-
     for (const key in source) {
         const sourceValue = source[key]
         const targetValue = result[key]
-
-        // Ignorar valores null/undefined para no borrar datos existentes
-        if (sourceValue === null || sourceValue === undefined) {
-            continue
-        }
-
-        // Si es un objeto (no array), hacer merge recursivo
-        if (typeof sourceValue === 'object' && !Array.isArray(sourceValue) && sourceValue !== null) {
-            if (typeof targetValue === 'object' && !Array.isArray(targetValue) && targetValue !== null) {
-                result[key] = deepMerge(targetValue, sourceValue)
-            } else {
-                result[key] = sourceValue
-            }
+        if (sourceValue === null || sourceValue === undefined) continue
+        if (typeof sourceValue === 'object' && !Array.isArray(sourceValue)) {
+            result[key] = (typeof targetValue === 'object' && targetValue !== null && !Array.isArray(targetValue))
+                ? deepMerge(targetValue, sourceValue)
+                : sourceValue
         } else {
-            // Para valores primitivos y arrays, reemplazar directamente
             result[key] = sourceValue
         }
     }
-
     return result
 }
 
 export default async function handler(req, res) {
-    // Basic CORS
-    res.setHeader('Access-Control-Allow-Origin', '*')
+    res.setHeader('Access-Control-Allow-Origin', 'https://reservadelassierras.com')
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type')
-
-    if (req.method === 'OPTIONS') {
-        return res.status(200).end()
-    }
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization')
+    if (req.method === 'OPTIONS') return res.status(200).end()
 
     if (req.method === 'GET') {
         try {
             res.setHeader('Cache-Control', 'no-store, max-age=0')
-            // Get the first row from site_config table
-            const { data, error } = await supabase
-                .from('site_config')
-                .select('config_data')
-                .eq('id', 1)
-                .single()
-
-            if (error) {
-                if (error.code === 'PGRST116') {
-                    // Item not found, return empty object
-                    return res.status(200).json({})
-                }
-                throw error
-            }
-
-            return res.status(200).json(data.config_data || {})
+            const { data, error } = await getAdminClient().from('site_config').select('config_data').eq('id', 1).maybeSingle()
+            if (error) throw error
+            // La configuración pública NUNCA incluye credenciales; solo si están configuradas.
+            const config = stripSecrets(data?.config_data || {})
+            config.secretsStatus = await secretsStatus()
+            return res.status(200).json(config)
         } catch (error) {
-            console.error('Error fetching config:', error)
+            console.error('Error fetching config:', error.message)
             return res.status(500).json({ error: 'Failed to fetch config' })
         }
     }
 
     if (req.method === 'POST') {
+        const user = await requireAdmin(req, res)
+        if (!user) return
         try {
-            const newConfig = req.body
+            const body = req.body || {}
+            delete body.secretsStatus
+            const { publicConfig, secrets } = splitSecrets(body)
+            await saveSecrets(secrets)
 
-            // 1. PRIMERO: Obtener la configuración actual de Supabase
-            const { data: currentData, error: fetchError } = await supabase
-                .from('site_config')
-                .select('config_data')
-                .eq('id', 1)
-                .single()
-
-            if (fetchError && fetchError.code !== 'PGRST116') {
-                console.error('Error fetching current config:', fetchError)
-                throw fetchError
-            }
-
-            const currentConfig = currentData?.config_data || {}
-
-            console.log('📥 Config actual:', Object.keys(currentConfig).length, 'campos')
-            console.log('📤 Config nueva:', Object.keys(newConfig).length, 'campos')
-
-            // 2. MERGE: Combinar config actual con nuevos valores
-            // Esto preserva campos existentes que no se están actualizando
-            const mergedConfig = deepMerge(currentConfig, newConfig)
-
-            console.log('🔀 Config merged:', Object.keys(mergedConfig).length, 'campos')
-
-            // 3. Guardar el resultado del merge
-            const { error: saveError } = await supabase
-                .from('site_config')
-                .upsert({ id: 1, config_data: mergedConfig, updated_at: new Date() })
-
+            const admin = getAdminClient()
+            const { data: current, error: fetchError } = await admin.from('site_config').select('config_data').eq('id', 1).maybeSingle()
+            if (fetchError) throw fetchError
+            const merged = stripSecrets(deepMerge(current?.config_data || {}, publicConfig))
+            const { error: saveError } = await admin.from('site_config').upsert({ id: 1, config_data: merged, updated_at: new Date() })
             if (saveError) throw saveError
-
-            console.log('✅ Config guardada exitosamente con merge')
+            invalidateConfigCache()
             return res.status(200).json({ success: true })
         } catch (error) {
-            console.error('Error saving config:', error)
+            console.error('Error saving config:', error.message)
             return res.status(500).json({ error: 'Failed to save config' })
         }
     }

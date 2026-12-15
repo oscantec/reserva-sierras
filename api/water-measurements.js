@@ -1,24 +1,22 @@
-import { createClient } from '@supabase/supabase-js'
-
-// Vercel uses process.env without VITE_ prefix, development uses VITE_ prefix
-const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL
-const supabaseAnonKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY
-
-const supabase = createClient(supabaseUrl || '', supabaseAnonKey || '')
+import { getAdminClient, requireAdmin } from '../lib/supabase-admin.js'
 
 export default async function handler(req, res) {
     // CORS
     res.setHeader('Access-Control-Allow-Credentials', true)
-    res.setHeader('Access-Control-Allow-Origin', '*')
+    res.setHeader('Access-Control-Allow-Origin', 'https://reservadelassierras.com')
     res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,POST')
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type')
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization')
 
     if (req.method === 'OPTIONS') {
         return res.status(200).end()
     }
 
+    const supabase = getAdminClient()
+
     if (req.method === 'POST') {
-        // Guardar nueva medición
+        // Guardar nueva medición (solo administradores)
+        const user = await requireAdmin(req, res)
+        if (!user) return
         try {
             const { zone, volume_m3, percentage, tuya_percent, level_cm, timestamp: requestTimestamp } = req.body
 
@@ -67,9 +65,9 @@ export default async function handler(req, res) {
     if (req.method === 'GET') {
         // Obtener mediciones históricas
         try {
-            const { days = 7 } = req.query
+            const days = Math.min(Math.max(parseInt(req.query.days || '7', 10) || 7, 1), 90)
             const since = new Date()
-            since.setDate(since.getDate() - parseInt(days))
+            since.setDate(since.getDate() - days)
 
             const { data, error } = await supabase
                 .from('water_measurements')

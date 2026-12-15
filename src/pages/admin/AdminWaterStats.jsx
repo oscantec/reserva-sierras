@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { authFetch } from '../../utils/authFetch'
 import { processZoneDataFromPercent, computeZoneGrouped, geomMaxPerTank } from '../../utils/waterCalculations'
 import { getTuyaCredentials } from '../../utils/tuyaConfig'
 
@@ -143,7 +144,7 @@ export default function AdminWaterStats() {
     const saveRealConfigToSupabase = async () => {
         setSavingReal(true)
         try {
-            const res = await fetch('/api/config', {
+            const res = await authFetch('/api/config', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ realTanksConfig: { __v: REAL_CONFIG_VERSION, zones: realConfig } })
@@ -270,7 +271,7 @@ export default function AdminWaterStats() {
 
             console.log('🔍 Consultando sensores Tuya...', { deviceIds })
 
-            const response = await fetch(`/api/water-tuya?deviceIds=${deviceIds}`)
+            const response = await authFetch('/api/water-tuya')
             const data = await response.json()
 
             console.log('✅ Respuesta de Tuya:', data)
@@ -320,7 +321,7 @@ export default function AdminWaterStats() {
     // Esto evita problemas con configuraciones locales diferentes entre dispositivos
     const saveMeasurement = async (zone, data, tuyaPercent) => {
         try {
-            await fetch('/api/water-measurements', {
+            await authFetch('/api/water-measurements', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({

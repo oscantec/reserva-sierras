@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { authFetch } from '../../utils/authFetch'
 
 /**
  * Componente para configurar dimensiones de tanques y credenciales API de Tuya
@@ -49,6 +50,7 @@ export default function AdminWaterConfig() {
 
     const [saving, setSaving] = useState(false)
     const [saved, setSaved] = useState(false)
+    const [secretsStatus, setSecretsStatus] = useState({})
 
     // Cargar configuración desde API (Supabase) primero
     useEffect(() => {
@@ -59,12 +61,11 @@ export default function AdminWaterConfig() {
                 if (response.ok) {
                     const data = await response.json()
 
-                    // Cargar configuración de Tuya
-                    if (data.tuyaAccessId) {
+                    // Credenciales: solo sabemos si están guardadas (viven en el servidor)
+                    setSecretsStatus(data.secretsStatus || {})
+                    {
                         setTuyaConfig(prev => ({
                             ...prev,
-                            clientId: data.tuyaAccessId || prev.clientId,
-                            clientSecret: data.tuyaAccessSecret || prev.clientSecret,
                             zonaBaja: { deviceId: data.tuyaDeviceIdAbajo || prev.zonaBaja.deviceId },
                             zonaAlta: { deviceId: data.tuyaDeviceIdArriba || prev.zonaAlta.deviceId },
                             zonaCasa: { deviceId: data.tuyaDeviceIdCasa || prev.zonaCasa.deviceId }
@@ -106,37 +107,21 @@ export default function AdminWaterConfig() {
 
         // Guardar en Supabase
         try {
-            // First, get credentials if we need to call an API. 
-            // Or use direct update if we have supabase client.
-            // Using a simple fetch to a dedicated api endpoint is safer if we want to keep logic bundled,
-            // but here we might not have an endpoint. Let's try to use the supabase client directly if available
-            // or create a simple update function.
-
-            // Assuming we can use a helper or direct fetch to an endpoint.
-            // Since we don't have a specific endpoint for saving config shown in file list, 
-            // we will create/use an API route or assume supabase client is available contextually, 
-            // BUT given current files, let's look for a generic "save config" mechanism.
-            // The file `api/cron-water-monitoring.js` reads from `site_config` table, ID 1.
-
-            // We'll calculate totals for the dashboard summary before saving if needed, but not required here.
-
-            // Let's call a new API endpoint we'll create or just use standard fetch to update
-            // For now, we'll try to use `fetch('/api/update-config'...)` if it existed, but it doesn't.
-            // So we will use the Supabase client directly in the component if we import it, 
-            // OR we'll fallback to a fetch that we know works or create one.
-
-            // Actually, best approach: Update site_config table directly via API to avoid exposing keys incorrectly?
-            // No, we already use supabase-js in other parts. Let's import createClient or use a custom endpoint.
-
-            await fetch('/api/save-water-config', {
+            const response = await authFetch('/api/save-water-config', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(newConfig)
             })
-
+            if (!response.ok) throw new Error('respuesta ' + response.status)
+            if (tuyaConfig.clientId || tuyaConfig.clientSecret) {
+                setSecretsStatus(prev => ({ ...prev, tuyaAccessId: prev.tuyaAccessId || !!tuyaConfig.clientId, tuyaAccessSecret: prev.tuyaAccessSecret || !!tuyaConfig.clientSecret }))
+                setTuyaConfig(prev => ({ ...prev, clientId: '', clientSecret: '' }))
+            }
         } catch (error) {
             console.error('Error syncing config to server:', error)
-            // Non-blocking error for user but logged
+            alert('⚠️ No se pudo guardar. Verifica que tu sesión de administrador siga activa.')
+            setSaving(false)
+            return
         }
 
         setSaving(false)
@@ -197,7 +182,7 @@ export default function AdminWaterConfig() {
                                 value={tuyaConfig.clientId}
                                 onChange={(e) => updateTuyaConfig('clientId', e.target.value)}
                                 className="w-full px-4 py-2 border border-border-card rounded-lg focus:ring-2 focus:ring-primary"
-                                placeholder="Ingresa tu Client ID de Tuya"
+                                placeholder={secretsStatus.tuyaAccessId ? "✓ Guardado de forma segura. Escribe solo para reemplazarlo" : "Ingresa tu Client ID de Tuya"}
                             />
                         </div>
                         <div>
@@ -209,7 +194,7 @@ export default function AdminWaterConfig() {
                                 value={tuyaConfig.clientSecret}
                                 onChange={(e) => updateTuyaConfig('clientSecret', e.target.value)}
                                 className="w-full px-4 py-2 border border-border-card rounded-lg focus:ring-2 focus:ring-primary"
-                                placeholder="Ingresa tu Client Secret de Tuya"
+                                placeholder={secretsStatus.tuyaAccessSecret ? "✓ Guardado de forma segura. Escribe solo para reemplazarlo" : "Ingresa tu Client Secret de Tuya"}
                             />
                         </div>
                     </div>

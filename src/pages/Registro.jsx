@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
-import { fetchReservasData, appendHuespedData } from '../utils/googleSheets'
+import { lookupReserva, appendHuespedData } from '../utils/googleSheets'
 import PageHeader from '../components/PageHeader'
 
 // Lista de países con Colombia primero
@@ -151,36 +151,13 @@ export default function CheckIn() {
         setReservaValidada(null)
 
         try {
-            const reservas = await fetchReservasData()
-            // Buscar reserva por No Reserva Y Código Único
-            const reserva = reservas?.find(r => {
-                const id = r['No Reserva'] || r['no_reserva'] || r['ID'] || r['id'] || ''
-                const codigo = r['Código Único'] || r['Codigo Unico'] || r['codigo_unico'] || r['CodigoUnico'] || ''
-                const matchId = id.toString().toLowerCase().trim() === noReserva.toLowerCase().trim()
-                const matchCodigo = codigo.toString().trim() === codigoUnico.trim()
-                return matchId && matchCodigo
-            })
+            const reserva = await lookupReserva(noReserva.trim(), codigoUnico.trim())
 
             if (reserva) {
-                // Extraer fechas de la reserva
-                const fechaReserva = reserva['Fecha Reserva'] || ''
-                const partes = fechaReserva.toString().split('→')
-                const checkIn = partes[0]?.trim() || reserva['Fecha Inicio'] || '-'
-                const checkOut = partes[1]?.trim() || reserva['Fecha Salida'] || '-'
-                const plataformaReserva = reserva['Plataforma'] || 'Directa'
-
-                // Extraer número de huéspedes de la base de datos
-                const numHuespedes = parseInt(reserva['Huéspedes'] || reserva['Huespedes'] || reserva['Personas'] || reserva['No Personas'] || reserva['Guests'] || reserva['guests'] || '1') || 1
-
-                console.log('✅ Reserva encontrada:', {
-                    noReserva,
-                    codigoUnico,
-                    checkIn,
-                    checkOut,
-                    plataforma: plataformaReserva,
-                    huespedes: numHuespedes,
-                    rawReserva: reserva
-                })
+                const checkIn = reserva.checkIn || '-'
+                const checkOut = reserva.checkOut || '-'
+                const plataformaReserva = reserva.plataforma || 'Directa'
+                const numHuespedes = reserva.huespedes || 1
 
                 setReservaValidada({
                     noReserva: noReserva,
@@ -188,7 +165,7 @@ export default function CheckIn() {
                     checkIn,
                     checkOut,
                     plataforma: plataformaReserva,
-                    cliente: reserva['Nombre'] || '',
+                    cliente: reserva.cliente || '',
                     huespedes: numHuespedes
                 })
                 setPlataforma(plataformaReserva)
@@ -250,7 +227,7 @@ export default function CheckIn() {
                 edad: edad,
                 documento: documentoCompleto,
                 fechaRegistro: fechaRegistro
-            })
+            }, codigoUnico.trim())
             console.log('✅ Huésped principal registrado:', resultPrincipal)
 
             // Registrar acompañantes
@@ -270,7 +247,7 @@ export default function CheckIn() {
                         edad: acomp.edad || '',
                         documento: '-',
                         fechaRegistro: fechaRegistro
-                    })
+                    }, codigoUnico.trim())
                     console.log(`✅ Acompañante ${i + 1} registrado:`, resultAcomp)
                 }
             }

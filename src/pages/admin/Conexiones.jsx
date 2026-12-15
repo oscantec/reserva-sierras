@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { authFetch } from '../../utils/authFetch'
 
 // Paleta compartida de verdes para ajustes visuales
 const ALLOWED_COLORS = [
@@ -163,7 +164,7 @@ export default function Conexiones() {
     const handleSave = async () => {
         // IMPORTANT: Save to API (Supabase) FIRST for persistence
         try {
-            const response = await fetch('/api/config', {
+            const response = await authFetch('/api/config', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(config)
@@ -171,7 +172,8 @@ export default function Conexiones() {
             if (response.ok) {
                 console.log('✅ Config saved to Supabase')
                 // Only sync to localStorage after successful API save
-                localStorage.setItem('casacampestre_config', JSON.stringify(config))
+                const { googlePrivateKey, googleServiceAccountEmail, tuyaAccessId, tuyaAccessSecret, sessionSecret, ...safe } = config
+                localStorage.setItem('casacampestre_config', JSON.stringify(safe))
                 setSaved(true)
                 setTimeout(() => setSaved(false), 3000)
             } else {
@@ -179,9 +181,7 @@ export default function Conexiones() {
             }
         } catch (error) {
             console.error('❌ Error saving to Supabase:', error)
-            // Fallback: save to localStorage but warn user
-            localStorage.setItem('casacampestre_config', JSON.stringify(config))
-            alert('⚠️ Los cambios se guardaron localmente pero NO en la nube. Verifica tu conexión a internet.')
+            alert('⚠️ No se pudieron guardar los cambios. Verifica que tu sesión de administrador siga activa e intenta de nuevo.')
         }
     }
 
@@ -480,7 +480,7 @@ export default function Conexiones() {
                                 type="password"
                                 value={config.sessionSecret}
                                 onChange={(e) => handleChange('sessionSecret', e.target.value)}
-                                placeholder="Token de sesión secreto"
+                                placeholder={config.secretsStatus?.sessionSecret ? '✓ Guardada de forma segura. Escribe solo si quieres reemplazarla' : 'Token de sesión secreto'}
                                 className="w-full px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-surface-dark text-slate-900 dark:text-white focus:ring-2 focus:ring-primary focus:border-primary text-sm font-mono"
                             />
                         </div>
@@ -515,7 +515,7 @@ export default function Conexiones() {
                                 type="email"
                                 value={config.googleServiceAccountEmail}
                                 onChange={(e) => handleChange('googleServiceAccountEmail', e.target.value)}
-                                placeholder="cuenta@proyecto.iam.gserviceaccount.com"
+                                placeholder={config.secretsStatus?.googleServiceAccountEmail ? '✓ Guardada de forma segura. Escribe solo si quieres reemplazarla' : 'cuenta@proyecto.iam.gserviceaccount.com'}
                                 className="w-full px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-surface-dark text-slate-900 dark:text-white focus:ring-2 focus:ring-primary focus:border-primary text-sm"
                             />
                         </div>
@@ -531,7 +531,7 @@ export default function Conexiones() {
                             <textarea
                                 value={config.googlePrivateKey}
                                 onChange={(e) => handleChange('googlePrivateKey', e.target.value)}
-                                placeholder="-----BEGIN PRIVATE KEY-----..."
+                                placeholder={config.secretsStatus?.googlePrivateKey ? '✓ Guardada de forma segura. Escribe solo si quieres reemplazarla' : '-----BEGIN PRIVATE KEY-----...'}
                                 rows={4}
                                 className="w-full px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-surface-dark text-slate-900 dark:text-white focus:ring-2 focus:ring-primary focus:border-primary text-sm font-mono resize-none"
                             />
@@ -625,7 +625,7 @@ export default function Conexiones() {
                                 type="text"
                                 value={config.tuyaAccessId || ''}
                                 onChange={(e) => handleChange('tuyaAccessId', e.target.value)}
-                                placeholder="Access ID de Tuya IoT Platform"
+                                placeholder={config.secretsStatus?.tuyaAccessId ? '✓ Guardada de forma segura. Escribe solo si quieres reemplazarla' : 'Access ID de Tuya IoT Platform'}
                                 className="w-full px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-surface-dark text-slate-900 dark:text-white focus:ring-2 focus:ring-primary focus:border-primary text-sm font-mono"
                             />
                         </div>
@@ -642,7 +642,7 @@ export default function Conexiones() {
                                 type="password"
                                 value={config.tuyaAccessSecret || ''}
                                 onChange={(e) => handleChange('tuyaAccessSecret', e.target.value)}
-                                placeholder="Access Secret de Tuya IoT Platform"
+                                placeholder={config.secretsStatus?.tuyaAccessSecret ? '✓ Guardada de forma segura. Escribe solo si quieres reemplazarla' : 'Access Secret de Tuya IoT Platform'}
                                 className="w-full px-4 py-3 border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-surface-dark text-slate-900 dark:text-white focus:ring-2 focus:ring-primary focus:border-primary text-sm font-mono"
                             />
                         </div>

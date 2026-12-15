@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { fetchReservasData } from '../utils/googleSheets'
+import { lookupReserva } from '../utils/googleSheets'
 import qrImage from '/src/images/QR RS.png'
 import { DEFAULT_CONFIG } from '../utils/config'
 
@@ -106,64 +106,18 @@ export default function PaymentSection() {
         setValidationError('')
 
         try {
-            // Fetch real data from Google Sheets
-            const data = await fetchReservasData()
-
-            if (!data || data.length === 0) {
-                setValidationError('No se pudo conectar con la base de datos.')
+            const found = await lookupReserva(trimmedRef, trimmedCodigo)
+            if (!found) {
+                setValidationError('Reserva no encontrada o código incorrecto.')
                 setIsValidating(false)
                 return
             }
-
-            // Data is an array of objects where each key is a column header
-            const headers = Object.keys(data[0] || {})
-
-            // Find the keys that match our expected column names (case-insensitive)
-            const findKey = (searchTerms) => {
-                return headers.find(h => {
-                    const lower = h.toLowerCase()
-                    return searchTerms.some(term => lower.includes(term))
-                })
-            }
-
-            const idKey = findKey(['id', 'referencia', 'reserva'])
-            const clienteKey = findKey(['cliente', 'nombre', 'huesped', 'huésped'])
-            const totalKey = findKey(['total', 'valor'])
-            const abonoKey = findKey(['abono', 'pago', 'anticipo', 'deposito', 'depósito'])
-            const estadoKey = findKey(['estado', 'status'])
-            const codigoUnicoKey = findKey(['codigo unico', 'código único', 'codigounico', 'códigounico', 'codigo_unico', 'código_único', 'unico', 'único'])
-
-            // Search for the reservation by ID first
-            const normalizedRef = trimmedRef.toUpperCase()
-            const normalizedCodigo = trimmedCodigo.toUpperCase()
-
-            const foundRow = data.find(row => {
-                const rowId = String(row[idKey] || '').trim().toUpperCase()
-                return rowId === normalizedRef
-            })
-
-            if (!foundRow) {
-                setValidationError('Reserva no encontrada.')
-                setIsValidating(false)
-                return
-            }
-
-            // Now validate the Codigo Unico
-            const rowCodigo = String(foundRow[codigoUnicoKey] || '').trim().toUpperCase()
-
-            if (rowCodigo !== normalizedCodigo) {
-                setValidationError('Código de acceso incorrecto.')
-                setIsValidating(false)
-                return
-            }
-
-            // Both validated! Build reservation object
             const reservation = {
-                id: foundRow[idKey] || trimmedRef,
-                cliente: foundRow[clienteKey] || 'Cliente',
-                total: parseFloat(String(foundRow[totalKey] || '0').replace(/[^0-9.-]/g, '')) || 0,
-                abono: parseFloat(String(foundRow[abonoKey] || '0').replace(/[^0-9.-]/g, '')) || 0,
-                estado: foundRow[estadoKey] || 'Pendiente'
+                id: found.noReserva || trimmedRef,
+                cliente: found.cliente || 'Cliente',
+                total: found.total || 0,
+                abono: found.abono || 0,
+                estado: found.estado || 'Pendiente'
             }
 
             setValidatedReservation(reservation)

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { authFetch } from '../../utils/authFetch'
 
 const CONFIG_KEY = 'casacampestre_config'
 
@@ -861,7 +862,7 @@ export default function AdminContenido() {
             })
 
             // Guardar en Supabase
-            const response = await fetch('/api/config', {
+            const response = await authFetch('/api/config', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(updated)
