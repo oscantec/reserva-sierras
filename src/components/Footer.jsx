@@ -36,7 +36,7 @@ export default function Footer() {
                 </nav>
                 <div className="sierra-footer__meta">
                     <span>{copyright}</span>
-                    <span className="sierra-footer__powered">Desarrollado por <span className="sierra-footer__nc"><img src={nextLogo} alt="NextCan" width="67" height="20" loading="lazy" /></span></span>
+                    <span className="sierra-footer__powered">Powered by <span className="sierra-footer__nc"><img src={nextLogo} alt="NextCan" width="80" height="24" /></span></span>
                 </div>
             </div>
         </footer>

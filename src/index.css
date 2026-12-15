@@ -803,7 +803,7 @@ button:disabled { cursor: not-allowed; }
 .sierra-footer__meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; padding-top: 24px; border-top: 1px solid rgba(239, 232, 220, .12); font-size: 13px; color: rgba(239, 232, 220, .5); }
 .sierra-footer__powered { display: inline-flex; align-items: center; gap: 10px; }
 .sierra-footer__nc { display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 999px; background: #fff; }
-.sierra-footer__nc img { height: 20px; width: auto; }
+.sierra-footer__nc img { height: 24px; width: auto; }
 
 /* --- Encabezado de cada página --- */
 .reservas-page .page-heading, .guide-page .page-heading { padding-bottom: 1.25rem; }
@@ -876,3 +876,37 @@ button:disabled { cursor: not-allowed; }
   .guide-page .guide-flow__section h2 { font-size: 26px !important; }
 }
 .sierra-nav { border-bottom: 1px solid rgba(239, 232, 220, .08); }
+
+/* --- Panel de administración: mismo estilo Sierra (bosque, mango, Archivo) --- */
+.admin-shell, .admin-login {
+  background: radial-gradient(ellipse at 80% 0%, rgba(47, 74, 56, .55), transparent 55%), #0f1d16 !important;
+  font-family: "Archivo", system-ui, sans-serif;
+  color: #efe8dc !important;
+}
+.admin-shell h1, .admin-shell h2, .admin-shell h3, .admin-login h1 { font-family: "Archivo", system-ui, sans-serif; font-stretch: 125%; font-weight: 400; letter-spacing: -.02em; }
+.admin-shell .admin-sidebar { background: #16291f !important; border-color: rgba(239, 232, 220, .08) !important; backdrop-filter: none !important; }
+.admin-shell .admin-topbar, .admin-shell .admin-mobile-nav { background: rgba(22, 41, 31, .92) !important; border-color: rgba(239, 232, 220, .08) !important; }
+.admin-shell .admin-brand img { height: 44px; width: auto; filter: brightness(0) invert(.94); }
+.admin-shell .admin-sidebar nav a, .admin-shell .admin-sidebar nav button { border-radius: 12px; color: rgba(239, 232, 220, .78) !important; }
+.admin-shell .admin-sidebar nav a:hover, .admin-shell .admin-sidebar nav button:hover { background: rgba(239, 232, 220, .06) !important; color: #efe8dc !important; }
+.admin-shell .admin-sidebar nav a[aria-current] { background: rgba(240, 145, 58, .16) !important; color: #efe8dc !important; }
+.admin-shell .admin-sidebar nav a[aria-current] .material-symbols-outlined { color: #f0913a !important; }
+.admin-shell .admin-sidebar nav .material-symbols-outlined { color: rgba(239, 232, 220, .6); }
+.admin-shell .admin-sidebar nav p { color: rgba(239, 232, 220, .45) !important; text-transform: none !important; letter-spacing: 0 !important; font-weight: 600 !important; }
+.admin-powered { display: flex; align-items: center; gap: 10px; margin-top: 18px; padding: 0 12px; font-size: 12px; color: rgba(239, 232, 220, .45); }
+.admin-powered span { color: rgba(239, 232, 220, .45) !important; }
+.admin-powered__pill { display: inline-flex; padding: 5px 10px; border-radius: 999px; background: #fff; }
+.admin-powered__pill img { height: 20px; width: auto; }
+.admin-shell .text-primary, .admin-shell .text-icon-color, .admin-login__card input + * { color: #f0913a !important; }
+.admin-shell .admin-mobile-nav a[aria-current], .admin-shell .admin-mobile-nav a[aria-current] span { color: #f0913a !important; }
+.admin-shell .bg-white, .admin-shell .bg-surface-card, .admin-shell .dark\:bg-surface-card-dark, .admin-shell .admin-dashboard > header, .admin-login__card {
+  background: rgba(239, 232, 220, .06) !important;
+  border-color: rgba(239, 232, 220, .12) !important;
+  border-radius: 18px;
+}
+.admin-shell .bg-primary, .admin-shell .bg-btn-primary, .admin-shell button.bg-primary { background: #f0913a !important; color: #0f1d16 !important; }
+.admin-shell .bg-primary *, .admin-shell .bg-btn-primary * { color: #0f1d16 !important; }
+.admin-login__card button[type="submit"] { background: #f0913a !important; color: #0f1d16 !important; }
+.admin-login__card button[type="submit"] * { color: #0f1d16 !important; }
+.admin-shell :is(input, select, textarea):focus, .admin-login__card input:focus { outline: 2px solid #f0913a !important; outline-offset: 1px; }
+.admin-shell .admin-upcoming-summary__table th, .admin-shell .admin-upcoming-detail__table th, .admin-shell thead th { background: #16291f !important; color: rgba(239, 232, 220, .8) !important; }

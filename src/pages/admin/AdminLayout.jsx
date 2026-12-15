@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import nextLogo from '../../images/NextLogo.png'
+import logoBrand from '../../images/Logo.webp'
 import NavigationDrawer from '../../components/NavigationDrawer'
 
 export default function AdminLayout() {
@@ -78,18 +79,13 @@ export default function AdminLayout() {
     ]
 
     return (
-        <div className="admin-shell flex h-screen overflow-hidden bg-background-light dark:bg-background-dark" style={{ background: 'linear-gradient(135deg, #061820 0%, #0b2a2d 55%, #173d35 100%)' }}>
+        <div className="admin-shell flex h-screen overflow-hidden bg-background-light dark:bg-background-dark" style={{ background: '#0f1d16' }}>
             {/* Desktop Sidebar */}
             <aside className="admin-sidebar w-64 flex-shrink-0 border-r border-border-card dark:border-border-card-dark bg-surface-card dark:bg-surface-card-dark hidden lg:flex flex-col justify-between">
                 <div className="flex flex-col min-h-0 h-full p-4 overflow-y-auto">
-                    <div className="flex justify-center mb-8 px-2 mt-2">
-                        <img
-                            src={nextLogo}
-                            alt="NextLogo"
-                            style={{ width: '100%', maxWidth: '180px' }}
-                            className="h-auto object-contain opacity-90"
-                        />
-                    </div>
+                    <a href="/" className="admin-brand flex items-center gap-3 mb-8 px-2 mt-2" aria-label="Reserva de las Sierras, Inicio">
+                        <img src={logoBrand} alt="Reserva de las Sierras" width="104" height="46" />
+                    </a>
 
                     <nav className="flex flex-col gap-1 flex-1" aria-label="Administración">
                         {navItems.map((item) => (
@@ -174,6 +170,10 @@ export default function AdminLayout() {
                             <span className="material-symbols-outlined text-xl">logout</span>
                             <span className="text-sm font-medium">Cerrar Sesión</span>
                         </button>
+                        <div className="admin-powered">
+                            <span>Powered by</span>
+                            <span className="admin-powered__pill"><img src={nextLogo} alt="NextCan" width="80" height="24" /></span>
+                        </div>
                     </nav>
                 </div>
             </aside>
