@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { authFetch } from '../../utils/authFetch'
 import { processZoneDataFromPercent, computeZoneGrouped, geomMaxPerTank } from '../../utils/waterCalculations'
 import { getTuyaCredentials } from '../../utils/tuyaConfig'
@@ -62,6 +62,203 @@ function loadRealConfig() {
  * Dashboard de Estadísticas de Agua
  * Muestra datos en tiempo real, históricos con gráficas
  */
+// ---------- Histórico de agua: fácil de leer ----------
+// Una línea principal con el TOTAL y una tarjeta pequeña por tanque,
+// cada una con su tendencia de las últimas 24 horas en palabras.
+const HISTORY_ZONES = [
+    { key: 'zonaBaja', label: 'Tanque Abajo' },
+    { key: 'zonaAlta', label: 'Tanque Arriba' },
+    { key: 'zonaCasa', label: 'Tanque Casa' },
+]
+const DAY_NAMES = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']
+const fmtM3 = (v) => v.toLocaleString('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+
+function useElementWidth() {
+    const ref = useRef(null)
+    const [width, setWidth] = useState(0)
+    useEffect(() => {
+        if (!ref.current) return
+        const ro = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width))
+        ro.observe(ref.current)
+        return () => ro.disconnect()
+    }, [])
+    return [ref, width]
+}
+
+function TrendText({ delta, small = false }) {
+    if (Math.abs(delta) < 0.05) {
+        return <span className={`inline-flex items-center gap-1 rounded-full bg-[#eef1ec] text-[#55645a] ${small ? 'px-2 py-0.5 text-xs' : 'px-3 py-1 text-sm'} font-medium`}>Sin cambios en 24 h</span>
+    }
+    const up = delta > 0
+    return (
+        <span className={`inline-flex items-center gap-1 rounded-full font-medium ${small ? 'px-2 py-0.5 text-xs' : 'px-3 py-1 text-sm'} ${up ? 'bg-[#e4efe3] text-[#1f5133]' : 'bg-[#fdf0e3] text-[#8a4511]'}`}>
+            <span className="material-symbols-outlined" style={{ fontSize: small ? 14 : 18 }} aria-hidden="true">{up ? 'trending_up' : 'trending_down'}</span>
+            {up ? 'Subió' : 'Bajó'} {fmtM3(Math.abs(delta))} m³ en 24 h
+        </span>
+    )
+}
+
+function Sparkline({ values }) {
+    if (values.length < 2) return null
+    const pts = values.map((v, i) => `${(i / (values.length - 1)) * 100},${36 - (Math.max(0, Math.min(100, v)) / 100) * 34 - 1}`).join(' ')
+    return (
+        <svg viewBox="0 0 100 36" preserveAspectRatio="none" className="w-full h-10" aria-hidden="true">
+            <line x1="0" y1="18" x2="100" y2="18" stroke="#e6ebe3" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+            <polyline points={`0,36 ${pts} 100,36`} fill="rgba(64,145,108,.16)" stroke="none" />
+            <polyline points={pts} fill="none" stroke="#2f4a38" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        </svg>
+    )
+}
+
+function WaterHistoryChart({ data, capacities }) {
+    const [range, setRange] = useState('7d')
+    const [hover, setHover] = useState(null)
+    const [boxRef, width] = useElementWidth()
+
+    const all = data.map(r => {
+        const v = (k) => Number(r[k]) || 0
+        return { t: new Date(r.timestamp), zonaBaja: v('zonaBaja'), zonaAlta: v('zonaAlta'), zonaCasa: v('zonaCasa'), total: v('zonaBaja') + v('zonaAlta') + v('zonaCasa') }
+    }).filter(r => !Number.isNaN(r.t.getTime()))
+
+    const lastT = all.length ? all[all.length - 1].t.getTime() : Date.now()
+    const hours = range === '24h' ? 24 : 24 * 7
+    const rows = all.filter(r => r.t.getTime() >= lastT - hours * 3600e3)
+
+    const totalCap = (capacities.zonaBaja || 0) + (capacities.zonaAlta || 0) + (capacities.zonaCasa || 0)
+    const capOf = (k) => (k === 'total' ? totalCap : capacities[k]) || 0
+    const pct = (r, k) => (capOf(k) > 0 ? Math.min(100, (r[k] / capOf(k)) * 100) : 0)
+
+    const header = (
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-4">
+            <div>
+                <h2 className="text-lg md:text-2xl">¿Cómo ha cambiado el agua?</h2>
+                <p className="text-sm text-text-muted">Una medición por hora</p>
+            </div>
+            <div className="inline-flex self-start rounded-full border border-[#cdd6ca] bg-white p-1" role="group" aria-label="Periodo">
+                {[['24h', 'Últimas 24 h'], ['7d', 'Últimos 7 días']].map(([id, label]) => (
+                    <button key={id} type="button" onClick={() => { setRange(id); setHover(null) }} aria-pressed={range === id}
+                        className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${range === id ? 'bg-[#16291f] !text-[#efe8dc]' : 'text-[#15201a] hover:bg-[#eef1ec]'}`}>
+                        {label}
+                    </button>
+                ))}
+            </div>
+        </div>
+    )
+
+    if (rows.length < 2) {
+        return (
+            <div className="bg-surface-card border border-border-card rounded-xl p-4 md:p-6 mb-6">
+                {header}
+                <div className="text-center py-12 text-text-muted">
+                    <span className="material-symbols-outlined text-5xl mb-2">show_chart</span>
+                    <p>Todavía no hay suficientes mediciones para este periodo.</p>
+                </div>
+            </div>
+        )
+    }
+
+    const last = rows[rows.length - 1]
+    const dayAgo = all.find(r => r.t.getTime() >= last.t.getTime() - 24 * 3600e3) || all[0]
+    const delta = (k) => last[k] - dayAgo[k]
+
+    // Geometría del gráfico principal (en píxeles reales: el texto no se deforma)
+    const W = Math.max(width, 280)
+    const narrow = W < 520
+    const H = narrow ? 190 : 250
+    const padL = 44, padR = 12, padT = 14, padB = 30
+    const plotW = W - padL - padR
+    const plotH = H - padT - padB
+    const x = (i) => padL + (i * plotW) / (rows.length - 1)
+    const y = (p) => padT + ((100 - p) * plotH) / 100
+    const line = rows.map((r, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(pct(r, 'total')).toFixed(1)}`).join(' ')
+    const area = `${line} L${x(rows.length - 1).toFixed(1)},${y(0)} L${x(0).toFixed(1)},${y(0)} Z`
+
+    const ticks = []
+    rows.forEach((r, i) => {
+        const h = r.t.getHours()
+        if (range === '7d' && h === 12) ticks.push({ i, label: narrow ? DAY_NAMES[r.t.getDay()] : `${DAY_NAMES[r.t.getDay()]} ${r.t.getDate()}` })
+        if (range === '24h' && h % 6 === 0) ticks.push({ i, label: r.t.toLocaleTimeString('es-CO', { hour: 'numeric' }) })
+    })
+
+    const pick = (clientX, rect) => {
+        const px = clientX - rect.left
+        const i = Math.round(((px - padL) / plotW) * (rows.length - 1))
+        setHover(Math.max(0, Math.min(rows.length - 1, i)))
+    }
+    const h = hover != null ? rows[hover] : null
+    const hLabel = h ? `${DAY_NAMES[h.t.getDay()]} ${h.t.getDate()}, ${h.t.toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' })}` : ''
+
+    return (
+        <div className="bg-surface-card border border-border-card rounded-xl p-4 md:p-6 mb-6">
+            {header}
+
+            {/* Resumen en palabras */}
+            <div className="flex flex-wrap items-end gap-x-4 gap-y-2 mb-4">
+                <div>
+                    <p className="text-sm text-text-muted">Agua total ahora</p>
+                    <p className="text-3xl md:text-4xl" style={{ fontStretch: '125%' }}>
+                        {fmtM3(last.total)} m³ <span className="text-base text-text-muted">de {fmtM3(totalCap)} m³ · {Math.round(pct(last, 'total'))}% lleno</span>
+                    </p>
+                </div>
+                <TrendText delta={delta('total')} />
+            </div>
+
+            {/* Gráfico principal: solo el total */}
+            <div ref={boxRef} className="relative w-full">
+                {width > 0 && (
+                    <svg width={W} height={H} className="block select-none touch-pan-y" role="img"
+                        aria-label={`Agua total: ${fmtM3(last.total)} metros cúbicos, ${Math.round(pct(last, 'total'))}% lleno`}
+                        onMouseMove={e => pick(e.clientX, e.currentTarget.getBoundingClientRect())}
+                        onMouseLeave={() => setHover(null)}
+                        onTouchStart={e => pick(e.touches[0].clientX, e.currentTarget.getBoundingClientRect())}
+                        onTouchMove={e => pick(e.touches[0].clientX, e.currentTarget.getBoundingClientRect())}>
+                        {[0, 50, 100].map(p => (
+                            <g key={p}>
+                                <line x1={padL} x2={W - padR} y1={y(p)} y2={y(p)} stroke={p === 0 ? '#cdd6ca' : '#e6ebe3'} strokeDasharray={p === 50 ? '4 4' : undefined} />
+                                <text x={padL - 8} y={y(p) + 4} textAnchor="end" fontSize="12" fill="#55645a">{p === 100 ? 'Lleno' : p === 50 ? '50%' : 'Vacío'}</text>
+                            </g>
+                        ))}
+                        <path d={area} fill="rgba(64,145,108,.16)" />
+                        <path d={line} fill="none" stroke="#2f4a38" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+                        {ticks.map(tk => (
+                            <text key={tk.i} x={x(tk.i)} y={H - 8} textAnchor="middle" fontSize="12" fill="#55645a">{tk.label}</text>
+                        ))}
+                        <circle cx={x(rows.length - 1)} cy={y(pct(last, 'total'))} r="4.5" fill="#f0913a" stroke="#fff" strokeWidth="2" />
+                        {h && (
+                            <g>
+                                <line x1={x(hover)} x2={x(hover)} y1={padT} y2={y(0)} stroke="#55645a" strokeDasharray="3 3" />
+                                <circle cx={x(hover)} cy={y(pct(h, 'total'))} r="5" fill="#fff" stroke="#2f4a38" strokeWidth="2.5" />
+                            </g>
+                        )}
+                    </svg>
+                )}
+                {h && (
+                    <div className="pointer-events-none absolute top-0 rounded-lg bg-[#16291f] px-3 py-2 text-xs shadow-lg"
+                        style={{ left: Math.min(Math.max(x(hover) - 80, 0), W - 160), width: 160 }}>
+                        <p className="!text-[#efe8dc] opacity-75">{hLabel}</p>
+                        <p className="!text-[#efe8dc] text-sm font-semibold">{fmtM3(h.total)} m³ · {Math.round(pct(h, 'total'))}%</p>
+                    </div>
+                )}
+            </div>
+
+            {/* Un tanque por tarjeta: sin líneas encimadas */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5">
+                {HISTORY_ZONES.map(z => (
+                    <div key={z.key} className="rounded-xl border border-[#dde3da] bg-[#f6f8f4] p-3">
+                        <div className="flex items-baseline justify-between gap-2">
+                            <p className="font-semibold">{z.label}</p>
+                            <p className="text-lg font-semibold">{Math.round(pct(last, z.key))}%</p>
+                        </div>
+                        <p className="text-xs text-text-muted mb-1">{fmtM3(last[z.key])} de {fmtM3(capOf(z.key))} m³</p>
+                        <Sparkline values={rows.map(r => pct(r, z.key))} />
+                        <div className="mt-1"><TrendText delta={delta(z.key)} small /></div>
+                    </div>
+                ))}
+            </div>
+        </div>
+    )
+}
+
 export default function AdminWaterStats() {
     const [config, setConfig] = useState(null)
     const [currentData, setCurrentData] = useState(null)
@@ -859,171 +1056,8 @@ export default function AdminWaterStats() {
                 })()}
             </div>
 
-            {/* Gráfica de Líneas - Histórico - Responsive */}
-            <div className="bg-surface-card border border-border-card rounded-xl p-4 md:p-6 shadow-sm mb-6">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                    <div>
-                        <h2 className="text-lg md:text-2xl font-bold">Histórico de Niveles (7 días)</h2>
-                        <p className="text-sm text-text-muted">Porcentaje de llenado de cada zona. Una medición por hora.</p>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-1.5 md:gap-2 text-xs">
-                        {[...CHART_SERIES, { key: 'total', label: 'Total', color: CHART_TOTAL_COLOR }].map(s => {
-                            const hidden = hiddenSeries[s.key]
-                            return (
-                                <button
-                                    key={s.key}
-                                    onClick={() => toggleSeries(s.key)}
-                                    className={`flex items-center gap-2 px-3 py-1.5 rounded-full border text-sm transition-all ${hidden ? 'border-[#dde3da] bg-white text-[#8a968d] line-through' : 'border-[#cdd6ca] bg-white text-[#15201a]'} ${s.key === 'total' ? 'font-semibold' : 'font-medium'}`}
-                                    title={hidden ? 'Mostrar' : 'Ocultar'}
-                                    aria-pressed={!hidden}
-                                >
-                                    <span className="w-3 h-3 rounded-full" style={{ backgroundColor: hidden ? '#cdd6ca' : s.color }}></span>
-                                    {s.label}
-                                </button>
-                            )
-                        })}
-                    </div>
-                </div>
-                {chartPoints.length > 0 ? (
-                    <div className="overflow-x-auto">
-                        {(() => {
-                            const plotTop = 20
-                            const plotBottom = chartHeight        // 300
-                            const plotH = plotBottom - plotTop
-                            const leftX = 60
-                            const rightX = chartWidth - 20
-                            const n = chartPoints.length
-                            const xAt = (i) => leftX + (i * (rightX - leftX) / (n - 1 || 1))
-                            const yAt = (pct) => plotBottom - (Math.max(0, Math.min(100, pct)) * plotH / 100)
-                            const totalCap = Object.values(maxCapacities).reduce((a, b) => a + b, 0)
-
-                            const rows = chartPoints.map((point, i) => {
-                                const pct = (key, cap) => cap > 0 ? ((point[key] || 0) / cap) * 100 : 0
-                                const totalVol = (point.zonaBaja || 0) + (point.zonaAlta || 0) + (point.zonaCasa || 0)
-                                return {
-                                    i, x: xAt(i), timestamp: point.timestamp,
-                                    zonaBaja: pct('zonaBaja', maxCapacities.zonaBaja),
-                                    zonaAlta: pct('zonaAlta', maxCapacities.zonaAlta),
-                                    zonaCasa: pct('zonaCasa', maxCapacities.zonaCasa),
-                                    total: totalCap > 0 ? (totalVol / totalCap) * 100 : 0,
-                                }
-                            })
-
-                            const buildPath = (key) => rows.map((r, idx) => `${idx === 0 ? 'M' : 'L'} ${r.x.toFixed(1)} ${yAt(r[key]).toFixed(1)}`).join(' ')
-                            const totalArea = rows.length
-                                ? `${buildPath('total')} L ${rows[rows.length - 1].x.toFixed(1)} ${plotBottom} L ${rows[0].x.toFixed(1)} ${plotBottom} Z`
-                                : ''
-                            const stepW = (rightX - leftX) / (n - 1 || 1)
-                            const hover = hoverIdx != null ? rows[hoverIdx] : null
-
-                            return (
-                                <svg
-                                    viewBox={`0 0 ${chartWidth} ${chartHeight + 44}`}
-                                    className="w-full select-none"
-                                    style={{ minWidth: '620px' }}
-                                    role="img" aria-label="Histórico de niveles de agua de los últimos 7 días"
-                                    onMouseLeave={() => setHoverIdx(null)}
-                                >
-                                    <defs>
-                                        <linearGradient id="totalAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="0%" stopColor={CHART_TOTAL_COLOR} stopOpacity="0.22" />
-                                            <stop offset="100%" stopColor={CHART_TOTAL_COLOR} stopOpacity="0" />
-                                        </linearGradient>
-                                    </defs>
-
-                                    {/* Grid horizontal + etiquetas Y */}
-                                    {[0, 20, 40, 60, 80, 100].map(i => {
-                                        const y = yAt(i)
-                                        return (
-                                            <g key={i}>
-                                                <line x1={leftX} y1={y} x2={rightX} y2={y} stroke="#e6ebe3" strokeWidth="1" />
-                                                <text x={leftX - 10} y={y + 4} textAnchor="end" fontSize="13" fill="#55645a">{i}%</text>
-                                            </g>
-                                        )
-                                    })}
-
-                                    {/* Grid vertical (00:00 / 12:00) */}
-                                    {rows.map((r) => {
-                                        const d = new Date(r.timestamp)
-                                        if (d.getHours() !== 0) return null
-                                        return <line key={`v-${r.i}`} x1={r.x} y1={plotTop} x2={r.x} y2={plotBottom} stroke="#e6ebe3" strokeWidth="1" />
-                                    })}
-
-                                    {/* Área bajo el total */}
-                                    {!hiddenSeries.total && totalArea && <path d={totalArea} fill="url(#totalAreaGrad)" />}
-
-                                    {/* Líneas por zona */}
-                                    {CHART_SERIES.map(s => hiddenSeries[s.key] ? null : (
-                                        <path key={s.key} d={buildPath(s.key)} fill="none" stroke={s.color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" opacity="0.95" />
-                                    ))}
-
-                                    {/* Línea total */}
-                                    {!hiddenSeries.total && <path d={buildPath('total')} fill="none" stroke={CHART_TOTAL_COLOR} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />}
-
-                                    {/* Crosshair + puntos + tooltip (hover) */}
-                                    {hover && (
-                                        <g>
-                                            <line x1={hover.x} y1={plotTop} x2={hover.x} y2={plotBottom} stroke="#94a3b8" strokeWidth="1" strokeDasharray="4,3" />
-                                            {CHART_SERIES.map(s => hiddenSeries[s.key] ? null : (
-                                                <circle key={s.key} cx={hover.x} cy={yAt(hover[s.key])} r="4" fill="#fff" stroke={s.color} strokeWidth="2.5" />
-                                            ))}
-                                            {!hiddenSeries.total && <circle cx={hover.x} cy={yAt(hover.total)} r="5" fill="#fff" stroke={CHART_TOTAL_COLOR} strokeWidth="3" />}
-                                            {(() => {
-                                                const boxW = 172
-                                                const left = hover.x > (leftX + rightX) / 2
-                                                const bx = left ? hover.x - boxW - 12 : hover.x + 12
-                                                const d = new Date(hover.timestamp)
-                                                const dayName = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'][d.getDay()]
-                                                const dateLabel = `${dayName} ${d.getDate()}/${d.getMonth() + 1} ${String(d.getHours()).padStart(2, '0')}:00`
-                                                const items = [
-                                                    { label: 'Total', color: CHART_TOTAL_COLOR, val: hover.total, hidden: hiddenSeries.total },
-                                                    { label: 'Abajo', color: '#2563eb', val: hover.zonaBaja, hidden: hiddenSeries.zonaBaja },
-                                                    { label: 'Arriba', color: '#f59e0b', val: hover.zonaAlta, hidden: hiddenSeries.zonaAlta },
-                                                    { label: 'Casa', color: '#8b5cf6', val: hover.zonaCasa, hidden: hiddenSeries.zonaCasa },
-                                                ].filter(it => !it.hidden)
-                                                return (
-                                                    <g transform={`translate(${bx}, ${plotTop + 6})`}>
-                                                        <rect x="0" y="0" width={boxW} height={22 + items.length * 20 + 6} rx="10" fill="#ffffff" stroke="#e5e7eb" strokeWidth="1" />
-                                                        <text x="12" y="17" fontSize="11" fontWeight="bold" fill="#374151">{dateLabel}</text>
-                                                        {items.map((it, k) => (
-                                                            <g key={it.label} transform={`translate(12, ${34 + k * 20})`}>
-                                                                <rect x="0" y="-8" width="10" height="10" rx="2" fill={it.color} />
-                                                                <text x="16" y="1" fontSize="11" fill="#6b7280">{it.label}</text>
-                                                                <text x={boxW - 24} y="1" fontSize="11" fontWeight="bold" textAnchor="end" fill="#111827">{it.val.toFixed(1)}%</text>
-                                                            </g>
-                                                        ))}
-                                                    </g>
-                                                )
-                                            })()}
-                                        </g>
-                                    )}
-
-                                    {/* Zonas de detección de hover (invisibles) */}
-                                    {rows.map(r => (
-                                        <rect key={`hit-${r.i}`} x={r.x - stepW / 2} y={plotTop} width={stepW} height={plotH} fill="transparent" onMouseEnter={() => setHoverIdx(r.i)} />
-                                    ))}
-
-                                    {/* Etiquetas eje X: un día por etiqueta, centrada en el mediodía */}
-                                    {rows.map((r) => {
-                                        const d = new Date(r.timestamp)
-                                        if (d.getHours() !== 12) return null
-                                        const dayName = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'][d.getDay()]
-                                        return (
-                                            <text key={`x-${r.i}`} x={r.x} y={plotBottom + 26} textAnchor="middle" fontSize="13" fill="#55645a">{`${dayName} ${d.getDate()}`}</text>
-                                        )
-                                    })}
-                                </svg>
-                            )
-                        })()}
-                    </div>
-                ) : (
-                    <div className="text-center py-12 text-text-muted">
-                        <span className="material-symbols-outlined text-5xl mb-4">show_chart</span>
-                        <p>No hay datos históricos disponibles</p>
-                        <p className="text-sm mt-2">Los datos se guardan automáticamente cada hora (:00)</p>
-                    </div>
-                )}
-            </div>
+            {/* Histórico de agua */}
+            <WaterHistoryChart data={historicalData} capacities={maxCapacities} />
 
             {/* Tabla de Registros - Responsive */}
             <div className="bg-surface-card border border-border-card rounded-xl shadow-sm overflow-hidden">
