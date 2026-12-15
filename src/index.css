@@ -823,3 +823,5 @@ button:disabled { cursor: not-allowed; }
 .admin-shell .admin-workspace .bg-success-bg :is(p, span, h3, h4, div) { color: #1f3a29 !important; }
 .admin-shell .admin-workspace .bg-success-bg .material-symbols-outlined { color: #2f6b45 !important; }
 .admin-shell .bg-icon-bg-primary.text-icon-color, .admin-shell .bg-icon-bg-primary.text-icon-color * { color: #efe8dc !important; }
+.admin-upcoming-summary__table { table-layout: auto; }
+.admin-upcoming-summary__table th { white-space: nowrap; overflow-wrap: normal; }

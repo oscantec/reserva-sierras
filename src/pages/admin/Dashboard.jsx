@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, Fragment } from 'react'
 import { fetchReservasData, fetchHuespedesData } from '../../utils/googleSheets'
 
 export default function Dashboard() {
@@ -213,11 +213,19 @@ export default function Dashboard() {
         if (m && validStatus(r.estado)) { if (!a[m]) a[m] = { ingresos: 0, reservas: 0 }; a[m].ingresos += r.total; a[m].reservas += 1 }
         return a
     }, {})
-    const byMonthSorted = Object.entries(byMonthRaw).sort((a, b) => {
-        const iA = monthOrder.findIndex(m => a[0].toLowerCase().includes(m.toLowerCase()))
-        const iB = monthOrder.findIndex(m => b[0].toLowerCase().includes(m.toLowerCase()))
-        return (iA === -1 ? 999 : iA) - (iB === -1 ? 999 : iB)
-    })
+    // "MARZO" = 2025, "MARZO.26" = 2026, "ENERO.27" = 2027. Lo más reciente va arriba.
+    const MONTHS_ES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
+    const parseMes = (raw) => {
+        const txt = String(raw || '').trim().toLowerCase()
+        const m = MONTHS_ES.findIndex(n => txt.startsWith(n.slice(0, 3)))
+        const yy = txt.match(/[.\-/\s](\d{2,4})\s*$/)
+        const year = yy ? (yy[1].length === 2 ? 2000 + Number(yy[1]) : Number(yy[1])) : 2025
+        if (m === -1) return { key: -1, year: null, label: raw || 'Sin fecha' }
+        return { key: year * 12 + m, year, label: `${MONTHS_ES[m][0].toUpperCase()}${MONTHS_ES[m].slice(1)} ${year}` }
+    }
+    const byMonthSorted = Object.entries(byMonthRaw)
+        .map(([mes, data]) => [mes, { ...data, ...parseMes(mes) }])
+        .sort((a, b) => b[1].key - a[1].key)
 
     const upcomingReservations = [...filteredData]
         .filter(r => ['activa', 'futura', 'si'].some(t => r.tiempo.includes(t)))
@@ -311,27 +319,37 @@ export default function Dashboard() {
                         <div className="flex items-center justify-between mb-3 md:mb-4">
                             <div>
                                 <h3 className="text-sm md:text-base font-bold text-gray-900">Ingresos por Mes</h3>
-                                <p className="text-[10px] md:text-xs text-text-muted hidden sm:block">Resumen financiero últimos meses</p>
-                            </div>
-                            <div className="flex items-center gap-2 md:gap-4 text-[10px] md:text-xs">
-                                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-primary"></span> Ingresos</span>
+                                <p className="text-xs text-text-muted">Del más reciente al más antiguo</p>
                             </div>
                         </div>
-                        <div className="space-y-2 md:space-y-3">
-                            {byMonthSorted.map(([mes, data]) => {
-                                const max = Math.max(...byMonthSorted.map(([, d]) => d.ingresos), 1)
-                                return (
-                                    <div key={mes} className="flex items-center gap-2 md:gap-3">
-                                        <span className="w-12 md:w-16 text-[10px] md:text-xs font-medium text-text-muted text-right truncate">{mes}</span>
-                                        <div className="flex-1 h-6 md:h-8 bg-surface-light rounded-lg overflow-hidden relative">
-                                            <div className="absolute inset-y-0 left-0 bg-primary rounded-lg flex items-center justify-end pr-2 md:pr-3" style={{ width: `${Math.max((data.ingresos / max) * 100, 15)}%` }}>
-                                                <span className="text-[9px] md:text-xs font-bold text-white drop-shadow">{formatCurrency(data.ingresos)}</span>
-                                            </div>
-                                        </div>
-                                        <span className="w-6 md:w-8 text-[10px] md:text-xs font-medium text-text-muted text-center">{data.reservas}</span>
-                                    </div>
-                                )
-                            })}
+                        <div className="max-h-[520px] overflow-y-auto pr-1">
+                            <div className="grid grid-cols-[6.5rem_1fr_auto] md:grid-cols-[8rem_1fr_7.5rem_4.5rem] items-center gap-x-2 md:gap-x-3 gap-y-1.5 text-xs md:text-sm">
+                                <span className="text-text-muted">Mes</span>
+                                <span></span>
+                                <span className="text-right text-text-muted">Ingresos</span>
+                                <span className="hidden md:block text-right text-text-muted">Reservas</span>
+                                {(() => {
+                                    const max = Math.max(...byMonthSorted.map(([, d]) => d.ingresos), 1)
+                                    let lastYear = null
+                                    return byMonthSorted.map(([mes, data]) => {
+                                        const showYear = data.year !== lastYear
+                                        lastYear = data.year
+                                        return (
+                                            <Fragment key={mes}>
+                                                {showYear && (
+                                                    <div className="col-span-full mt-3 first:mt-0 pb-1 border-b border-[#dde3da] text-sm font-semibold text-[#15201a]">{data.year || 'Sin año'}</div>
+                                                )}
+                                                <span className="font-medium text-[#15201a] truncate">{data.label}</span>
+                                                <div className="h-5 md:h-6 rounded-md bg-[#eef1ec] overflow-hidden">
+                                                    <div className="h-full rounded-md bg-[#f0913a]" style={{ width: `${Math.max((data.ingresos / max) * 100, 2)}%` }}></div>
+                                                </div>
+                                                <span className="text-right font-semibold text-[#15201a] tabular-nums">{formatCurrency(data.ingresos)}</span>
+                                                <span className="hidden md:block text-right text-text-muted tabular-nums">{data.reservas}</span>
+                                            </Fragment>
+                                        )
+                                    })
+                                })()}
+                            </div>
                         </div>
                     </div>
 
@@ -518,7 +536,7 @@ export default function Dashboard() {
                                     <span className="text-xs font-medium text-text-muted">Mejor Mes</span>
                                 </div>
                                 <p className="text-2xl font-bold text-primary">
-                                    {byMonthSorted.length > 0 ? byMonthSorted.reduce((max, curr) => curr[1].ingresos > max[1].ingresos ? curr : max)[0].slice(0, 3) : '-'}
+                                    {byMonthSorted.length > 0 ? byMonthSorted.reduce((max, curr) => curr[1].ingresos > max[1].ingresos ? curr : max)[1].label : '-'}
                                 </p>
                                 <p className="text-xs text-text-muted">
                                     {byMonthSorted.length > 0 ? formatCurrency(byMonthSorted.reduce((max, curr) => curr[1].ingresos > max[1].ingresos ? curr : max)[1].ingresos) : '-'}
