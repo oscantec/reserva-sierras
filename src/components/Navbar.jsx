@@ -11,9 +11,6 @@ const navLinks = [
     { path: '/guia', label: 'Guía', icon: 'info' },
 ]
 
-// Silueta de la sierra que cierra la franja del menú (mismo motivo de la portada).
-const RIDGE = 'M0 46 C60 46 90 14 150 14 C210 14 230 38 300 38 C370 38 390 6 470 6 C550 6 570 34 640 34 C710 34 740 18 810 18 C880 18 900 40 980 40 C1060 40 1080 10 1160 10 C1200 10 1200 30 1200 30'
-
 export default function Navbar() {
     const { pathname } = useLocation()
     const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -40,10 +37,6 @@ export default function Navbar() {
                         <span className="material-symbols-outlined" aria-hidden="true">key</span>
                     </Link>
                 </div>
-                <svg className="sierra-nav__ridge" viewBox="0 0 1200 50" preserveAspectRatio="none" aria-hidden="true">
-                    <path className="sierra-nav__ridge-fill" d={`${RIDGE} L1200 50 L0 50 Z`} />
-                    <path className="sierra-nav__ridge-line" d={RIDGE} />
-                </svg>
             </header>
             <NavigationDrawer open={isMenuOpen} onClose={() => setIsMenuOpen(false)}>
                 <nav className="drawer-links" aria-label="Navegación móvil">

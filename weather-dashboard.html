@@ -28,8 +28,10 @@
 <body>
 
   <style>
-    .stage{position:relative;min-height:max(720px,100svh);display:flex;flex-direction:column;background:var(--night) url("/src/images/Exterior1.webp") center 38%/cover no-repeat;isolation:isolate;overflow:hidden}
-    .stage::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(15,29,22,.55),rgba(15,29,22,.05) 28%,rgba(15,29,22,.1) 55%,rgba(15,29,22,.7) 82%,var(--forest))}
+    .hero-wrap{position:relative;isolation:isolate;background:var(--night) url("/src/images/Exterior1.webp") center top/cover no-repeat}
+    .hero-wrap::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(15,29,22,.55) 0,rgba(15,29,22,.05) 14%,rgba(15,29,22,.08) 34%,rgba(15,29,22,.45) 52%,rgba(15,29,22,.72) 78%,var(--forest) 100%)}
+    .hero-wrap::after{content:"";position:absolute;inset:0;z-index:-1;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);-webkit-mask-image:linear-gradient(180deg,transparent 40%,#000 62%);mask-image:linear-gradient(180deg,transparent 40%,#000 62%)}
+    .stage{position:relative;min-height:max(720px,100svh);display:flex;flex-direction:column;background:none;overflow:hidden}
     .site-header{position:relative;z-index:5;display:flex;align-items:center;gap:28px;height:88px}
     .site-brand img{height:42px;width:auto;filter:brightness(0) invert(.94)}
     .site-brand span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -67,19 +69,13 @@
     .temp-item .icon{width:20px;height:20px;color:rgba(239,232,220,.8)}
     .temp-item:first-of-type{color:var(--mango)}
     .temp-item:first-of-type .icon{color:var(--mango)}
-    .ridge{position:relative;height:clamp(150px,22vh,220px);margin-top:70px;margin-inline:calc(50% - 50vw)}
-    .ridge svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-    .ridge-fill{fill:var(--forest)}
-    .ridge-line{fill:none;stroke:var(--mango);stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-dasharray:3000;stroke-dashoffset:3000;animation:draw 2.4s cubic-bezier(.65,0,.35,1) .3s forwards}
-    @keyframes draw{to{stroke-dashoffset:0}}
-    .bar-chart{position:absolute;inset:0}
-    .bar-item{position:absolute;left:var(--x,50%);bottom:var(--y,40%);transform:translate(-50%,-14px);text-align:center;line-height:1.15;opacity:0;animation:fade .8s ease forwards;animation-delay:calc(1s + var(--i,0) * .12s)}
-    @keyframes fade{to{opacity:1}}
-    .bar-temp{display:block;font-stretch:125%;font-weight:400;font-size:clamp(17px,1.8vw,24px)}
-    .bar-day{display:block;font-size:13px;color:rgba(239,232,220,.65)}
-    .bar-item:first-child .bar-temp{color:var(--mango)}
-    .bar-item::after{content:"";display:block;width:7px;height:7px;margin:8px auto 0;border-radius:50%;background:var(--bone);box-shadow:0 0 0 4px rgba(239,232,220,.15)}
-    .bar-item:first-child::after{background:var(--mango);box-shadow:0 0 0 4px rgba(240,145,58,.25)}
+    .week{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:28px 0 40px;border-radius:20px;background:rgba(15,29,22,.32);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(239,232,220,.14);overflow:hidden}
+    .week .bar-item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 6px}
+    .week .bar-item+.bar-item{border-left:1px solid rgba(239,232,220,.1)}
+    .week .bar-day{font-size:13px;color:rgba(239,232,220,.7)}
+    .week .bar-temp{font-stretch:125%;font-weight:400;font-size:clamp(18px,2vw,26px)}
+    .week .bar-item:first-child{background:rgba(240,145,58,.16)}
+    .week .bar-item:first-child .bar-temp,.week .bar-item:first-child .bar-day{color:var(--mango)}
     @media (min-width:1101px) and (max-width:1480px){.hero-row{padding-left:60px}}
     @media (max-width:1100px){.sidebar{display:none}}
     @media (max-width:860px){
@@ -94,9 +90,10 @@
       .hero-row{grid-template-columns:minmax(0,1fr);gap:28px}
       .rail{text-align:left}.metrics{justify-content:flex-start;flex-wrap:wrap}
       .hours{border-radius:20px}.hours-label{width:100%}.rail{padding:16px 18px}
-      .bar-temp{font-size:15px}.bar-day{font-size:11.5px}.ridge{height:110px;margin-top:56px}.temp-item:nth-of-type(6){display:none}
+      .bar-temp{font-size:15px}.bar-day{font-size:11.5px}.temp-item:nth-of-type(6){display:none}
     }
   </style>
+  <div class="hero-wrap">
   <main class="stage" id="weather-dashboard" aria-label="Reserva de las Sierras — clima de Anapoima">
     <div class="wrap">
       <header class="header site-header">
@@ -146,23 +143,31 @@
     </div>
 
     <section class="forecast" aria-label="Pronóstico semanal de Anapoima">
-      <div class="ridge" aria-label="Temperaturas máximas de los próximos días">
-        <svg viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true"><path class="ridge-fill" d="M0 200 L0 120 L1200 120 L1200 200 Z"/><path class="ridge-line" d="M0 120 L1200 120"/></svg>
-        <div class="bar-chart">
-          <div class="bar-item" data-week="0"><strong class="bar-temp">--°</strong><span class="bar-day">—</span></div>
-          <div class="bar-item" data-week="1"><strong class="bar-temp">--°</strong><span class="bar-day">—</span></div>
-          <div class="bar-item" data-week="2"><strong class="bar-temp">--°</strong><span class="bar-day">—</span></div>
-          <div class="bar-item" data-week="3"><strong class="bar-temp">--°</strong><span class="bar-day">—</span></div>
-          <div class="bar-item" data-week="4"><strong class="bar-temp">--°</strong><span class="bar-day">—</span></div>
-          <div class="bar-item" data-week="5"><strong class="bar-temp">--°</strong><span class="bar-day">—</span></div>
+      <div class="wrap">
+        <div class="week bar-chart" aria-label="Temperaturas máximas de los próximos días">
+          <div class="bar-item" data-week="0"><span class="bar-day">—</span><strong class="bar-temp">--°</strong></div>
+          <div class="bar-item" data-week="1"><span class="bar-day">—</span><strong class="bar-temp">--°</strong></div>
+          <div class="bar-item" data-week="2"><span class="bar-day">—</span><strong class="bar-temp">--°</strong></div>
+          <div class="bar-item" data-week="3"><span class="bar-day">—</span><strong class="bar-temp">--°</strong></div>
+          <div class="bar-item" data-week="4"><span class="bar-day">—</span><strong class="bar-temp">--°</strong></div>
+          <div class="bar-item" data-week="5"><span class="bar-day">—</span><strong class="bar-temp">--°</strong></div>
         </div>
       </div>
     </section>
   </main>
+    <article class="home-hero" id="home-hero" aria-label="Presentación de Reserva de las Sierras">
+      <img class="home-hero-poster" src="https://img.youtube.com/vi/yzjFNEuWwFI/maxresdefault.jpg" alt="" aria-hidden="true" />
+      <div class="wrap home-hero-content">
+        <p class="home-hero-kicker">Anapoima, Colombia</p>
+        <h2 class="home-hero-title" id="home-title">Somos Aire Puro</h2>
+        <div class="home-hero-actions"><a class="home-cta" href="/reservas"><svg class="icon"><use href="#i-cal"/></svg>Ver disponibilidad</a><a class="home-cta secondary" href="/galeria">Ver galería</a></div>
+      </div>
+    </article>
+  </div>
 
   <style>
     .home-below{background:var(--forest)}
-    .home-hero{position:relative;padding:clamp(24px,4vw,56px) 0 clamp(56px,8vw,104px);background:var(--forest)}
+    .home-hero{position:relative;padding:clamp(24px,4vw,56px) 0 clamp(56px,8vw,104px);background:none}
     .home-hero-poster{display:none}
     .home-hero-kicker{font-size:16px;color:rgba(239,232,220,.8)}
     .home-hero-title{font-size:clamp(48px,7vw,112px);letter-spacing:-.04em;line-height:.95;margin-top:14px;max-width:12ch;min-height:1.9em;display:flex;align-items:flex-end;transition:opacity .4s,filter .4s}
@@ -181,14 +186,6 @@
     @media (max-width:560px){.home-schedule-item{gap:12px;padding:24px 0}.home-schedule-item>.icon{display:none}}
   </style>
   <section class="home-below" id="site-information" aria-labelledby="home-title">
-    <article class="home-hero" id="home-hero" aria-label="Presentación de Reserva de las Sierras">
-      <img class="home-hero-poster" src="https://img.youtube.com/vi/yzjFNEuWwFI/maxresdefault.jpg" alt="" aria-hidden="true" />
-      <div class="wrap home-hero-content">
-        <p class="home-hero-kicker">Anapoima, Colombia</p>
-        <h2 class="home-hero-title" id="home-title">Somos Aire Puro</h2>
-        <div class="home-hero-actions"><a class="home-cta" href="/reservas"><svg class="icon"><use href="#i-cal"/></svg>Ver disponibilidad</a><a class="home-cta secondary" href="/galeria">Ver galería</a></div>
-      </div>
-    </article>
 
     <div class="wrap home-schedule" aria-label="Horarios de llegada y salida">
       <div class="home-schedule-item"><svg class="icon"><use href="#i-key"/></svg><div><span class="home-schedule-label">Llegada (check-in)</span><strong class="home-schedule-value">3:00 PM</strong></div></div>
@@ -322,6 +319,10 @@
   <style>
     /* Celular primero: compacto */
     @media (max-width:720px){
+      .week{margin:16px 0 28px;border-radius:16px}
+      .week .bar-item{padding:10px 2px}
+      .week .bar-day{font-size:11.5px}
+      .week .bar-temp{font-size:16px}
       body{font-size:16px}
       .wrap{width:calc(100% - 32px)}
       .site-header{height:66px;gap:12px}
@@ -341,9 +342,7 @@
       .big-temp{grid-area:temp;font-size:56px}
       .metrics{grid-area:metrics;margin-top:4px;gap:12px;font-size:13px}
       .bogota{grid-area:bog;margin-top:10px;padding-top:10px;border-top:1px solid rgba(239,232,220,.12);font-size:13px}
-      .ridge{height:96px;margin-top:62px}
-      .bar-temp{font-size:14px}.bar-day{font-size:11px}
-      .bar-item::after{width:6px;height:6px;margin-top:6px}
+      
       .home-hero{padding:8px 0 40px}
       .home-hero-kicker{font-size:14px}
       .home-hero-title{font-size:40px;min-height:2em;margin-top:10px}
@@ -453,7 +452,7 @@
         const fill = document.querySelector('.ridge-fill');
         const line = document.querySelector('.ridge-line');
         const items = document.querySelectorAll('[data-week]');
-        if (!fill || !line || !temps.length) return;
+        if (!fill || !line || !temps.length) return; // sierra retirada
         const min = Math.min(...temps);
         const range = Math.max(1, Math.max(...temps) - min);
         const n = temps.length;

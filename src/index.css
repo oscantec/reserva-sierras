@@ -875,3 +875,4 @@ button:disabled { cursor: not-allowed; }
   .guide-page .guide-flow__section > section { padding-left: 16px !important; padding-right: 16px !important; }
   .guide-page .guide-flow__section h2 { font-size: 26px !important; }
 }
+.sierra-nav { border-bottom: 1px solid rgba(239, 232, 220, .08); }
