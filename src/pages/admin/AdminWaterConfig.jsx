@@ -168,7 +168,7 @@ export default function AdminWaterConfig() {
                 {/* Sección de Credenciales Tuya API */}
                 <section className="bg-surface-card rounded-2xl shadow-lg p-6 mb-6 border border-border-card">
                     <div className="flex items-center gap-3 mb-4">
-                        <span className="material-symbols-rounded text-3xl text-icon-color">cloud</span>
+                        <span className="material-symbols-outlined text-3xl text-icon-color">cloud</span>
                         <h2 className="text-xl font-bold text-text-title">Credenciales API Tuya</h2>
                     </div>
 
@@ -245,14 +245,14 @@ export default function AdminWaterConfig() {
                 {/* Sección de Configuración de Tanques */}
                 <section className="bg-surface-card rounded-2xl shadow-lg p-6 mb-6 border border-border-card">
                     <div className="flex items-center gap-3 mb-4">
-                        <span className="material-symbols-rounded text-3xl text-icon-color">water_drop</span>
+                        <span className="material-symbols-outlined text-3xl text-icon-color">water_drop</span>
                         <h2 className="text-xl font-bold text-text-title">Dimensiones de Tanques</h2>
                     </div>
 
                     {/* Zona Baja */}
                     <div className="mb-6 p-4 bg-surface-section rounded-lg">
                         <h3 className="font-semibold text-text-title mb-3 flex items-center gap-2">
-                            <span className="material-symbols-rounded text-primary">water</span>
+                            <span className="material-symbols-outlined text-primary">water</span>
                             {tankConfigs.zonaBaja.name}
                         </h3>
                         <div className="grid md:grid-cols-4 gap-4">
@@ -310,7 +310,7 @@ export default function AdminWaterConfig() {
                     {/* Zona Alta */}
                     <div className="mb-6 p-4 bg-surface-section rounded-lg">
                         <h3 className="font-semibold text-text-title mb-3 flex items-center gap-2">
-                            <span className="material-symbols-rounded text-primary">water</span>
+                            <span className="material-symbols-outlined text-primary">water</span>
                             {tankConfigs.zonaAlta.name}
                         </h3>
                         <div className="grid md:grid-cols-4 gap-4">
@@ -368,7 +368,7 @@ export default function AdminWaterConfig() {
                     {/* Zona Casa */}
                     <div className="mb-4 p-4 bg-surface-section rounded-lg">
                         <h3 className="font-semibold text-text-title mb-3 flex items-center gap-2">
-                            <span className="material-symbols-rounded text-primary">home</span>
+                            <span className="material-symbols-outlined text-primary">home</span>
                             {tankConfigs.zonaCasa.name}
                         </h3>
                         <div className="grid md:grid-cols-4 gap-4">
@@ -427,7 +427,7 @@ export default function AdminWaterConfig() {
                 {/* Sección de Alertas */}
                 <section className="bg-surface-card rounded-2xl shadow-lg p-6 mb-6 border border-border-card">
                     <div className="flex items-center gap-3 mb-4">
-                        <span className="material-symbols-rounded text-3xl text-icon-color">notifications</span>
+                        <span className="material-symbols-outlined text-3xl text-icon-color">notifications</span>
                         <h2 className="text-xl font-bold text-text-title">Configuración de Alertas</h2>
                     </div>
                     <div className="grid md:grid-cols-2 gap-4">
@@ -475,17 +475,17 @@ export default function AdminWaterConfig() {
                     >
                         {saving ? (
                             <>
-                                <span className="material-symbols-rounded animate-spin">refresh</span>
+                                <span className="material-symbols-outlined animate-spin">refresh</span>
                                 Guardando...
                             </>
                         ) : saved ? (
                             <>
-                                <span className="material-symbols-rounded">check</span>
+                                <span className="material-symbols-outlined">check</span>
                                 Guardado
                             </>
                         ) : (
                             <>
-                                <span className="material-symbols-rounded">save</span>
+                                <span className="material-symbols-outlined">save</span>
                                 Guardar Configuración
                             </>
                         )}

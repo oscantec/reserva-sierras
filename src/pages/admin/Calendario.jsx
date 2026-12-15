@@ -152,9 +152,6 @@ export default function Calendario() {
                             {loading ? 'Sincronizando...' : 'Sincronizar'}
                         </button>
                     </div>
-                    <div className="h-2 w-full rounded-full bg-icon-bg-secondary dark:bg-border-card-dark relative overflow-hidden">
-                        <div className="absolute top-0 left-0 h-full w-full bg-primary rounded-full"></div>
-                    </div>
                 </div>
             </header>
 

@@ -253,7 +253,7 @@ export default function Dashboard() {
                             <p className="text-text-subtitle dark:text-text-subtitle-dark text-sm">Bienvenido de nuevo, aquí está el resumen de hoy.</p>
                         </div>
                         <div className="flex items-center gap-2">
-                            <button onClick={loadData} className={`p-2 rounded-lg hover:bg-icon-bg-primary text-text-muted ${loading ? 'animate-spin' : ''}`}>
+                            <button onClick={loadData} className={`p-2 rounded-lg hover:bg-[#e6ebe3] text-text-muted ${loading ? 'animate-spin' : ''}`}>
                                 <span className="material-symbols-outlined text-lg md:text-xl">refresh</span>
                             </button>
                             <div className="flex items-center gap-1 px-2 md:px-3 py-1.5 md:py-2 bg-white border border-border-card rounded-lg text-xs md:text-sm">
@@ -263,9 +263,6 @@ export default function Dashboard() {
                                 </select>
                             </div>
                         </div>
-                    </div>
-                    <div className="h-2 w-full rounded-full bg-icon-bg-secondary dark:bg-border-card-dark relative overflow-hidden">
-                        <div className="absolute top-0 left-0 h-full w-full bg-primary rounded-full"></div>
                     </div>
                 </div>
             </header>
@@ -278,7 +275,7 @@ export default function Dashboard() {
                         <p className="text-base md:text-2xl font-bold text-gray-900">{formatCurrency(totalIngresos)}</p>
                         <div className="flex items-center gap-1 mt-1 md:mt-2">
                             <span className="material-symbols-outlined text-icon-color text-xs md:text-sm">trending_up</span>
-                            <span className="text-[10px] md:text-xs text-success-text font-medium">+{((totalAbonos / totalIngresos) * 100 || 0).toFixed(0)}%</span>
+                            <span className="text-[10px] md:text-xs text-success-text font-medium">{totalIngresos > 0 ? `${Math.round((totalAbonos / totalIngresos) * 100)}% abonado` : "Sin ingresos"}</span>
                         </div>
                     </div>
                     <div className="bg-white rounded-lg md:rounded-xl p-3 md:p-5 shadow-sm border-l-4 border-l-green-500 border border-border-card">

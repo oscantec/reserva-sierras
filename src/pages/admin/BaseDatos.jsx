@@ -107,7 +107,7 @@ export default function BaseDatos() {
                         </tbody>
                     </table>
                 </div>
-                <div className="bg-icon-bg-primary dark:bg-surface-dark/50 px-6 py-3 border-t border-border-card dark:border-border-card-dark flex justify-between items-center">
+                <div className="bg-[#f3f6f1] px-6 py-3 border-t border-border-card dark:border-border-card-dark flex justify-between items-center">
                     <span className="text-xs text-text-muted">Mostrando {data.length} registros</span>
                 </div>
             </div>
@@ -131,9 +131,6 @@ export default function BaseDatos() {
                             <span className={`material-symbols-outlined text-lg ${loading ? 'animate-spin' : ''}`}>sync</span>
                             {loading ? 'Cargando...' : 'Sincronizar Ahora'}
                         </button>
-                    </div>
-                    <div className="h-2 w-full rounded-full bg-icon-bg-secondary dark:bg-border-card-dark relative overflow-hidden">
-                        <div className="absolute top-0 left-0 h-full w-full bg-primary rounded-full"></div>
                     </div>
                 </div>
             </header>

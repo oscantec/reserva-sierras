@@ -271,15 +271,12 @@ export default function Tarifas() {
                             {saved ? '¡Guardado!' : 'Guardar Cambios'}
                         </button>
                     </div>
-                    <div className="h-2 w-full rounded-full bg-icon-bg-secondary dark:bg-border-card-dark relative overflow-hidden">
-                        <div className="absolute top-0 left-0 h-full w-full bg-primary rounded-full"></div>
-                    </div>
                 </div>
             </header>
 
             {/* Tabs */}
             <div className="px-6 pt-4">
-                <div className="flex gap-2 border-b border-border-card dark:border-border-card-dark">
+                <div className="flex gap-1 overflow-x-auto border-b border-border-card dark:border-border-card-dark">
                     {[
                         { id: 'base', label: 'Tarifas Base', icon: 'payments' },
                         { id: 'seasons', label: 'Temporadas', icon: 'calendar_month' },
@@ -295,7 +292,7 @@ export default function Tarifas() {
                                 }`}
                         >
                             <span className="material-symbols-outlined text-lg">{tab.icon}</span>
-                            <span className="hidden sm:inline">{tab.label}</span>
+                            <span className="whitespace-nowrap">{tab.label}</span>
                         </button>
                     ))}
                 </div>

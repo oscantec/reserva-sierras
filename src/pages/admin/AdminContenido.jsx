@@ -3270,9 +3270,6 @@ export default function AdminContenido() {
                             {saving ? 'Guardando...' : saved ? 'Guardado' : 'Guardar'}
                         </button>
                     </div>
-                    <div className="h-2 w-full rounded-full bg-icon-bg-secondary dark:bg-border-card-dark relative overflow-hidden">
-                        <div className="absolute top-0 left-0 h-full w-full bg-primary rounded-full"></div>
-                    </div>
                 </div>
             </header>
 
@@ -3283,7 +3280,7 @@ export default function AdminContenido() {
                         <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider px-2">Contenido</span>
                         {CONTENT_TABS.map(tab => (
                             <button key={tab.id} onClick={() => { setActivePageTab(tab.id); if (tab.id === 'inicio') setActiveSubTab('general'); if (tab.id === 'guia') setActiveSubTab('encabezado'); }}
-                                className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-bold transition-all whitespace-nowrap ${activePageTab === tab.id ? 'bg-primary text-white shadow-md' : 'text-text-muted hover:bg-icon-bg-primary'}`}>
+                                className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-bold transition-all whitespace-nowrap ${activePageTab === tab.id ? 'bg-primary text-white shadow-md' : 'text-text-muted hover:bg-[#e6ebe3]'}`}>
                                 <span className="material-symbols-outlined text-lg">{tab.icon}</span>
                                 <span>{tab.label}</span>
                             </button>
@@ -3294,7 +3291,7 @@ export default function AdminContenido() {
                         <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider px-2">Edición</span>
                         {EDITING_TABS.map(tab => (
                             <button key={tab.id} onClick={() => { setActivePageTab(tab.id); }}
-                                className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-bold transition-all whitespace-nowrap ${activePageTab === tab.id ? 'bg-primary text-white shadow-md' : 'text-text-muted hover:bg-icon-bg-primary'}`}>
+                                className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-bold transition-all whitespace-nowrap ${activePageTab === tab.id ? 'bg-primary text-white shadow-md' : 'text-text-muted hover:bg-[#e6ebe3]'}`}>
                                 <span className="material-symbols-outlined text-lg">{tab.icon}</span>
                                 <span>{tab.label}</span>
                             </button>
@@ -3308,9 +3305,9 @@ export default function AdminContenido() {
                         <div className="flex gap-1 min-w-max py-2">
                             {INICIO_SUBTABS.map(subtab => (
                                 <button key={subtab.id} onClick={() => setActiveSubTab(subtab.id)}
-                                    className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap ${activeSubTab === subtab.id ? 'bg-icon-bg-primary text-icon-color' : 'text-text-muted hover:bg-icon-bg-primary'}`}>
+                                    className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap ${activeSubTab === subtab.id ? 'bg-icon-bg-primary text-icon-color' : 'text-text-muted hover:bg-[#e6ebe3]'}`}>
                                     <span className="material-symbols-outlined text-base">{subtab.icon}</span>
-                                    <span className="hidden sm:inline">{subtab.label}</span>
+                                    <span>{subtab.label}</span>
                                 </button>
                             ))}
                         </div>
@@ -3323,9 +3320,9 @@ export default function AdminContenido() {
                         <div className="flex gap-1 min-w-max py-2">
                             {GUIA_SUBTABS.map(subtab => (
                                 <button key={subtab.id} onClick={() => setActiveSubTab(subtab.id)}
-                                    className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap ${activeSubTab === subtab.id ? 'bg-icon-bg-primary text-icon-color' : 'text-text-muted hover:bg-icon-bg-primary'}`}>
+                                    className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap ${activeSubTab === subtab.id ? 'bg-icon-bg-primary text-icon-color' : 'text-text-muted hover:bg-[#e6ebe3]'}`}>
                                     <span className="material-symbols-outlined text-base">{subtab.icon}</span>
-                                    <span className="hidden sm:inline">{subtab.label}</span>
+                                    <span>{subtab.label}</span>
                                 </button>
                             ))}
                         </div>

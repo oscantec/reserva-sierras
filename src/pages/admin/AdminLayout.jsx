@@ -47,11 +47,12 @@ export default function AdminLayout() {
         navigate('/admin/login')
     }
 
+    const currentPath = location.pathname.replace(/\/+$/, '') || '/'
     const isActive = (path) => {
-        if (path === '/') return location.pathname === '/'
-        if (path === '/admin' && location.pathname === '/admin') return true
-        if (path !== '/admin' && location.pathname.startsWith(path)) return true
-        return false
+        if (path === '/') return currentPath === '/'
+        if (path === '/admin') return currentPath === '/admin'
+        if (path === '/admin/agua/stats') return currentPath.startsWith('/admin/agua')
+        return currentPath.startsWith(path)
     }
 
     const navItems = [
@@ -79,7 +80,7 @@ export default function AdminLayout() {
     ]
 
     return (
-        <div className="admin-shell flex h-screen overflow-hidden bg-background-light dark:bg-background-dark" style={{ background: '#0f1d16' }}>
+        <div className="admin-shell flex h-screen overflow-hidden bg-background-light dark:bg-background-dark">
             {/* Desktop Sidebar */}
             <aside className="admin-sidebar w-64 flex-shrink-0 border-r border-border-card dark:border-border-card-dark bg-surface-card dark:bg-surface-card-dark hidden lg:flex flex-col justify-between">
                 <div className="flex flex-col min-h-0 h-full p-4 overflow-y-auto">

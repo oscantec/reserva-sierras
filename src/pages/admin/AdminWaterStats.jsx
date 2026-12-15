@@ -351,22 +351,29 @@ export default function AdminWaterStats() {
                 setAllMeasurements(data.measurements || [])
 
                 // Procesar datos para gráfica de líneas
+                // Una fila por hora. Si a una zona le falta la lectura (o el sensor
+                // reportó 0 por una falla), se usa el último valor conocido para no
+                // dibujar caídas falsas a 0%.
                 const chartData = {}
                 data.measurements.forEach(m => {
-                    const date = new Date(m.timestamp).toLocaleString('es-CO', {
-                        month: 'short',
-                        day: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit'
-                    })
-                    if (!chartData[date]) {
-                        chartData[date] = { date, timestamp: m.timestamp }
-                    }
-                    chartData[date][m.zone] = parseFloat(m.volume_m3)
+                    const d = new Date(m.timestamp)
+                    d.setMinutes(0, 0, 0)
+                    const key = d.toISOString()
+                    if (!chartData[key]) chartData[key] = { date: key, timestamp: key }
+                    const vol = parseFloat(m.volume_m3)
+                    if (Number.isFinite(vol)) chartData[key][m.zone] = vol
                 })
-                setHistoricalData(Object.values(chartData).sort((a, b) =>
-                    new Date(a.timestamp) - new Date(b.timestamp)
-                ))
+                const sorted = Object.values(chartData).sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp))
+                const last = {}
+                sorted.forEach(row => {
+                    ;['zonaBaja', 'zonaAlta', 'zonaCasa'].forEach(z => {
+                        const v = row[z]
+                        const isGlitch = v === 0 && last[z] > 0
+                        if (v === undefined || isGlitch) { if (last[z] !== undefined) row[z] = last[z] }
+                        else last[z] = v
+                    })
+                })
+                setHistoricalData(sorted)
             }
         } catch (error) {
             console.error('Error loading historical data:', error)
@@ -435,7 +442,7 @@ export default function AdminWaterStats() {
                         className="flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 bg-surface-card hover:bg-surface-card-hover border border-border-card rounded-lg transition-colors text-sm"
                     >
                         <span className="material-symbols-outlined text-lg sm:text-xl">settings</span>
-                        <span className="hidden sm:inline">Configuración</span>
+                        <span>Configuración</span>
                     </button>
                     <button
                         onClick={fetchSensorData}
@@ -443,7 +450,7 @@ export default function AdminWaterStats() {
                         className="flex items-center gap-1 sm:gap-2 px-4 sm:px-6 py-2 bg-primary hover:bg-btn-primary-hover text-white rounded-lg font-medium transition-colors disabled:opacity-50 text-sm"
                     >
                         <span className={`material-symbols-outlined ${refreshing ? 'animate-spin' : ''}`}>refresh</span>
-                        <span className="hidden sm:inline">Actualizar</span>
+                        <span>Actualizar</span>
                     </button>
                 </div>
             </div>
@@ -451,7 +458,7 @@ export default function AdminWaterStats() {
 
 
             {/* Card de Agua Total - Responsive */}
-            <div className="bg-gradient-to-br from-primary to-btn-primary-hover text-white rounded-xl p-4 md:p-6 mb-6 shadow-lg">
+            <div className="admin-hero-card rounded-xl p-4 md:p-6 mb-6 shadow-lg">
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                     {/* Left: Icon and main info */}
                     <div className="flex items-center gap-3 md:gap-4">
@@ -459,7 +466,7 @@ export default function AdminWaterStats() {
                         <div>
                             <h2 className="text-base md:text-lg opacity-90">Agua Total Disponible</h2>
                             <p className="text-3xl md:text-4xl font-bold mt-1">{totalWater.toFixed(2)} m³</p>
-                            {currentData && (
+                            {currentData && !Number.isNaN(new Date(currentData.timestamp).getTime()) && (
                                 <p className="text-xs opacity-75 mt-1">
                                     Últ. act: {new Date(currentData.timestamp).toLocaleString('es-CO', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                                 </p>
@@ -675,7 +682,7 @@ export default function AdminWaterStats() {
                     return (
                         <>
                             {/* Banner total real */}
-                            <div className="bg-gradient-to-br from-primary to-btn-primary-hover text-white rounded-xl p-4 md:p-6 mb-4 shadow-lg">
+                            <div className="admin-hero-card rounded-xl p-4 md:p-6 mb-4 shadow-lg">
                                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                                     <div className="flex items-center gap-3 md:gap-4">
                                         <span className="material-symbols-outlined text-4xl md:text-5xl">calculate</span>
@@ -857,19 +864,20 @@ export default function AdminWaterStats() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
                     <div>
                         <h2 className="text-lg md:text-2xl font-bold">Histórico de Niveles (7 días)</h2>
-                        <p className="text-xs text-text-muted">Mediciones cada hora (cron-job)</p>
+                        <p className="text-sm text-text-muted">Porcentaje de llenado de cada zona. Una medición por hora.</p>
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5 md:gap-2 text-xs">
-                        {[...CHART_SERIES, { key: 'total', label: 'TOTAL', color: CHART_TOTAL_COLOR }].map(s => {
+                        {[...CHART_SERIES, { key: 'total', label: 'Total', color: CHART_TOTAL_COLOR }].map(s => {
                             const hidden = hiddenSeries[s.key]
                             return (
                                 <button
                                     key={s.key}
                                     onClick={() => toggleSeries(s.key)}
-                                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full border transition-all ${hidden ? 'opacity-40 border-border-card' : 'border-border-card bg-surface-card-hover'} ${s.key === 'total' ? 'font-bold' : ''}`}
+                                    className={`flex items-center gap-2 px-3 py-1.5 rounded-full border text-sm transition-all ${hidden ? 'border-[#dde3da] bg-white text-[#8a968d] line-through' : 'border-[#cdd6ca] bg-white text-[#15201a]'} ${s.key === 'total' ? 'font-semibold' : 'font-medium'}`}
                                     title={hidden ? 'Mostrar' : 'Ocultar'}
+                                    aria-pressed={!hidden}
                                 >
-                                    <span className="w-3 h-3 rounded-full" style={{ backgroundColor: s.color }}></span>
+                                    <span className="w-3 h-3 rounded-full" style={{ backgroundColor: hidden ? '#cdd6ca' : s.color }}></span>
                                     {s.label}
                                 </button>
                             )
@@ -910,9 +918,10 @@ export default function AdminWaterStats() {
 
                             return (
                                 <svg
-                                    viewBox={`0 0 ${chartWidth} ${chartHeight + 130}`}
+                                    viewBox={`0 0 ${chartWidth} ${chartHeight + 44}`}
                                     className="w-full select-none"
-                                    style={{ minWidth: '750px' }}
+                                    style={{ minWidth: '620px' }}
+                                    role="img" aria-label="Histórico de niveles de agua de los últimos 7 días"
                                     onMouseLeave={() => setHoverIdx(null)}
                                 >
                                     <defs>
@@ -927,8 +936,8 @@ export default function AdminWaterStats() {
                                         const y = yAt(i)
                                         return (
                                             <g key={i}>
-                                                <line x1={leftX} y1={y} x2={rightX} y2={y} stroke="#eef2f7" strokeWidth="1" />
-                                                <text x={leftX - 10} y={y + 4} textAnchor="end" fontSize="11" fill="#9ca3af">{i}%</text>
+                                                <line x1={leftX} y1={y} x2={rightX} y2={y} stroke="#e6ebe3" strokeWidth="1" />
+                                                <text x={leftX - 10} y={y + 4} textAnchor="end" fontSize="13" fill="#55645a">{i}%</text>
                                             </g>
                                         )
                                     })}
@@ -936,8 +945,8 @@ export default function AdminWaterStats() {
                                     {/* Grid vertical (00:00 / 12:00) */}
                                     {rows.map((r) => {
                                         const d = new Date(r.timestamp)
-                                        if (d.getHours() % 12 !== 0) return null
-                                        return <line key={`v-${r.i}`} x1={r.x} y1={plotTop} x2={r.x} y2={plotBottom} stroke="#f1f5f9" strokeWidth="1" />
+                                        if (d.getHours() !== 0) return null
+                                        return <line key={`v-${r.i}`} x1={r.x} y1={plotTop} x2={r.x} y2={plotBottom} stroke="#e6ebe3" strokeWidth="1" />
                                     })}
 
                                     {/* Área bajo el total */}
@@ -994,21 +1003,15 @@ export default function AdminWaterStats() {
                                         <rect key={`hit-${r.i}`} x={r.x - stepW / 2} y={plotTop} width={stepW} height={plotH} fill="transparent" onMouseEnter={() => setHoverIdx(r.i)} />
                                     ))}
 
-                                    {/* Etiquetas eje X (00:00 / 12:00) */}
+                                    {/* Etiquetas eje X: un día por etiqueta, centrada en el mediodía */}
                                     {rows.map((r) => {
                                         const d = new Date(r.timestamp)
-                                        if (d.getHours() % 12 !== 0) return null
+                                        if (d.getHours() !== 12) return null
                                         const dayName = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'][d.getDay()]
-                                        const label = `${dayName} ${d.getDate()}/${d.getMonth() + 1} ${String(d.getHours()).padStart(2, '0')}:00`
                                         return (
-                                            <g key={`x-${r.i}`}>
-                                                <line x1={r.x} y1={plotBottom} x2={r.x} y2={plotBottom + 6} stroke="#cbd5e1" strokeWidth="1" />
-                                                <text x={r.x + 3} y={plotBottom + 12} textAnchor="start" fontSize="10" fill="#6b7280" transform={`rotate(90, ${r.x}, ${plotBottom + 12})`}>{label}</text>
-                                            </g>
+                                            <text key={`x-${r.i}`} x={r.x} y={plotBottom + 26} textAnchor="middle" fontSize="13" fill="#55645a">{`${dayName} ${d.getDate()}`}</text>
                                         )
                                     })}
-
-                                    <text x="14" y={plotTop + plotH / 2} textAnchor="middle" fontSize="12" fill="#9ca3af" fontWeight="bold" transform={`rotate(-90, 14, ${plotTop + plotH / 2})`}>Porcentaje (%)</text>
                                 </svg>
                             )
                         })()}
