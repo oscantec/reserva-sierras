@@ -19,6 +19,9 @@ const WEATHER_DASHBOARD_ASSETS = [
   'src/images/imagesinicio/registro.png',
   'src/images/imagesinicio/galeria.png',
   'src/images/imagesinicio/guia.png',
+  'src/images/medium/Frutales 1.webp',
+  'src/images/medium/Frutales 2.webp',
+  'src/images/medium/Exterior 3.webp',
 ]
 
 function weatherDashboardBuildPlugin() {

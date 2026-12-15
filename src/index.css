@@ -152,293 +152,6 @@
 }
 
 
-/* Reservas: same dark-green glass language as the public weather homepage. */
-.reservas-page {
-  --reservas-ink: #f3fbf5;
-  --reservas-muted: rgba(243, 251, 245, .72);
-  --reservas-line: rgba(255, 255, 255, .18);
-  min-height: 100vh;
-  background:
-    radial-gradient(ellipse at 70% 0%, rgba(183, 228, 199, .14), transparent 42%),
-    linear-gradient(180deg, #061820 0%, #0a2429 54%, #071a22 100%) !important;
-  color: var(--reservas-ink);
-}
-
-.reservas-page .site-nav {
-  position: sticky;
-  top: 0;
-  padding: 0;
-  background: linear-gradient(180deg, rgba(4, 18, 26, .78), rgba(4, 18, 26, .28));
-}
-
-.reservas-page .site-nav__inner {
-  max-width: none;
-  min-height: 70px;
-  padding: 0 max(1rem, 8vw);
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  color: var(--reservas-ink);
-}
-
-.reservas-page .site-brand,
-.reservas-page .site-nav__links a,
-.reservas-page .site-nav__admin {
-  color: var(--reservas-ink);
-}
-
-.reservas-page .site-brand img {
-  width: clamp(145px, 16vw, 220px);
-  height: clamp(50px, 5vw, 66px);
-  filter: brightness(0) invert(1);
-}
-
-.reservas-page .site-brand span { display: none; }
-
-.reservas-page .site-nav__links a:hover,
-.reservas-page .site-nav__links a[aria-current] {
-  background: rgba(255, 255, 255, .16);
-  color: #fff;
-}
-
-.reservas-page .site-nav__admin,
-.reservas-page .ui-icon-button {
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border-radius: 13px;
-  border-color: rgba(255, 255, 255, .2);
-  background: rgba(255, 255, 255, .1);
-  color: #fff;
-}
-
-.reservas-page .site-nav__actions {
-  gap: 1rem;
-}
-
-.reservas-page .site-nav__admin .material-symbols-outlined,
-.reservas-page .site-nav__toggle .material-symbols-outlined {
-  font-size: 20px;
-}
-
-.reservas-page .site-nav__admin > span:last-child {
-  display: none;
-}
-
-.reservas-page .reservas-main {
-  max-width: 1280px;
-  padding-top: 2.25rem;
-  padding-bottom: 4rem;
-}
-
-.reservas-page .page-heading h1,
-.reservas-page .page-heading .text-premium-forest {
-  color: #fff !important;
-}
-
-.reservas-page .page-heading p,
-.reservas-page .page-heading [class*="text-premium-ink"] {
-  color: var(--reservas-muted) !important;
-}
-
-.reservas-page .page-heading__line {
-  background: rgba(255, 255, 255, .16);
-}
-
-.reservas-page .page-heading__line > div {
-  background: #b7e4c7;
-  box-shadow: 0 0 14px rgba(183, 228, 199, .28);
-}
-
-.reservas-page .page-heading__step {
-  border: 1px solid rgba(183, 228, 199, .26);
-  background: rgba(183, 228, 199, .13);
-}
-
-.reservas-page .reservation-calendar,
-.reservas-page .card-premium {
-  border: 1px solid var(--reservas-line);
-  background: rgba(255, 255, 255, .095);
-  box-shadow: 0 16px 34px rgba(0, 0, 0, .14), inset 1px 1px 0 rgba(255, 255, 255, .08);
-  backdrop-filter: blur(18px) saturate(118%);
-  -webkit-backdrop-filter: blur(18px) saturate(118%);
-  color: var(--reservas-ink);
-}
-
-.reservas-page .reservation-calendar [class*="text-premium-forest"],
-.reservas-page .card-premium [class*="text-premium-forest"] {
-  color: #f3fbf5 !important;
-}
-
-.reservas-page .reservation-calendar [class*="text-premium-ink"],
-.reservas-page .card-premium [class*="text-premium-ink"] {
-  color: var(--reservas-muted) !important;
-}
-
-.reservas-page .reservation-calendar [class*="text-premium-pine"],
-.reservas-page .card-premium [class*="text-premium-pine"] {
-  color: #b7e4c7 !important;
-}
-
-.reservas-page .reservation-calendar [class*="bg-premium-mist"],
-.reservas-page .card-premium [class*="bg-premium-mist"] {
-  border-color: rgba(255, 255, 255, .14);
-  background: rgba(255, 255, 255, .08);
-}
-
-.reservas-page .reservation-calendar button {
-  border-color: rgba(255, 255, 255, .12);
-  background-color: rgba(255, 255, 255, .1) !important;
-}
-
-.reservas-page .reservation-calendar button:hover:not(:disabled) {
-  border-color: rgba(183, 228, 199, .58);
-}
-
-/* Reserved date numbers follow the side of the split background they occupy. */
-.reservas-page .reservation-calendar button.reservas-calendar-day--reserved-dark,
-.reservas-page .reservation-calendar button.reservas-calendar-day--reserved-dark > span {
-  color: #2d6a4f !important;
-}
-
-.reservas-page .reservation-calendar button.reservas-calendar-day--reserved-light,
-.reservas-page .reservation-calendar button.reservas-calendar-day--reserved-light > span {
-  color: #fff !important;
-}
-
-.reservas-page .reservation-calendar .border-t,
-.reservas-page .reservation-calendar [class*="border-premium-ink"] {
-  border-color: rgba(255, 255, 255, .16) !important;
-}
-
-.reservas-page .site-footer {
-  position: relative;
-  width: 100%;
-  min-height: 0;
-  margin-top: 0;
-  border-radius: 0;
-  border: 0;
-  padding: 1.875rem clamp(1rem, 8vw, 8rem) 1.25rem;
-  background: linear-gradient(180deg, rgba(4, 18, 26, .38), rgba(4, 18, 26, .8));
-  text-align: center;
-}
-
-.reservas-page .site-footer > .absolute {
-  z-index: 0;
-}
-
-.reservas-page .site-footer > .absolute + .absolute {
-  z-index: 0;
-}
-
-.reservas-page .site-footer .site-footer__content {
-  z-index: 1;
-  max-width: none;
-  padding: 0;
-}
-
-.reservas-page .site-footer .home-footer-name {
-  margin-top: 0;
-  color: #fff;
-  font-size: clamp(1.4rem, 2vw, 2rem);
-  line-height: 1.15;
-}
-
-.reservas-page .site-footer .home-footer-nav {
-  gap: .875rem;
-  margin-top: .875rem;
-  margin-bottom: 1rem;
-}
-
-.reservas-page .site-footer .home-footer-nav a {
-  min-height: 32px;
-  color: rgba(255, 255, 255, .82);
-  font-size: clamp(.8125rem, 1.3vw, 1.0625rem);
-}
-
-.reservas-page .site-footer .home-footer-meta {
-  gap: .5rem;
-  margin-top: 1.25rem;
-  color: rgba(255, 255, 255, .7);
-  font-size: clamp(.75rem, 1.1vw, 1rem);
-  line-height: 1.4;
-}
-
-.reservas-page .site-footer .home-powered {
-  gap: .5625rem;
-  margin-top: 1rem;
-  color: rgba(255, 255, 255, .58);
-  font-size: clamp(.6875rem, 1vw, .875rem);
-  letter-spacing: .075em;
-}
-
-.reservas-page .site-footer .home-powered img {
-  width: clamp(7rem, 12vw, 9.375rem);
-  height: auto !important;
-  max-height: 2.8125rem;
-  object-fit: contain;
-}
-
-.reservas-page .navigation-drawer {
-  border-left: 1px solid rgba(255, 255, 255, .16);
-  background: #0a2429;
-  color: #f3fbf5;
-}
-
-.reservas-page .navigation-drawer .drawer-links :is(a, button):hover {
-  background: rgba(255, 255, 255, .1);
-}
-
-.reservas-page .navigation-drawer .drawer-links [aria-current] {
-  background: rgba(183, 228, 199, .18);
-  color: #fff;
-}
-
-@media (max-width: 767px) {
-  .reservas-page .site-nav {
-    top: 0;
-    padding: 0;
-  }
-  .reservas-page .site-nav__inner {
-    min-height: 52px;
-    padding: .25rem .5rem .25rem .25rem;
-    gap: .35rem;
-  }
-  .reservas-page .site-brand img {
-    width: clamp(92px, 27vw, 112px);
-    height: 42px;
-  }
-  .reservas-page .site-nav__actions {
-    margin-left: auto;
-    gap: .4rem;
-  }
-  .reservas-page .site-nav__toggle {
-    display: inline-flex;
-  }
-  .reservas-page .site-nav__admin,
-  .reservas-page .site-nav__toggle {
-    width: 40px;
-    height: 40px;
-  }
-  .reservas-page .reservas-main { padding-top: 1.25rem; padding-bottom: 2.5rem; gap: 1.25rem; }
-  .reservas-page .reservation-calendar,
-  .reservas-page .card-premium { border-radius: 1.25rem; }
-  .reservas-page .site-footer {
-    padding: 1.375rem 1rem 1rem;
-  }
-  .reservas-page .site-footer .home-footer-nav {
-    gap: .5rem .875rem;
-    margin-top: .75rem;
-    margin-bottom: .75rem;
-  }
-  .reservas-page .site-footer .home-footer-meta {
-    margin-top: .9rem;
-  }
-}
-
 /* Aplicar tipografía global a TODO el documento */
 html,
 body {
@@ -780,402 +493,6 @@ button:disabled { cursor: not-allowed; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
 
-/* Guía en estado neutro: sin estilos visuales propios. */
-#unstyled-guide,
-#unstyled-guide * {
-  all: revert !important;
-}
-/* Guía: lenguaje editorial inspirado en Aris Photograph, aislado de las demás páginas. */
-.guide-page {
-  --guide-cream: #f3f1e9;
-  --guide-paper: #fbfaf5;
-  --guide-ink: #17201b;
-  --guide-forest: #17382c;
-  --guide-line: rgba(23, 56, 44, .18);
-  background: var(--guide-cream) !important;
-  color: var(--guide-ink);
-}
-
-.guide-page > .guide-main {
-  padding: 0 0 0;
-}
-
-.guide-hero {
-  width: min(1216px, calc(100% - 3rem));
-  min-height: 480px;
-  margin: 1.5rem auto 0;
-  display: grid;
-  grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
-  overflow: hidden;
-  background: var(--guide-forest);
-  border-radius: 1.5rem;
-  box-shadow: 0 24px 70px -40px rgba(23, 56, 44, .55);
-}
-
-.guide-hero__copy {
-  display: flex;
-  align-items: flex-end;
-  min-width: 0;
-  padding: clamp(2rem, 5vw, 5rem);
-}
-
-.guide-page-heading {
-  max-width: none !important;
-  padding: 0 !important;
-}
-
-.guide-page-heading .eyebrow {
-  color: #c6d5c8;
-  font-size: .7rem;
-  letter-spacing: .24em;
-}
-
-.guide-page-heading h1 {
-  max-width: 9ch;
-  color: #f6f4ec !important;
-  font-size: clamp(3.25rem, 6vw, 6.35rem) !important;
-  font-weight: 500;
-  line-height: .98;
-  letter-spacing: -.075em;
-}
-
-.guide-page-heading p {
-  max-width: 28rem;
-  color: #d5ddd4 !important;
-  font-size: 1rem;
-}
-
-.guide-page-heading__line,
-.guide-page-heading .page-heading__line {
-  margin-top: 2.25rem;
-  background: rgba(246, 244, 236, .22) !important;
-}
-
-.guide-page-heading .page-heading__line > div {
-  background: #c8a96b !important;
-}
-
-.guide-hero__visual {
-  position: relative;
-  min-height: 480px;
-  overflow: hidden;
-  background: #10271e;
-}
-
-.guide-hero__visual::after {
-  position: absolute;
-  inset: 0;
-  content: '';
-  background: linear-gradient(90deg, rgba(23, 56, 44, .38), transparent 42%), linear-gradient(0deg, rgba(13, 26, 20, .36), transparent 48%);
-  pointer-events: none;
-}
-
-.guide-hero__visual img {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
-  filter: saturate(.8) contrast(1.04);
-  transform: scale(1.02);
-}
-
-.guide-hero__stamp {
-  position: absolute;
-  z-index: 1;
-  right: 1.5rem;
-  bottom: 1.5rem;
-  color: #f6f4ec;
-  font-size: .68rem;
-  font-weight: 600;
-  letter-spacing: .18em;
-  text-transform: uppercase;
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-}
-
-.guide-flow {
-  counter-reset: guide-section;
-  margin-top: 1.5rem;
-}
-
-.guide-flow__section {
-  position: relative;
-  counter-increment: guide-section;
-  border-top: 1px solid var(--guide-line);
-}
-
-.guide-flow__section::before {
-  position: absolute;
-  z-index: 2;
-  top: 2.45rem;
-  left: max(1.5rem, calc((100vw - 1216px) / 2));
-  color: rgba(23, 56, 44, .55);
-  content: counter(guide-section, decimal-leading-zero);
-  font-size: .68rem;
-  font-weight: 700;
-  letter-spacing: .2em;
-}
-
-.guide-flow__section > section {
-  padding: clamp(4rem, 7vw, 7rem) max(1.5rem, calc((100vw - 1216px) / 2)) !important;
-  background: transparent !important;
-}
-
-.guide-flow__section > section > .max-w-7xl {
-  max-width: 1216px;
-}
-
-.guide-flow__section h2 {
-  color: var(--guide-forest) !important;
-  font-size: clamp(2.25rem, 4vw, 4.15rem) !important;
-  font-weight: 500 !important;
-  line-height: .98 !important;
-  letter-spacing: -.07em !important;
-}
-
-.guide-flow__section .eyebrow {
-  color: #587261;
-  font-size: .68rem;
-  letter-spacing: .22em;
-}
-
-.guide-flow__section .card-premium {
-  border-color: var(--guide-line);
-  border-radius: 1rem;
-  background: var(--guide-paper);
-  box-shadow: 0 16px 45px -32px rgba(23, 56, 44, .38);
-}
-
-.guide-flow__section .card-premium:hover {
-  transform: translateY(-2px);
-  border-color: rgba(23, 56, 44, .32);
-}
-
-/* Guía keeps its light editorial cards readable while sharing Reservas' shell. */
-.guide-page .guide-flow__section:not(.guide-flow__section--water):not(.guide-flow__section--rules):not(.guide-flow__section--checkout) .card-premium {
-  color: var(--guide-ink);
-}
-
-.guide-page .guide-flow__section:not(.guide-flow__section--water):not(.guide-flow__section--rules):not(.guide-flow__section--checkout) .card-premium [class*="text-premium-ink"],
-.guide-page .guide-flow__section:not(.guide-flow__section--water):not(.guide-flow__section--rules):not(.guide-flow__section--checkout) .card-premium [class*="text-premium-forest"] {
-  color: var(--guide-ink) !important;
-}
-
-.guide-flow__section--location,
-.guide-flow__section--wellness {
-  background: #e9eee8;
-}
-
-.guide-flow__section--water,
-.guide-flow__section--rules,
-.guide-flow__section--checkout {
-  background: var(--guide-forest);
-}
-
-.guide-flow__section--water::before,
-.guide-flow__section--rules::before,
-.guide-flow__section--checkout::before {
-  color: rgba(246, 244, 236, .58);
-}
-
-.guide-flow__section--water h2,
-.guide-flow__section--rules h2,
-.guide-flow__section--checkout h2,
-.guide-flow__section--water h3,
-.guide-flow__section--rules h3,
-.guide-flow__section--checkout h3 {
-  color: #f6f4ec !important;
-}
-
-.guide-flow__section--water :is(p, .text-premium-ink\/60, .text-premium-ink\/70),
-.guide-flow__section--rules :is(p, .text-premium-ink\/60, .text-premium-ink\/70),
-.guide-flow__section--checkout :is(p, .text-premium-ink\/60, .text-premium-ink\/70) {
-  color: rgba(246, 244, 236, .72) !important;
-}
-
-.guide-flow__section--water .eyebrow,
-.guide-flow__section--rules .eyebrow,
-.guide-flow__section--checkout .eyebrow {
-  color: #c8d6c9;
-}
-
-.guide-flow__section--water .card-premium,
-.guide-flow__section--rules .card-premium,
-.guide-flow__section--checkout .card-premium {
-  border-color: rgba(246, 244, 236, .16);
-  background: rgba(246, 244, 236, .08);
-  box-shadow: none;
-}
-
-.guide-flow__section--water .card-premium :is(h3, p),
-.guide-flow__section--rules .card-premium :is(h3, p),
-.guide-flow__section--checkout .card-premium :is(h3, p) {
-  color: #f6f4ec !important;
-}
-
-.guide-flow__section--water .bg-white,
-.guide-flow__section--rules .bg-white,
-.guide-flow__section--checkout .bg-white {
-  background: rgba(246, 244, 236, .12) !important;
-}
-
-.guide-flow__section--water > section {
-  color: #f6f4ec;
-}
-
-.guide-flow__section--water > section > div {
-  max-width: 1216px;
-}
-
-.guide-flow__section--water [class*="bg-white"] {
-  border-color: rgba(246, 244, 236, .2);
-}
-
-.guide-flow__section--checkout .card-premium {
-  min-height: 100%;
-}
-
-.guide-page .site-footer {
-  margin-top: 0;
-  border-radius: 0;
-}
-
-/* New Inicio visual, limited to Contacto Inicial only. */
-.guide-page .guide-flow__section--arrival {
-  background: #061820 !important;
-  border-top-color: rgba(255,255,255,.14) !important;
-}
-.guide-page .guide-flow__section--arrival > section {
-  max-width: 1216px;
-  margin: 0 auto;
-  padding: 4rem max(1.5rem, 8vw) !important;
-}
-.guide-page .guide-flow__section--arrival h2,
-.guide-page .guide-flow__section--arrival h3,
-.guide-page .guide-flow__section--arrival p,
-.guide-page .guide-flow__section--arrival span { color: #f3fbf5 !important; }
-.guide-page .guide-flow__section--arrival .eyebrow { color: #b7e4c7 !important; }
-.guide-page .guide-flow__section--arrival .card-premium {
-  border: 1px solid rgba(255,255,255,.18) !important;
-  border-radius: 1.5rem !important;
-  background: rgba(255,255,255,.095) !important;
-  box-shadow: 0 16px 34px rgba(0,0,0,.14), inset 1px 1px 0 rgba(255,255,255,.08) !important;
-  backdrop-filter: blur(16px) saturate(118%);
-  -webkit-backdrop-filter: blur(16px) saturate(118%);
-}
-.guide-page .guide-flow__section--arrival [class*="bg-premium-mist"],
-.guide-page .guide-flow__section--arrival [class*="bg-premium-sand"] {
-  background: rgba(255,255,255,.09) !important;
-  border-color: rgba(255,255,255,.14) !important;
-}
-.guide-page .guide-flow__section--arrival .material-symbols-outlined { color: #b7e4c7 !important; }
-@media (max-width: 767px) {
-  .guide-page .guide-flow__section--arrival > section { padding: 3rem 1rem !important; }
-}
-
-/* Contacto Inicial: match Inicio's dark glass cards and hierarchy. */
-.guide-page .guide-flow__section--arrival {
-  background: #061820 !important;
-}
-.guide-page .guide-flow__section--arrival .card-premium {
-  background: rgba(255,255,255,.10) !important;
-  border-color: rgba(255,255,255,.20) !important;
-}
-.guide-page .guide-flow__section--arrival .card-premium > p,
-.guide-page .guide-flow__section--arrival .card-premium p {
-  color: rgba(243,251,245,.78) !important;
-}
-.guide-page .guide-flow__section--arrival .card-premium .space-y-3 > div,
-.guide-page .guide-flow__section--arrival .card-premium .space-y-4 > div {
-  background: rgba(255,255,255,.095) !important;
-  border-color: rgba(255,255,255,.12) !important;
-}
-.guide-page .guide-flow__section--arrival .card-premium .space-y-3 > div p,
-.guide-page .guide-flow__section--arrival .card-premium .space-y-4 > div p {
-  color: #f3fbf5 !important;
-}
-.guide-page .guide-flow__section--arrival .card-premium,
-.guide-page .guide-flow__section--arrival .card-premium * {
-  color: #f3fbf5 !important;
-}
-.guide-page .guide-flow__section--arrival .card-premium .material-symbols-outlined {
-  color: #b7e4c7 !important;
-}
-
-/* Final override: Contacto Inicial must match the dark Inicio reference. */
-.guide-page .guide-flow__section--arrival .card-premium {
-  background: rgba(255,255,255,.10) !important;
-  border-color: rgba(255,255,255,.20) !important;
-  color: #f3fbf5 !important;
-}
-.guide-page .guide-flow__section--arrival .card-premium * {
-  color: #f3fbf5 !important;
-}
-.guide-page .guide-flow__section--arrival .card-premium .material-symbols-outlined {
-  color: #b7e4c7 !important;
-}
-.guide-page .guide-flow__section--arrival .card-premium .space-y-3 > div,
-.guide-page .guide-flow__section--arrival .card-premium .space-y-4 > div {
-  background: rgba(255,255,255,.095) !important;
-  border-color: rgba(255,255,255,.14) !important;
-}
-.guide-page .guide-flow__section--arrival .card-premium .space-y-3 > div,
-.guide-page .guide-flow__section--arrival .card-premium .space-y-4 > div {
-  background: rgba(255,255,255,.095) !important;
-}
-
-/* Guía usa exactamente el Footer compacto de las demás páginas. */
-.guide-page .site-footer {
-  position: relative;
-  width: 100%;
-  min-height: 0;
-  margin-top: 0;
-  border-radius: 0;
-  border: 0;
-  padding: 1.875rem clamp(1rem, 8vw, 8rem) 1.25rem;
-  text-align: center;
-}
-.guide-page .site-footer .site-footer__content {
-  max-width: none;
-  padding: 0;
-}
-.guide-page .site-footer .home-footer-name {
-  margin-top: 0;
-  font-size: clamp(1.4rem, 2vw, 2rem);
-  line-height: 1.15;
-}
-.guide-page .site-footer .home-footer-nav {
-  gap: .875rem;
-  margin-top: .875rem;
-  margin-bottom: 1rem;
-}
-.guide-page .site-footer .home-footer-nav a {
-  min-height: 32px;
-  font-size: clamp(.8125rem, 1.3vw, 1.0625rem);
-}
-.guide-page .site-footer .home-footer-meta {
-  gap: .5rem;
-  margin-top: 1.25rem;
-  font-size: clamp(.75rem, 1.1vw, 1rem);
-  line-height: 1.4;
-}
-.guide-page .site-footer .home-powered {
-  gap: .5625rem;
-  margin-top: 1rem;
-  font-size: clamp(.6875rem, 1vw, .875rem);
-  letter-spacing: .075em;
-}
-.guide-page .site-footer .home-powered img {
-  width: clamp(7rem, 12vw, 9.375rem);
-  height: auto !important;
-  max-height: 2.8125rem;
-}
-@media (max-width: 1024px) {
-  .guide-page .guide-flow__section--checkout .checkout-grid {
-    grid-template-columns: minmax(0, 1fr) !important;
-  }
-}
-
 /* Admin login: Inicio's dark glass visual language. */
 .admin-login {
   background: linear-gradient(135deg, #061820 0%, #0b2a2d 55%, #173d35 100%) !important;
@@ -1410,134 +727,6 @@ button:disabled { cursor: not-allowed; }
   }
 }
 
-/* Navbar público: etiquetas e icono hamburguesa en naranja NextCan. */
-.site-nav__links a,
-.site-nav__toggle .material-symbols-outlined {
-  color: #f4a261 !important;
-}
-.site-nav__links a:hover,
-.site-nav__links a[aria-current="page"] {
-  color: #f4a261 !important;
-}
-.home-page .site-nav__links a,
-.home-page .site-nav__toggle .material-symbols-outlined {
-  color: #f4a261 !important;
-  -webkit-text-fill-color: #f4a261 !important;
-}
-.navbar-hamburger-bars { display: inline-flex; flex-direction: column; gap: 4px; width: 28px; }
-.navbar-hamburger-bars i { display: block; width: 28px; height: 3px; border-radius: 3px; background: #f4a261 !important; }
-
-/* Mobile Navbar: hamburger aligned with the NextCan orange accent. */
-@media (max-width: 767px) {
-  .site-nav__toggle .material-symbols-outlined {
-    font-size: 30px !important;
-    line-height: 1;
-    color: #f4a261 !important;
-  }
-}
-@media (max-width: 1024px) {
-  .site-nav__links { display: none !important; }
-  .site-nav__toggle { display: inline-flex !important; }
-  .site-nav__inner { padding-left: 1rem; padding-right: 1rem; }
-  .site-brand img { width: clamp(110px, 24vw, 150px); height: auto; }
-}
-
-/* Ubicación: misma jerarquía glass oscura de Inicio. */
-.guide-page .guide-flow__section--location {
-  background: transparent !important;
-  color: #f3fbf5 !important;
-}
-.guide-page .guide-flow__section--location h2,
-.guide-page .guide-flow__section--location h3,
-.guide-page .guide-flow__section--location p,
-.guide-page .guide-flow__section--location a,
-.guide-page .guide-flow__section--location button {
-  color: #f3fbf5 !important;
-}
-.guide-page .guide-flow__section--location .card-premium {
-  background: rgba(255,255,255,.095) !important;
-  border-color: rgba(255,255,255,.18) !important;
-  box-shadow: 0 16px 34px rgba(0,0,0,.14), inset 1px 1px 0 rgba(255,255,255,.08) !important;
-  backdrop-filter: blur(18px) saturate(118%);
-  -webkit-backdrop-filter: blur(18px) saturate(118%);
-}
-.guide-page .guide-flow__section--location .card-premium .bg-white {
-  background: rgba(255,255,255,.12) !important;
-}
-.guide-page .guide-flow__section--location .card-premium .text-premium-pine,
-.guide-page .guide-flow__section--location .card-premium .text-premium-gold,
-.guide-page .guide-flow__section--location .card-premium .material-symbols-outlined {
-  color: #b7e4c7 !important;
-}
-.guide-page .guide-flow__section--location .card-premium [class*="text-premium-ink"],
-.guide-page .guide-flow__section--location .card-premium [class*="text-premium-forest"] {
-  color: #f3fbf5 !important;
-}
-.guide-page .guide-flow__section--location .card-premium button.bg-premium-mist,
-.guide-page .guide-flow__section--location .card-premium button:not(.bg-premium-forest) {
-  background: rgba(255,255,255,.12) !important;
-}
-.guide-page .guide-flow__section--location > div > div:first-child a {
-  color: #1d6b50 !important;
-  background: #f3fbf5 !important;
-}
-.guide-page .guide-flow__section--location a.flex.items-center {
-  color: #1d6b50 !important;
-  background: #f3fbf5 !important;
-}
-.guide-page .guide-flow__section--location .sticky.card-premium,
-.guide-page .guide-flow__section--location .sticky.card-premium h3,
-.guide-page .guide-flow__section--location .sticky.card-premium p,
-.guide-page .guide-flow__section--location .sticky.card-premium .text-premium-ink\/60 {
-  color: #f3fbf5 !important;
-}
-.guide-page .guide-flow__section--location .sticky.card-premium > .flex button:not(.bg-premium-forest) {
-  color: #183b32 !important;
-}
-.guide-page .guide-flow__section--location .sticky.card-premium > .flex button.bg-premium-forest {
-  color: #f3fbf5 !important;
-}
-.guide-page .guide-flow__section--location .sticky.card-premium .h-px {
-  background: rgba(255,255,255,.22) !important;
-}
-.guide-page .guide-flow__section--location .sticky.card-premium * {
-  color: #f3fbf5 !important;
-}
-.guide-page .guide-flow__section--location .sticky.card-premium > div > button:not(.bg-premium-forest) {
-  color: #183b32 !important;
-}
-.guide-page .guide-flow__section--location .sticky.card-premium > div > button.bg-premium-forest {
-  color: #f3fbf5 !important;
-}
-.guide-page .guide-flow__section--wellness .card-premium {
-  background: rgba(255,255,255,.095) !important;
-  border-color: rgba(255,255,255,.18) !important;
-  box-shadow: 0 16px 34px rgba(0,0,0,.14), inset 1px 1px 0 rgba(255,255,255,.08) !important;
-}
-.guide-page .guide-flow__section--wellness .card-premium .bg-premium-mist,
-.guide-page .guide-flow__section--wellness .card-premium .bg-premium-sand {
-  background: rgba(255,255,255,.095) !important;
-}
-.guide-page .guide-flow__section--wellness .card-premium .bg-white {
-  background: rgba(255,255,255,.16) !important;
-}
-.guide-page .guide-flow__section--wellness .card-premium [class*="text-premium-ink"],
-.guide-page .guide-flow__section--wellness .card-premium [class*="text-premium-forest"] {
-  color: #f3fbf5 !important;
-}
-.guide-page .guide-flow__section--wellness .wellness-notice {
-  background: rgba(255,255,255,.095) !important;
-  border-color: rgba(255,255,255,.18) !important;
-  color: #f3fbf5 !important;
-}
-.guide-page .guide-flow__section--wellness .wellness-notice p,
-.guide-page .guide-flow__section--wellness .wellness-notice strong {
-  color: #f3fbf5 !important;
-}
-.guide-page .guide-flow__section--wellness .wellness-notice .material-symbols-outlined {
-  color: #b7e4c7 !important;
-}
-
 /* Galería: patrón de mosaico visible también en la vista por categoría. */
 .gallery-mosaic > :nth-child(4n + 1) { grid-column: span 2; grid-row: span 2; }
 .gallery-mosaic > :nth-child(4n + 2),
@@ -1547,134 +736,142 @@ button:disabled { cursor: not-allowed; }
   .gallery-mosaic > :nth-child(4n + 1) { grid-column: span 2; grid-row: span 2; }
   .gallery-mosaic > :nth-child(4n + 4) { grid-column: span 2; grid-row: span 1; }
 }
-.guide-page .guide-flow__section--arrival h2,
-.guide-page .guide-flow__section--arrival h3 {
-  color: #fff !important;
+
+/* ==========================================================
+   SIERRA — sistema visual de las páginas públicas
+   Mismo lenguaje de la portada: bosque nocturno, mango, niebla
+   y Archivo ancho para títulos. Celular primero.
+   ========================================================== */
+.reservas-page,
+.guide-page {
+  --s-night: #0f1d16;
+  --s-forest: #16291f;
+  --s-moss: #2f4a38;
+  --s-mango: #f0913a;
+  --s-mango-d: #d9761f;
+  --s-bone: #efe8dc;
+  --s-mist: #e6ebe3;
+  --s-ink: #15201a;
+  --s-muted: #55645a;
+  --s-line: rgba(21, 32, 26, .1);
+  background: var(--s-mist) !important;
+  color: var(--s-ink);
+  font-family: "Archivo", system-ui, sans-serif;
+  font-stretch: 100%;
+}
+.reservas-page h1, .reservas-page h2, .reservas-page h3,
+.guide-page h1, .guide-page h2, .guide-page h3 {
+  font-family: "Archivo", system-ui, sans-serif;
+  font-stretch: 125%;
+  font-weight: 400;
+  letter-spacing: -.025em;
+}
+.reservas-page h3, .guide-page h3 { font-weight: 500; }
+
+/* --- Menú --- */
+.sierra-nav { position: sticky; top: 0; z-index: 50; background: var(--s-forest, #16291f); color: #efe8dc; }
+.sierra-nav__inner { display: flex; align-items: center; gap: 24px; width: min(1280px, 100% - 48px); height: 76px; margin-inline: auto; }
+.sierra-nav__brand img { height: 42px; width: auto; filter: brightness(0) invert(.94); }
+.sierra-nav__links { display: flex; gap: 28px; margin-left: auto; font-size: 15px; }
+.sierra-nav__links a { position: relative; padding: 8px 0; color: rgba(239, 232, 220, .78); transition: color .2s; }
+.sierra-nav__links a:hover, .sierra-nav__links a[aria-current] { color: #efe8dc; }
+.sierra-nav__links a[aria-current]::after { content: ""; position: absolute; left: 50%; bottom: -2px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: #f0913a; }
+.sierra-nav__btn { width: 42px; height: 42px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(239, 232, 220, .3); color: #efe8dc; background: transparent; transition: border-color .2s, color .2s; }
+.sierra-nav__btn:hover { border-color: #f0913a; color: #f0913a; }
+.sierra-nav__btn .material-symbols-outlined { font-size: 20px; }
+.sierra-nav__toggle { display: none; }
+.sierra-nav__ridge { display: block; width: 100%; height: 34px; margin-bottom: -1px; }
+.sierra-nav__ridge-fill { fill: #e6ebe3; }
+.sierra-nav__ridge-line { fill: none; stroke: #f0913a; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+
+/* --- Menú móvil (cajón) --- */
+.navigation-drawer { background: #16291f !important; color: #efe8dc !important; border: 0 !important; }
+.navigation-drawer::backdrop { background: rgba(15, 29, 22, .55); backdrop-filter: blur(4px); }
+.navigation-drawer .ui-icon-button { border-color: rgba(239, 232, 220, .25) !important; background: transparent !important; color: #efe8dc !important; border-radius: 50% !important; }
+.drawer-links :is(a, button) { color: rgba(239, 232, 220, .85); font-size: 1.05rem; border-radius: 14px; }
+.drawer-links :is(a, button):hover { background: rgba(239, 232, 220, .08); }
+.drawer-links [aria-current] { background: rgba(240, 145, 58, .16) !important; color: #efe8dc !important; }
+.drawer-links [aria-current] .material-symbols-outlined { color: #f0913a; }
+.drawer-links__admin { margin-top: 1rem; border-top: 1px solid rgba(239, 232, 220, .12); border-radius: 0 !important; padding-top: 1.25rem !important; }
+
+/* --- Pie de página --- */
+.sierra-footer { margin-top: auto; background: #0f1d16; color: rgba(239, 232, 220, .75); padding: 56px 0 28px; }
+.sierra-footer__inner { width: min(1280px, 100% - 48px); margin-inline: auto; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 28px 48px; align-items: center; }
+.sierra-footer__brand img { height: 46px; width: auto; filter: brightness(0) invert(.94); }
+.sierra-footer__nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 26px; font-size: 15px; }
+.sierra-footer__nav a:hover { color: #f0913a; }
+.sierra-footer__meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; padding-top: 24px; border-top: 1px solid rgba(239, 232, 220, .12); font-size: 13px; color: rgba(239, 232, 220, .5); }
+.sierra-footer__powered { display: inline-flex; align-items: center; gap: 10px; }
+.sierra-footer__nc { display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 999px; background: #fff; }
+.sierra-footer__nc img { height: 20px; width: auto; }
+
+/* --- Encabezado de cada página --- */
+.reservas-page .page-heading, .guide-page .page-heading { padding-bottom: 1.25rem; }
+.reservas-page .page-heading h1, .guide-page .page-heading h1 { color: #16291f !important; font-size: clamp(32px, 4.4vw, 56px) !important; line-height: 1 !important; font-weight: 300 !important; letter-spacing: -.035em !important; }
+.reservas-page .page-heading p, .guide-page .page-heading p { color: #55645a !important; }
+.reservas-page .eyebrow, .guide-page .eyebrow { text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 600; color: #d9761f; }
+.reservas-page .page-heading__line, .guide-page .page-heading__line { height: 3px; background: rgba(21, 32, 26, .1) !important; }
+.reservas-page .page-heading__line > div, .guide-page .page-heading__line > div { background: #f0913a !important; box-shadow: none !important; }
+.reservas-page .page-heading__step { background: #fff !important; border: 1px solid rgba(21, 32, 26, .08); border-radius: 14px; }
+.reservas-page .page-heading__step p { color: #55645a !important; }
+
+/* --- Tarjetas y botones --- */
+.reservas-page .card-premium, .guide-page .card-premium {
+  background: #fff !important;
+  border: 0 !important;
+  border-radius: 18px !important;
+  box-shadow: 0 1px 2px rgba(21, 32, 26, .05), 0 14px 40px rgba(21, 32, 26, .08) !important;
+  color: #15201a;
+  backdrop-filter: none !important;
+}
+.reservas-page .bg-premium-forest, .guide-page .bg-premium-forest { color: #efe8dc; }
+.reservas-page :is(input, select, textarea), .guide-page :is(input, select, textarea) { font-family: inherit; border-radius: 12px; }
+.reservas-page :is(input, select, textarea):focus { outline: 2px solid #f0913a; outline-offset: 1px; border-color: transparent; }
+
+@media (max-width: 860px) {
+  .sierra-nav__links { display: none; }
+  .sierra-nav__toggle { display: grid; margin-left: auto; }
 }
 
-/* Guía uses the same navigation/footer proportions without inheriting Reservas' dark cards. */
-.guide-shell-page .site-nav {
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  background: linear-gradient(180deg, rgba(4, 18, 26, .78), rgba(4, 18, 26, .28));
+/* --- Celular: compacto --- */
+@media (max-width: 720px) {
+  .sierra-nav__inner { width: calc(100% - 32px); height: 64px; gap: 10px; }
+  .sierra-nav__brand img { height: 34px; }
+  .sierra-nav__btn { width: 40px; height: 40px; }
+  .sierra-nav__ridge { height: 22px; }
+  .sierra-footer { padding: 36px 0 26px; }
+  .sierra-footer__inner { width: calc(100% - 32px); grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: 20px; }
+  .sierra-footer__brand img { height: 40px; }
+  .sierra-footer__nav { flex-wrap: nowrap; justify-content: center; gap: 12px; font-size: 13px; white-space: nowrap; }
+  .sierra-footer__meta { width: 100%; flex-direction: column; justify-content: center; gap: 12px; padding-top: 20px; font-size: 12px; }
+  .reservas-page main, .guide-page main { padding-top: 1rem !important; padding-bottom: 2.5rem !important; }
+  .reservas-page .page-heading h1, .guide-page .page-heading h1 { font-size: 30px !important; }
+  .reservas-page .page-heading p, .guide-page .page-heading p { font-size: 14.5px !important; }
+  .reservas-page .card-premium, .guide-page .card-premium { border-radius: 16px !important; }
 }
 
-.guide-shell-page .site-brand img {
-  width: clamp(145px, 16vw, 220px);
-  height: clamp(50px, 5vw, 66px);
-  filter: brightness(0) invert(1);
+/* --- Guía --- */
+.guide-page .guide-main { width: 100%; }
+.guide-page .guide-hero { width: min(1280px, 100% - 48px); margin: 8px auto 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(24px, 4vw, 64px); align-items: center; }
+.guide-page .guide-hero__visual { position: relative; border-radius: 22px; overflow: hidden; aspect-ratio: 4 / 3; background: #d9e0d5; }
+.guide-page .guide-hero__visual img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.guide-page .guide-hero__stamp { position: absolute; left: 16px; bottom: 16px; padding: 7px 14px; border-radius: 999px; background: rgba(15, 29, 22, .55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: #efe8dc; font-size: 13px; }
+.guide-page .guide-page-heading { padding-bottom: 0; }
+.guide-page .guide-flow { padding-top: clamp(24px, 4vw, 48px); }
+.guide-page .guide-flow__section > section { background: transparent !important; padding-top: clamp(28px, 4vw, 56px) !important; padding-bottom: 0 !important; }
+.guide-page .guide-flow__section:last-child > section { padding-bottom: clamp(48px, 7vw, 96px) !important; }
+.guide-page .guide-flow__section h2 { color: #16291f !important; font-weight: 300 !important; font-size: clamp(26px, 3vw, 40px) !important; line-height: 1.05 !important; }
+.guide-page .guide-flow__section--water .card-premium,
+.guide-page .guide-flow__section--water [class*="bg-gradient"] { color: #15201a; }
+.reservas-page img, .guide-page img { max-width: 100%; }
+.reservas-page, .guide-page { overflow-x: clip; }
+@media (max-width: 880px) {
+  .guide-page .guide-hero { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .guide-page .guide-hero__visual { order: -1; aspect-ratio: 16 / 10; }
 }
-
-.guide-shell-page .site-footer {
-  padding: 1.875rem clamp(1rem, 8vw, 8rem) 1.25rem;
-  background: linear-gradient(180deg, rgba(4, 18, 26, .38), rgba(4, 18, 26, .8));
-  text-align: center;
-}
-
-/* The guide content follows Inicio's weather glass visual language. */
-.guide-shell-page {
-  background: linear-gradient(180deg, #061820 0%, #0a2429 55%, #071a22 100%) !important;
-  color: #f3fbf5;
-}
-
-.guide-shell-page .guide-flow__section,
-.guide-shell-page .guide-flow__section--location,
-.guide-shell-page .guide-flow__section--wellness {
-  background: transparent !important;
-  border-color: rgba(255, 255, 255, .16);
-}
-
-.guide-shell-page .guide-flow__section::before,
-.guide-shell-page .guide-flow__section .eyebrow {
-  color: #b7e4c7 !important;
-}
-
-.guide-shell-page .guide-flow__section h2,
-.guide-shell-page .guide-flow__section h3,
-.guide-shell-page .guide-flow__section p,
-.guide-shell-page .guide-flow__section [class*="text-premium-ink"] {
-  color: #f3fbf5 !important;
-}
-
-.guide-shell-page .guide-flow__section .card-premium {
-  border-color: rgba(255, 255, 255, .18);
-  background: rgba(255, 255, 255, .095);
-  box-shadow: 0 16px 34px rgba(0, 0, 0, .14), inset 1px 1px 0 rgba(255, 255, 255, .08);
-  backdrop-filter: blur(18px) saturate(118%);
-  -webkit-backdrop-filter: blur(18px) saturate(118%);
-}
-
-@media (max-width: 767px) {
-  .guide-shell-page .site-brand img {
-    width: clamp(92px, 27vw, 112px);
-    height: 42px;
-  }
-  .guide-shell-page .site-footer {
-    padding: 1.375rem 1rem 1rem;
-  }
-}
-
-@media (max-width: 767px) {
-  .guide-hero {
-    width: calc(100% - 1.5rem);
-    min-height: auto;
-    margin-top: .75rem;
-    grid-template-columns: 1fr;
-    border-radius: 1rem;
-  }
-
-  .guide-hero__copy {
-    min-height: 345px;
-    padding: 2rem 1.5rem 2.5rem;
-  }
-
-  .guide-page-heading h1 {
-    max-width: 8ch;
-    font-size: clamp(3rem, 15vw, 4.5rem) !important;
-  }
-
-  .guide-hero__visual {
-    min-height: 250px;
-  }
-
-  .guide-hero__stamp {
-    right: 1rem;
-    bottom: 1rem;
-  }
-
-  .guide-flow {
-    margin-top: .75rem;
-  }
-
-  .guide-flow__section::before {
-    top: 1.5rem;
-    left: 1rem;
-  }
-
-  .guide-flow__section > section {
-    padding: 4rem 1rem 3.5rem !important;
-  }
-
-  .guide-flow__section h2 {
-    max-width: 12ch;
-    font-size: clamp(2.35rem, 12vw, 3.5rem) !important;
-  }
-}
-
-/* Final Contacto Inicial contrast after restoring the previous Guide skin. */
-.guide-page .guide-flow__section--arrival .card-premium,
-.guide-page .guide-flow__section--arrival .card-premium * {
-  color: #f3fbf5 !important;
-}
-.guide-page .guide-flow__section--arrival .card-premium {
-  background: rgba(255,255,255,.10) !important;
-  border-color: rgba(255,255,255,.20) !important;
-}
-.guide-page .guide-flow__section--arrival .card-premium .material-symbols-outlined {
-  color: #b7e4c7 !important;
-}
-.guide-page .guide-flow__section--arrival .card-premium .space-y-3 > div,
-.guide-page .guide-flow__section--arrival .card-premium .space-y-4 > div {
-  background: rgba(255,255,255,.095) !important;
+@media (max-width: 720px) {
+  .guide-page .guide-hero { width: calc(100% - 32px); }
+  .guide-page .guide-hero__visual { border-radius: 16px; }
+  .guide-page .guide-flow__section > section { padding-left: 16px !important; padding-right: 16px !important; }
+  .guide-page .guide-flow__section h2 { font-size: 26px !important; }
 }

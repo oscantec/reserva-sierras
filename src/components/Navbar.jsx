@@ -11,56 +11,51 @@ const navLinks = [
     { path: '/guia', label: 'Guía', icon: 'info' },
 ]
 
+// Silueta de la sierra que cierra la franja del menú (mismo motivo de la portada).
+const RIDGE = 'M0 46 C60 46 90 14 150 14 C210 14 230 38 300 38 C370 38 390 6 470 6 C550 6 570 34 640 34 C710 34 740 18 810 18 C880 18 900 40 980 40 C1060 40 1080 10 1160 10 C1200 10 1200 30 1200 30'
+
 export default function Navbar() {
     const { pathname } = useLocation()
     const [isMenuOpen, setIsMenuOpen] = useState(false)
     useEffect(() => { setIsMenuOpen(false) }, [pathname])
 
+    const renderLink = (link, extra = {}) => link.path === '/'
+        ? <a key={link.path} href="/" aria-current={pathname === '/' ? 'page' : undefined} {...extra}>{extra.children || link.label}</a>
+        : <Link key={link.path} to={link.path} aria-current={pathname === link.path ? 'page' : undefined} {...extra}>{extra.children || link.label}</Link>
+
     return (
         <>
-            <nav className="site-nav" aria-label="Navegación principal">
-                <div className="site-nav__inner">
-                    <a href="/" className="site-brand" onClick={() => setIsMenuOpen(false)}>
-                        <img src={logoBrand} alt="Reserva de las Sierras" width="170" height="52" />
-                        <span>Reserva de las Sierras</span>
+            <header className="sierra-nav">
+                <div className="sierra-nav__inner">
+                    <a href="/" className="sierra-nav__brand" aria-label="Reserva de las Sierras, Inicio">
+                        <img src={logoBrand} alt="Reserva de las Sierras" width="104" height="46" />
                     </a>
-                    <div className="site-nav__links">
-                        {navLinks.map(link => link.path === '/' ? (
-                            <a key={link.path} href={link.path} style={{ color: '#f4a261' }} aria-current={pathname === link.path ? 'page' : undefined}>{link.label}</a>
-                        ) : (
-                            <Link key={link.path} to={link.path} style={{ color: '#f4a261' }} aria-current={pathname === link.path ? 'page' : undefined}>{link.label}</Link>
-                        ))}
-                    </div>
-                    <div className="site-nav__actions flex items-center gap-2">
-                        <button type="button" onClick={() => setIsMenuOpen(true)} className="ui-icon-button site-nav__toggle" aria-label="Abrir menú" aria-expanded={isMenuOpen} aria-haspopup="dialog">
-                            <span className="navbar-hamburger-bars" aria-hidden="true"><i style={{ backgroundColor: '#f4a261' }}></i><i style={{ backgroundColor: '#f4a261' }}></i><i style={{ backgroundColor: '#f4a261' }}></i></span>
-                        </button>
-                        <Link to="/admin" className="site-nav__admin" aria-label="Panel Admin">
-                            <span className="material-symbols-outlined" aria-hidden="true">key</span>
-                            <span>Panel Admin</span>
-                        </Link>
-                    </div>
+                    <nav className="sierra-nav__links" aria-label="Navegación principal">
+                        {navLinks.map(link => renderLink(link))}
+                    </nav>
+                    <button type="button" onClick={() => setIsMenuOpen(true)} className="sierra-nav__btn sierra-nav__toggle" aria-label="Abrir menú" aria-expanded={isMenuOpen} aria-haspopup="dialog">
+                        <span className="material-symbols-outlined" aria-hidden="true">menu</span>
+                    </button>
+                    <Link to="/admin" className="sierra-nav__btn" aria-label="Panel Admin">
+                        <span className="material-symbols-outlined" aria-hidden="true">key</span>
+                    </Link>
                 </div>
-            </nav>
+                <svg className="sierra-nav__ridge" viewBox="0 0 1200 50" preserveAspectRatio="none" aria-hidden="true">
+                    <path className="sierra-nav__ridge-fill" d={`${RIDGE} L1200 50 L0 50 Z`} />
+                    <path className="sierra-nav__ridge-line" d={RIDGE} />
+                </svg>
+            </header>
             <NavigationDrawer open={isMenuOpen} onClose={() => setIsMenuOpen(false)}>
                 <nav className="drawer-links" aria-label="Navegación móvil">
-                    {navLinks.map(link => {
-                        const linkContent = <><span className="material-symbols-outlined" aria-hidden="true">{link.icon}</span>{link.label}<span className="material-symbols-outlined ml-auto" aria-hidden="true">arrow_forward</span></>
-                        return link.path === '/' ? (
-                            <a key={link.path} href={link.path} onClick={() => setIsMenuOpen(false)} aria-current={pathname === link.path ? 'page' : undefined}>{linkContent}</a>
-                        ) : (
-                            <Link key={link.path} to={link.path} onClick={() => setIsMenuOpen(false)} aria-current={pathname === link.path ? 'page' : undefined}>{linkContent}</Link>
-                        )
-                    })}
-                    <Link to="/admin" onClick={() => setIsMenuOpen(false)} className="mt-4">
-                        <span className="material-symbols-outlined" aria-hidden="true">admin_panel_settings</span>
+                    {navLinks.map(link => renderLink(link, {
+                        onClick: () => setIsMenuOpen(false),
+                        children: <><span className="material-symbols-outlined" aria-hidden="true">{link.icon}</span>{link.label}</>
+                    }))}
+                    <Link to="/admin" onClick={() => setIsMenuOpen(false)} className="drawer-links__admin">
+                        <span className="material-symbols-outlined" aria-hidden="true">key</span>
                         Panel Admin
                     </Link>
                 </nav>
-                <div className="mt-8 text-sm text-premium-ink/60">
-                    <p>Reserva de las Sierras</p>
-                    <p>© 2024</p>
-                </div>
             </NavigationDrawer>
         </>
     )

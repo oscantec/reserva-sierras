@@ -104,15 +104,18 @@ export default {
                 // === PREMIUM DESIGN SYSTEM (lujo natural editorial) ===
                 // Paleta única de verdes compartida por todas las páginas.
                 premium: {
-                    forest: "#1b4332",
-                    pine: "#2d6a4f",
-                    sage: "#577767",
-                    cream: "#F7F9F8",
-                    sand: "#E7EDE9",
-                    gold: "#40916c",
-                    "gold-light": "#d8f3dc",
-                    ink: "#182C25",
-                    mist: "#EEF4F0",
+                    forest: "#16291f",
+                    pine: "#2f4a38",
+                    sage: "#55645a",
+                    cream: "#e6ebe3",
+                    sand: "#d9e0d5",
+                    gold: "#d9761f",
+                    "gold-light": "#fde6cf",
+                    ink: "#15201a",
+                    mist: "#f3f6f1",
+                    mango: "#f0913a",
+                    night: "#0f1d16",
+                    bone: "#efe8dc",
                 },
             },
             fontFamily: {
@@ -121,8 +124,8 @@ export default {
                 "body": ["var(--font-display)", "sans-serif"],
                 // Premium design system (no reemplazan a las anteriores,
                 // que están en uso vía Admin Panel)
-                "premium-display": ["var(--font-display)", "system-ui", "sans-serif"],
-                "premium-body": ["var(--font-display)", "system-ui", "sans-serif"],
+                "premium-display": ["Archivo", "system-ui", "sans-serif"],
+                "premium-body": ["Archivo", "system-ui", "sans-serif"],
             },
             boxShadow: {
                 "premium-sm": "0 1px 2px rgba(22,48,43,0.06), 0 2px 8px rgba(22,48,43,0.04)",
