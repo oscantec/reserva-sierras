@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { DEFAULT_CONFIG } from '../utils/config'
 
 export default function ZonasHumedasSection() {
     const defaults = {
@@ -37,7 +38,10 @@ export default function ZonasHumedasSection() {
         bottomMessage: 'Las zonas húmedas son de uso exclusivo para los huéspedes de la reserva. Por favor, respeta las normas para mantener las instalaciones en óptimas condiciones.'
     }
 
-    const [content, setContent] = useState(defaults)
+    const [content, setContent] = useState(() => {
+        const z = DEFAULT_CONFIG.inicioContent?.zonasHumedas || {}
+        return { ...defaults, piscina: { ...defaults.piscina, ...z.piscina }, jacuzzi: { ...defaults.jacuzzi, ...z.jacuzzi } }
+    })
 
     useEffect(() => {
         const loadConfig = async () => {

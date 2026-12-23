@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { DEFAULT_CONFIG } from '../utils/config'
 
 export default function RulesSection() {
     const defaultRules = [
@@ -10,7 +11,7 @@ export default function RulesSection() {
         { icon: "nature_people", title: "Cuidado Ambiental", desc: "Ayúdanos a cuidar el entorno, no arrojar basura en los senderos." },
     ]
 
-    const [rules, setRules] = useState(defaultRules)
+    const [rules, setRules] = useState(DEFAULT_CONFIG.inicioContent?.rules || defaultRules)
 
     useEffect(() => {
         const loadConfig = async () => {

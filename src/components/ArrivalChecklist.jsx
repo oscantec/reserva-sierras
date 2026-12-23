@@ -9,6 +9,7 @@ const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {} } 
 // Lo que el huésped debe hacer antes de salir: escribir a la anfitriona, abrir Waze y leer la guía
 export default function ArrivalChecklist() {
     const [info, setInfo] = useState({
+        message: DEFAULT_CONFIG.inicioContent?.contactoInicial?.whatsappMessage || `Hola ${HOST}, tengo una reserva y quiero coordinar la llegada.`,
         phone: DEFAULT_CONFIG.whatsappNumber || '573115565483',
         waze: DEFAULT_CONFIG.inicioContent?.location?.wazeUrl || 'https://waze.com/ul/hd2g40b20f',
     })
@@ -17,7 +18,7 @@ export default function ArrivalChecklist() {
     useEffect(() => {
         fetch('/api/config').then(r => (r.ok ? r.json() : null)).then(c => {
             if (!c) return
-            setInfo(p => ({ phone: c.whatsappNumber || p.phone, waze: c.inicioContent?.location?.wazeUrl || p.waze }))
+            setInfo(p => ({ message: c.inicioContent?.contactoInicial?.whatsappMessage || p.message, phone: c.whatsappNumber || p.phone, waze: c.inicioContent?.location?.wazeUrl || p.waze }))
         }).catch(() => { /* sin conexión quedan los datos de siempre */ })
     }, [])
 
@@ -26,8 +27,7 @@ export default function ArrivalChecklist() {
         try { localStorage.setItem(KEY, JSON.stringify(n)) } catch { /* sin almacenamiento */ }
         setDone(n)
     }
-    const message = `Hola ${HOST}, tengo una reserva en Reserva de las Sierras y quiero coordinar la llegada.`
-    const wa = `https://wa.me/${String(info.phone).replace(/\D/g, '')}?text=${encodeURIComponent(message)}`
+    const wa = `https://wa.me/${String(info.phone).replace(/\D/g, '')}?text=${encodeURIComponent(info.message)}`
     const count = ['wa', 'waze', 'guia'].filter(k => done[k]).length
     const badge = (id, n) => <span className={`arrival__num${done[id] ? ' is-done' : ''}`}>{done[id] ? <span className="material-symbols-outlined" aria-label="Listo">check</span> : n}</span>
 

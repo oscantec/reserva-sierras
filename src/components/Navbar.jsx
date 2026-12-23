@@ -8,8 +8,8 @@ const navLinks = [
     { path: '/reservas', label: 'Reservas', icon: 'calendar_month' },
     { path: '/registro', label: 'Registro', icon: 'edit_document' },
     { path: '/galeria', label: 'Galería', icon: 'photo_library' },
-    { path: '/guia', label: 'Guía', icon: 'info' },
     { path: '/como-llegar', label: 'Cómo llegar', icon: 'directions' },
+    { path: '/guia', label: 'Guía de la casa', icon: 'menu_book' },
 ]
 
 export default function Navbar() {

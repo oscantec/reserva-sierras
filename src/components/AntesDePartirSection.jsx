@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { DEFAULT_CONFIG } from '../utils/config'
 
 export default function AntesDePartirSection() {
     const defaults = {
@@ -14,7 +15,7 @@ export default function AntesDePartirSection() {
         ]
     }
 
-    const [content, setContent] = useState(defaults)
+    const [content, setContent] = useState({ ...defaults, ...DEFAULT_CONFIG.inicioContent?.antesDePartir })
 
     useEffect(() => {
         const loadConfig = async () => {
