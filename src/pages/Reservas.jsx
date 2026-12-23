@@ -914,6 +914,11 @@ export default function Booking() {
                                 <p className="text-xs text-premium-pine font-semibold mt-2">Aplica para hasta 7 huéspedes</p>
                             </div>
                         </div>
+                        <ul className="mt-4 pl-5 list-disc text-sm leading-relaxed text-premium-ink/70">
+                            <li>Desde el huésped 8 se suma un 10 % por persona al valor de las noches.</li>
+                            <li>Puentes, Semana Santa y temporada alta tienen recargo. Lo ves en el total al escoger tus fechas.</li>
+                            <li>Estas condiciones aplican para reservas directas.</li>
+                        </ul>
                     </div>
                 </div>
 
