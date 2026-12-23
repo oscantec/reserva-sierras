@@ -1,0 +1,23 @@
+name: Publicar paquete (una sola vez)
+on:
+  push:
+    paths:
+      - .github/workflows/publicar-paquete.yml
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          echo "383655c1106b5db3cda9d09ac4d980e2fab33b2b693b026ce9d41419b585206e  reserva-final.bundle" | sha256sum -c
+          git config user.name "oscantec"
+          git config user.email "251920510+oscantec@users.noreply.github.com"
+          git fetch ./reserva-final.bundle galeria-3d
+          git merge --no-edit FETCH_HEAD
+          git rm reserva-final.bundle
+          git commit -m "publicar: galeria 3D y pagina Como llegar"
+          git push origin HEAD:main
