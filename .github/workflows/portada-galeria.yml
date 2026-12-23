@@ -1,0 +1,212 @@
+name: portada-galeria
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/portada-galeria.yml']
+permissions:
+  contents: write
+jobs:
+  aplicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cat > /tmp/r.py <<'PYEOF'
+          import re
+          def E(p,*L):
+              s=open(p).read()
+              for a,b in L:
+                  assert a in s,(p,a[:60]); s=s.replace(a,b,1)
+              open(p,'w').write(s)
+          H='src/components/House3D.jsx'
+          css=open('src/index.css').read().split('\n'); keep=[]; mine=[]; i=0
+          while i<len(css):
+              l=css[i]
+              if 'house3d' in l:
+                  block=[l]
+                  while ''.join(block).count('{')>''.join(block).count('}'):
+                      i+=1; block.append(css[i])
+                  mine+=block
+              else: keep.append(l)
+              i+=1
+          open('src/index.css','w').write('\n'.join(keep))
+          open('src/house3d.css','w').write('\n'.join(mine)+"""
+          .house3d--embedded .house3d__canvas { touch-action: pan-y; }
+          .house3d__icon { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+          /* En la portada: verde bosque, botones de vidrio y mango */
+          .house3d--home { height: auto; min-height: 0; max-height: none; color: #efe8dc; }
+          .house3d--home .house3d__floors { width: 100%; gap: 8px; padding: 0 0 18px; }
+          .house3d--home .house3d__floors button { min-height: 44px; padding: 0 20px; border: 1px solid rgba(239, 232, 220, .18); background: rgba(239, 232, 220, .07); color: #efe8dc; font-size: .95rem; }
+          .house3d--home .house3d__floors button[aria-pressed="true"] { border-color: #f0913a; background: #f0913a; color: #0f1d16; }
+          .house3d--home .house3d__canvas { flex: none; height: clamp(420px, 72svh, 760px); overflow: hidden; border: 1px solid rgba(239, 232, 220, .14); border-radius: 22px; background: #d3e6ee; }
+          .house3d--home .house3d__bottom { min-height: 92px; padding: 16px 0 0; }
+          .house3d--home .house3d__hint { text-align: left; font-size: .95rem; color: rgba(239, 232, 220, .7); }
+          .house3d--home .house3d__picked { padding: 14px 20px; border: 1px solid rgba(239, 232, 220, .14); background: rgba(239, 232, 220, .07); }
+          @media (max-width: 720px) { .house3d--home .house3d__canvas { height: 62svh; min-height: 380px; } }
+          """)
+          E(H,("import * as THREE from 'three'\n","import * as THREE from 'three'\nimport '../house3d.css'\n"),
+          ("export default function House3D({ onOpenSpace, onClose, start = 'fachadas', embedded = false })","const Icon = ({ d }) => <svg className=\"house3d__icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d={d} /></svg>\n\nexport default function House3D({ onOpenSpace, onClose, start = 'fachadas', embedded = false, home = false, views = ['lote', 'fachadas', 'p1', 'p2', 'todo'] })"),
+          ("        Object.assign(controls, {","        if (embedded) renderer.domElement.style.touchAction = 'pan-y'\n        Object.assign(controls, {"),
+          ("${embedded ? ' house3d--embedded' : ''}`}","${embedded ? ' house3d--embedded' : ''}${home ? ' house3d--home' : ''}`}"),
+          ("'aria-label': 'Recorrido 3D para llegar'","'aria-label': home ? 'La Reserva en 3D' : 'Recorrido 3D para llegar'"),
+          ('            <div className="house3d__top">','            {!home && <div className="house3d__top">'),
+          ("""                </button>}
+                      </div>
+                      <div className="house3d__floors" role="group" aria-label="Vista">
+                          {(embedded ? [VIEWS[1], VIEWS[0], ...VIEWS.slice(2)] : VIEWS).map(""","""                </button>}
+                      </div>}
+                      {views.length > 1 && <div className="house3d__floors" role="group" aria-label="Vista">
+                          {VIEWS.filter(q => views.includes(q[0])).map("""),
+          ("""                ))}
+                      </div>
+                      <div className="house3d__canvas\"""","""                ))}
+                      </div>}
+                      <div className="house3d__canvas\""""),
+          ('<span className="material-symbols-outlined" aria-hidden="true">add</span>','<Icon d="M12 5v14M5 12h14" />'),
+          ('<span className="material-symbols-outlined" aria-hidden="true">remove</span>','<Icon d="M5 12h14" />'),
+          ('<span className="material-symbols-outlined" aria-hidden="true">photo_library</span>','<Icon d="M8 4h12v12H8zM4 8v12h12M8 13l3-3 3 3 2-2 4 4" />'))
+          E('src/pages/ComoLlegar.jsx',('start="llegar" embedded','start="llegar" embedded views={[\'llegar\']}'))
+          E('src/pages/Galeria.jsx',("    const close = useCallback(","    // desde el 3D de la portada se llega directo a las fotos de un espacio\n    useEffect(() => {\n        const q = new URLSearchParams(window.location.search), id = q.get('espacio')\n        if (SPACES.some(s => s.id === id)) open(id, Number(q.get('foto')) || 0)\n    }, [])\n    const close = useCallback("))
+          open('src/components/mountHome3D.jsx','w').write("""import { createRoot } from 'react-dom/client'
+          import House3D from './House3D'
+
+          export function mount(host) {
+              host.replaceChildren()
+              createRoot(host).render(<House3D start="lote" embedded home onOpenSpace={(id, i) => { window.location.href = `/galeria?espacio=${id}&foto=${i}` }} />)
+          }
+          """)
+          open('src/casa3d.js','w').write("""// Portada: carga el 3D solo cuando la persona se acerca a esa sección
+          const host = document.getElementById('casa-3d')
+          if (host) {
+              const io = new IntersectionObserver((e) => {
+                  if (!e.some(x => x.isIntersecting)) return
+                  io.disconnect()
+                  import('./components/mountHome3D.jsx').then(m => m.mount(host)).catch(() => { host.classList.add('is-static') })
+              }, { rootMargin: '250px' })
+              io.observe(host)
+          }
+          """)
+          E('vite.config.js',("      rollupOptions: {\n","      rollupOptions: {\n        output: { entryFileNames: (c) => (c.name === 'casa3d' ? 'casa3d.js' : 'assets/[name]-[hash].js') },\n"),
+          ("          comoLlegar:","          casa3d: path.resolve(__dirname, 'src/casa3d.js'),\n          comoLlegar:"))
+          A='    <div class="wrap home-schedule"'
+          E('weather-dashboard.html',(A,"""    <style>
+                .home-3d{padding:clamp(56px,8vw,112px) 0 clamp(40px,5vw,72px);border-top:1px solid rgba(239,232,220,.14)}
+                .home-3d-head{display:flex;justify-content:space-between;align-items:end;gap:20px 64px;flex-wrap:wrap;margin-bottom:clamp(28px,4vw,48px)}
+                .home-3d-head h2{font-size:clamp(36px,5vw,72px);letter-spacing:-.035em;max-width:12ch}
+                .home-3d-head p{max-width:40ch;font-size:18px;color:rgba(239,232,220,.75)}
+                #casa-3d{min-height:calc(clamp(420px,72svh,760px) + 154px)}
+                .home-3d-poster{position:relative;margin-top:62px;height:clamp(420px,72svh,760px);border-radius:22px;overflow:hidden;border:1px solid rgba(239,232,220,.14)}
+                .home-3d-poster img{width:100%;height:100%;object-fit:cover}
+                @media (max-width:720px){.home-3d-head p{font-size:16px}}
+              </style>
+              <section class="home-3d" id="reserva-3d" aria-labelledby="tour-title">
+                <div class="wrap">
+                  <div class="home-3d-head"><h2 id="tour-title">Recorre la Reserva en 3D</h2><p>El lote completo y la casa por dentro, piso por piso. Gírala y toca cada espacio para ver sus fotos.</p></div>
+                  <div id="casa-3d"><div class="home-3d-poster"><img src="/como-llegar.jpg" alt="Modelo 3D de la Reserva de las Sierras" loading="lazy" /></div></div>
+                </div>
+              </section>
+
+          """+A),('</body>','<script type="module" src="/casa3d.js"></script>\n</body>'))
+          G='src/pages/Galeria.jsx'
+          s=open(G).read()
+          info={'entorno':("2.300 m² entre bosque y jardines, con vista al valle.","lote",""),'piscina':("Terraza con asoleadora y vista a las montañas. De noche se ilumina.","fachadas","piscina"),'jacuzzi':("Privado y con luces de colores.","p1","jacuzzi"),'habitaciones':("Repartidas en los dos pisos. La principal tiene balcón.","p2","principal"),'salas':("Una sala abierta a la cocina y otra arriba, con balcón.","p1","sala"),'cocina':("Abierta a la sala, con barra, nevera y estufa.","p1","cocina"),'banos':("Uno en cada piso, con ducha en vidrio.","p1","bano1"),'bbq':("Asador de ladrillo y kiosco con sillas, al lado de la casa.","fachadas","bbq"),'naturaleza':("Mangos, papayos y plátanos, y un sendero que cruza un puente.","lote","sendero")}
+          for k,(t,v,r) in info.items():
+              a="{ id: '%s', "%k; assert a in s; s=s.replace(a,"{ id: '%s', text: '%s', view: '%s', room: '%s', "%(k,t,v,r),1)
+          a=s.index('                        <div className="galeria-section__head">'); b=s.index('                    </section>\n                ))}\n            </main>')
+          s=s[:a]+"                        <SpaceStage space={sp} onOpen={open} onPlan={() => setShowPlan(sp)} />\n"+s[b:]
+          def R(a,b):
+              global s
+              assert a in s,a[:60]; s=s.replace(a,b,1)
+          R("// ---------- Recorrido 3D:","""// ---------- Un espacio: foto protagonista y, debajo, todas sus fotos ----------
+          function SpaceStage({ space, onOpen, onPlan }) {
+              const [i, setI] = useState(0)
+              const x = useRef(null), ph = space.photos[i], n = space.photos.length
+              const go = (d) => setI(v => (v + d + n) % n)
+              return (
+                  <>
+                      <div className="gs__stage" onTouchStart={e => { x.current = e.touches[0].clientX }} onTouchEnd={e => {
+                          const dx = e.changedTouches[0].clientX - (x.current ?? 0)
+                          if (Math.abs(dx) > 45) go(dx < 0 ? 1 : -1)
+                      }}>
+                          <button type="button" className="gs__img" onClick={() => onOpen(space.id, i)} aria-label={`Ver ${ph.title} en pantalla completa`}>
+                              <LazyImage key={ph.id} placeholder={getPlaceholder(ph.src)} mediumSrc={getMediumSrc(ph.src)} fullSrc={ph.src} alt={ph.title} priority={space.id === 'entorno'} className="absolute inset-0 w-full h-full object-cover" />
+                          </button>
+                          <div className="gs__text">
+                              <h2 id={`t-${space.id}`}>{space.name}</h2>
+                              <p>{space.text}</p>
+                              <button type="button" className="gs__plan" onClick={onPlan}><span className="material-symbols-outlined" aria-hidden="true">view_in_ar</span>Ver en 3D</button>
+                          </div>
+                          <div className="gs__nav">
+                              <span aria-live="polite">{ph.title}, {i + 1} de {n}</span>
+                              <button type="button" onClick={() => go(-1)} aria-label="Foto anterior"><span className="material-symbols-outlined">chevron_left</span></button>
+                              <button type="button" onClick={() => go(1)} aria-label="Foto siguiente"><span className="material-symbols-outlined">chevron_right</span></button>
+                          </div>
+                      </div>
+                      <div className="gs__thumbs">
+                          {space.photos.map((q, k) => (
+                              <button key={q.id} type="button" onClick={() => setI(k)} aria-current={k === i ? 'true' : undefined} aria-label={`Mostrar ${q.title}`}>
+                                  <img src={getMediumSrc(q.src)} alt="" loading="lazy" />
+                              </button>
+                          ))}
+                      </div>
+                  </>
+              )
+          }
+
+          // ---------- Recorrido 3D:""")
+          R("useState(false)\n    const [showPlan, setShowPlan] = useState(false)","useState(false)\n    const [showPlan, setShowPlan] = useState(null) // espacio que se abre en el plano 3D")
+          R("onClick={() => setShowPlan(true)}","onClick={() => setShowPlan({ view: 'fachadas' })}")
+          R("<House3D onClose={() => setShowPlan(false)}","<House3D start={showPlan.view} room={showPlan.room} onClose={() => setShowPlan(null)}")
+          open(G,'w').write(s)
+          H='src/components/House3D.jsx'; s=open(H).read()
+          R("home = false, views","home = false, room = '', views")
+          R("        api.current = { go, select, goStep, zoomBy }\n","        api.current = { go, select, goStep, zoomBy }\n        if (room) select(ROOMS.find(r => r.id === room))\n")
+          open(H,'w').write(s)
+          c='src/index.css'
+          L=[l for l in open(c).read().split('\n') if not (('galeria-strip' in l or '.galeria-photo' in l or 'galeria-section__' in l) and 'galeria-chip' not in l and l.count('{')==l.count('}'))]
+          s='\n'.join(L)
+          R(".galeria-page { background: #f2efe8;",".galeria-page { background: #e6ebe3;")
+          R("background: rgba(242, 239, 232, .94);","background: rgba(230, 235, 227, .94);")
+          s+="""
+          /* --- Galería: foto protagonista por espacio y sus fotos debajo --- */
+          .galeria-spaces { border-bottom-color: rgba(21, 32, 26, .1); }
+          .galeria-main { width: min(1280px, 100% - 32px); padding: 16px 0 72px; }
+          .galeria-section { padding: 28px 0 20px; }
+          .gs__stage { position: relative; isolation: isolate; overflow: hidden; height: min(118vw, 68svh); border-radius: 22px; background: #16291f; }
+          .gs__img { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; cursor: zoom-in; }
+          .gs__img::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15, 29, 22, .3) 0, transparent 24%, transparent 42%, rgba(15, 29, 22, .88) 100%); }
+          .gs__text { position: absolute; left: 20px; right: 20px; bottom: 20px; color: #efe8dc; pointer-events: none; }
+          .gs__text h2 { margin: 0; font-size: clamp(2rem, 5.4vw, 4.5rem); line-height: .98; font-weight: 300; font-stretch: 125%; letter-spacing: -.035em; color: #fff; }
+          .gs__text p { margin: 10px 0 0; max-width: 36ch; font-size: 1rem; line-height: 1.45; color: rgba(239, 232, 220, .92); }
+          .gs__plan { pointer-events: auto; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 16px; padding: 0 20px; border-radius: 999px; background: #f0913a; color: #15201a; font-size: .95rem; font-weight: 600; }
+          .gs__nav { position: absolute; top: 14px; right: 14px; left: 14px; display: flex; align-items: center; justify-content: flex-end; gap: 8px; color: #fff; font-size: .86rem; }
+          .gs__nav span[aria-live] { margin-right: auto; padding-left: 6px; text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
+          .gs__nav button { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid rgba(239, 232, 220, .3); border-radius: 50%; background: rgba(15, 29, 22, .4); }
+          .gs__thumbs { display: flex; gap: 8px; margin-top: 8px; padding: 3px; overflow-x: auto; scrollbar-width: none; }
+          .gs__thumbs button { flex: 0 0 92px; height: 72px; overflow: hidden; border-radius: 12px; opacity: .72; transition: opacity .2s; }
+          .gs__thumbs button:hover, .gs__thumbs button[aria-current] { opacity: 1; }
+          .gs__thumbs button[aria-current] { outline: 3px solid #f0913a; }
+          .gs__thumbs img { width: 100%; height: 100%; object-fit: cover; }
+          .gs__stage button:focus-visible, .gs__thumbs button:focus-visible { outline: 3px solid #f0913a; outline-offset: -3px; }
+          @media (min-width: 768px) {
+            .galeria-section { padding: 44px 0 28px; }
+            .gs__stage { height: clamp(460px, 74svh, 760px); }
+            .gs__text { left: 40px; right: 40px; bottom: 36px; }
+            .gs__text p { font-size: 1.15rem; }
+            .gs__nav { top: 20px; right: 20px; left: 34px; }
+            .gs__thumbs { gap: 12px; margin-top: 12px; }
+            .gs__thumbs button { flex: 1 1 96px; max-width: 220px; height: 112px; border-radius: 14px; }
+          }
+          """
+          open(c,'w').write(s)
+          PYEOF
+          echo "1b3fa0ae1d01eb743c6f85c75e811a910ec3b47e9cb4e9a4e4a70246a0d981d1  /tmp/r.py" | sha256sum -c
+          python3 /tmp/r.py
+          W=.github/workflows/portada-galeria.yml
+          git add -A && git rm -q --cached $W
+          test "$(git write-tree)" = "686d182d434642a87c05b51a8a00c17ee058485a"
+          git add -A
+          git config user.name oscantec
+          git config user.email 251920510+oscantec@users.noreply.github.com
+          git commit -qm "Portada con recorrido 3D y galeria por espacios"
+          git push origin HEAD:main
