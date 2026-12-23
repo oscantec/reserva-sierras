@@ -64,6 +64,7 @@ export default defineConfig(({ command }) => {
         input: {
           index: path.resolve(__dirname, 'index.html'),
           app: path.resolve(__dirname, 'app.html'),
+          comoLlegar: path.resolve(__dirname, 'como-llegar.html'),
         },
       },
     },

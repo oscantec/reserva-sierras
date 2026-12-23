@@ -1,0 +1,359 @@
+import { useEffect, useRef, useState } from 'react'
+import * as THREE from 'three'
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import { buildHouse, ROOMS, FLOOR_H, LIFT } from './houseModel'
+import fotoEntrada from '../images/Entrada via principal.webp'
+import fotoParqueadero from '../images/medium/garaje.webp'
+import fotoSendero from '../images/medium/Sendero 2.webp'
+import fotoPlaca from '../images/medium/PlacaH.webp'
+
+
+export function setupLights(scene, renderer) {
+    renderer.shadowMap.enabled = true
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap
+    renderer.shadowMap.autoUpdate = false
+    renderer.toneMapping = THREE.ACESFilmicToneMapping
+    renderer.toneMappingExposure = 1.12
+    scene.background = new THREE.Color('#d3e6ee')
+    scene.fog = new THREE.Fog('#d3e6ee', 48, 95)
+    scene.add(new THREE.HemisphereLight('#f3f8ff', '#8a8f62', 1.75))
+    const sun = new THREE.DirectionalLight('#fff0d6', 2.9)
+    sun.position.set(-20, 26, 17)
+    sun.target.position.set(-1, 0, 2)
+    sun.castShadow = true
+    sun.shadow.mapSize.set(2048, 2048)
+    sun.shadow.bias = -0.0004
+    sun.shadow.normalBias = 0.04
+    Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 5, far: 75 })
+    scene.add(sun, sun.target)
+    scene.userData.sun = sun
+}
+
+// El lote completo necesita una sombra más amplia y sin neblina
+export function setRange(scene, lot, far = false) {
+    const { sun } = scene.userData, c = sun.shadow.camera, k = lot ? 66 : 20
+    Object.assign(c, { left: -k, right: k, top: k, bottom: -k, near: 5, far: lot ? 230 : 75 })
+    c.updateProjectionMatrix()
+    if (lot) { sun.position.set(-62, 96, 44); sun.target.position.set(3, -2, 18) } else { sun.position.set(-20, 26, 17); sun.target.position.set(-1, 0, 2) }
+    if (far) { sun.position.x -= 66; sun.target.position.x -= 66; sun.position.z += 82; sun.target.position.z += 82; sun.position.y -= 8; sun.target.position.y -= 8 }
+    sun.target.updateMatrixWorld()
+    sun.shadow.normalBias = lot ? 0.14 : 0.04
+    scene.fog.near = lot ? 400 : 48
+    scene.fog.far = lot ? 900 : 95
+}
+
+// Qué partes se muestran en cada vista
+export function applyView(G, v) {
+    const out = v === 'fachadas' || isLot(v)
+    G.around.visible = !isLot(v)
+    G.lote.visible = isLot(v)
+    G.acceso.visible = v === 'llegar'
+    G.p1Full.visible = out || v === 'p2'
+    G.p1Cut.visible = v === 'p1' || v === 'todo'
+    G.p2.visible = v !== 'p1'
+    G.p2Full.visible = out
+    G.p2Cut.visible = !out
+    G.roof.visible = out
+    G.jacRoof.visible = out || v === 'p2'
+}
+
+const isLot = (v) => v === 'lote' || v === 'llegar'
+const VIEWS = [['lote', 'Todo el lote'], ['llegar', 'Cómo llegar'], ['fachadas', 'Por fuera'], ['p1', 'Piso 1'], ['p2', 'Piso 2'], ['todo', 'Los dos pisos']]
+// Cámara de cada vista: hacia dónde mira, desde qué dirección y cuántos metros deben caber a lo ancho y a lo alto
+// Paso a paso para llegar: a qué punto mira la cámara, desde dónde, a qué distancia y qué ruta se dibuja
+const STEPS = [
+    { title: 'Entra desde la vía Bogotá – Anapoima', text: 'Viniendo de Bogotá, la entrada queda a la derecha, unos 5 km antes de Anapoima. Abre Waze y te lleva hasta aquí.', link: { href: 'https://waze.com/ul/hd2g40b20f', label: 'Abrir en Waze' }, photo: fotoEntrada, alt: 'Entrada a la vía de acceso, vista desde la vía pavimentada', at: [-67, -11.5, 136], dir: [4, 7, 13], d: 36, on: ['via'], far: true },
+    { title: 'Sigue la vía de acceso', text: 'Es una vía destapada, apta para cualquier carro. Sigue derecho hasta ver el portón blanco de malla.', facts: ['Unos 100 m hasta el parqueadero'], at: [-57, -12, 90], dir: [-13, 11, 7], d: 92, on: ['via'], far: true },
+    { title: 'Deja el carro en el parqueadero', text: 'Queda sobre la vía, antes de la bajada, y tiene sombra. Es la opción que recomendamos.', photo: fotoParqueadero, alt: 'Parqueadero con cubierta de polisombra', at: [-38, -14.4, 38.5], dir: [-13, 9, 3], d: 27, on: ['via'] },
+    { title: 'Sube a pie por el sendero', text: 'Desde el parqueadero, baja hasta el puente del antiguo paso de agua, sube por las losas y termina por la placa huella.', facts: ['15 m al puente', '50 m a la placa huella', '25 m a la casa'], photo: fotoSendero, alt: 'Escaleras y puente del sendero', at: [-28, -11, 14], dir: [-13, 13, 3], d: 50, on: ['pie'] },
+    { title: 'En carro hasta la casa: no lo recomendamos', text: 'La subida hasta el portón es muy pendiente y la curva para tomar la placa huella es muy cerrada. Solo para conductores con mucha experiencia.', facts: ['60 m al portón', '35 m de placa huella'], warn: true, photo: fotoPlaca, alt: 'Portón y subida por la placa huella', at: [-28, -9, 1], dir: [-13, 7, 2], d: 50, on: ['carro'] },
+    { title: 'Llegaste a la casa', text: 'El camino termina en el patio, entre la casa y la piscina.', facts: ['A pie: unos 90 m en total', 'Subida: unos 15 m'], at: [-2.5, 0.6, 1], dir: [-13, 7.5, 5], d: 30, on: ['pie'] },
+]
+const CAMS = {
+    llegar: { at: [-10, -6, 18], dir: [-13, 9.6, 4.2], w: 104, h: 80, max: 230 },
+    lote: { at: [-10, -6, 18], dir: [-13, 9.6, 4.2], w: 104, h: 80, max: 230 },
+    fachadas: { at: [-1.8, 0.8, 1.2], dir: [-13, 7.6, 5], w: 21, h: 14.5 },
+    p1: { at: [2.6, 0, 3.6], dir: [-5.5, 13, 6], w: 14, h: 12.5 },
+    p2: { at: [3.8, 3, 3.9], dir: [-5.5, 13, 6], w: 12, h: 10.5 },
+    todo: { at: [3.4, 3.6, 3.8], dir: [-9, 8.5, 7.5], w: 14.5, h: 15.5 },
+}
+
+export default function House3D({ onOpenSpace, onClose, start = 'fachadas', embedded = false }) {
+    const mountRef = useRef(null)
+    const labelsRef = useRef(null)
+    const api = useRef({})
+    const [view, setView] = useState(start)
+    const [step, setStep] = useState(0)
+    const [zoom, setZoom] = useState(false)
+    const zoomRef = useRef(false)
+    zoomRef.current = zoom
+    const [picked, setPicked] = useState(null)
+    const [failed, setFailed] = useState(false)
+
+    useEffect(() => {
+        const mount = mountRef.current
+        let renderer
+        try { renderer = new THREE.WebGLRenderer({ antialias: true }) } catch (e) { setFailed(true); return }
+        const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+        mount.prepend(renderer.domElement)
+
+        const scene = new THREE.Scene()
+        setupLights(scene, renderer)
+        const { G, pick, clearView, routes } = buildHouse(scene)
+        const camera = new THREE.PerspectiveCamera(38, 1, 0.5, 420)
+        const controls = new OrbitControls(camera, renderer.domElement)
+        // dentro de una página, la rueda del mouse sigue bajando la página (con Ctrl acerca)
+        const onWheel = (e) => { if (embedded && !e.ctrlKey && !e.metaKey) e.stopPropagation() }
+        mount.addEventListener('wheel', onWheel, { capture: true, passive: true })
+        Object.assign(controls, { enableDamping: true, minDistance: 5, maxDistance: 46, maxPolarAngle: Math.PI * 0.485, enablePan: false })
+
+        let current = start, focused = false, selected = null, raf = 0, dirty = true, tween = null
+        const wake = () => { dirty = true; if (!raf) raf = requestAnimationFrame(loop) }
+
+        const frame = (v) => {
+            const c = CAMS[v], th = Math.tan((camera.fov * Math.PI) / 360), aspect = camera.aspect
+            const d = Math.max(c.h / 2 / th, c.w / 2 / (th * aspect))
+            const at = new THREE.Vector3(...c.at)
+            return { at, pos: at.clone().addScaledVector(new THREE.Vector3(...c.dir).normalize(), Math.min(d, c.max ?? 45)), y: FLOOR_H + (v === 'todo' ? LIFT : 0) }
+        }
+        const go = (v, instant) => {
+            current = v
+            applyView(G, v)
+            setRange(scene, isLot(v))
+            controls.maxDistance = isLot(v) ? 230 : 46
+            focused = false
+            Object.values(routes).forEach(q => { q.visible = false })
+            const to = frame(v)
+            if (instant || reduce) {
+                camera.position.copy(to.pos); controls.target.copy(to.at); G.p2.position.y = to.y; tween = null
+            } else tween = { t0: performance.now(), p0: camera.position.clone(), a0: controls.target.clone(), y0: G.p2.position.y, to }
+            renderer.shadowMap.needsUpdate = true
+            wake()
+        }
+
+        const select = (r) => {
+            selected = r || null
+            // en la vista del lote, tocar un sitio acerca la cámara hasta allá
+            if (r && isLot(current)) {
+                focused = true
+                const at = new THREE.Vector3(r.at[0], (r.y ?? 0) + 1, r.at[1]), near = r.id === 'casa' ? 34 : 25
+                tween = { t0: performance.now() - (reduce ? 1000 : 0), p0: camera.position.clone(), a0: controls.target.clone(), y0: FLOOR_H, to: { at, pos: at.clone().addScaledVector(new THREE.Vector3(-13, 9, 5.5).normalize(), near * (camera.aspect < 0.8 ? 1.15 : 1)), y: FLOOR_H } }
+            }
+            pick.forEach(m => { if (m.material.emissive) { m.material.emissive.set(m.userData.room === selected ? '#f0913a' : '#000000'); m.material.emissiveIntensity = 0.55 } })
+            setPicked(selected)
+            wake()
+        }
+
+        const goStep = (i, instant) => {
+            const s = STEPS[i], at = new THREE.Vector3(...s.at), k = camera.aspect < 0.8 ? 1.12 : 1
+            if (instant && !reduce) { camera.position.copy(frame('llegar').pos); controls.target.copy(frame('llegar').at) }
+            focused = true
+            setRange(scene, true, s.far)
+            for (const [k2, q] of Object.entries(routes)) q.visible = s.on.includes(k2)
+            tween = { t0: performance.now() - (reduce ? 2000 : 0), ms: 1400, p0: camera.position.clone(), a0: controls.target.clone(), y0: FLOOR_H, to: { at, pos: at.clone().addScaledVector(new THREE.Vector3(...s.dir).normalize(), s.d * k), y: FLOOR_H } }
+            renderer.shadowMap.needsUpdate = true
+            wake()
+        }
+
+        const labels = ROOMS.filter(r => r.name).map(r => {
+            const el = document.createElement('button')
+            el.type = 'button'
+            el.className = `house3d__label${r.space ? ' has-photos' : ''}`
+            el.textContent = r.name
+            el.addEventListener('click', () => select(r))
+            labelsRef.current.appendChild(el)
+            return { r, el, w: el.offsetWidth, h: el.offsetHeight }
+        })
+        // Los espacios con fotos se rotulan primero; si dos nombres chocan, se esconde el menos importante
+        labels.sort((a, b) => (b.r.space ? 1 : 0) - (a.r.space ? 1 : 0))
+        const shown = (r) => {
+            if (current === 'llegar') return ['casa', 'porton', 'sendero', 'puente', 'parqueadero', 'piscina', 'pavimento', 'acceso'].includes(r.id)
+            if (current === 'lote') return (r.lot && r.id !== 'pavimento' && r.id !== 'acceso') || r.id === 'piscina'
+            if (r.lot) return false
+            if (current === 'fachadas') return ['piscina', 'jacuzzi', 'bbq', 'carpa'].includes(r.id)
+            if (current === 'p1') return r.floor === 0 && !r.site
+            if (current === 'p2') return r.floor === 1
+            return !r.site
+        }
+        const p3 = new THREE.Vector3()
+        const placeLabels = () => {
+            const W = mount.clientWidth, H = mount.clientHeight, used = []
+            const order = selected ? [...labels].sort((a, b) => (b.r === selected) - (a.r === selected)) : labels
+            order.forEach(({ r, el, w, h }) => {
+                const base = r.floor ? G.p2.position.y : (r.y ?? 0)
+                const lift = current === 'fachadas' || isLot(current) ? (r.labelY ?? 0.4) : 0.4
+                p3.set(r.at[0], base + lift, r.at[1]).project(camera)
+                let x = (p3.x * 0.5 + 0.5) * W, y = (-p3.y * 0.5 + 0.5) * H
+                // en el lote los nombres van un poco arriba del sitio, para no taparlo, y no se salen por los lados
+                if (isLot(current)) { y -= selected ? 6 : 14; if (x > 0 && x < W) x = Math.min(W - w / 2 - 6, Math.max(w / 2 + 6, x)) }
+                const box = [x - w / 2 - 2, y - h / 2 - 1, x + w / 2 + 2, y + h / 2 + 1]
+                const ok = shown(r) && p3.z < 1 && x > 0 && x < W && y > 0 && y < H &&
+                    !used.some(u => box[0] < u[2] && box[2] > u[0] && box[1] < u[3] && box[3] > u[1])
+                el.style.visibility = ok ? 'visible' : 'hidden'
+                if (!ok) return
+                used.push(box)
+                el.style.transform = `translate(${x - w / 2}px, ${y - h / 2}px)`
+                el.classList.toggle('is-selected', r === selected)
+            })
+        }
+
+        // Solo dibuja cuando algo cambia: así no gasta batería
+        function loop(now) {
+            raf = 0
+            if (tween) {
+                const t = Math.min(1, (now - tween.t0) / (tween.ms || 850)), k = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2
+                camera.position.lerpVectors(tween.p0, tween.to.pos, k)
+                controls.target.lerpVectors(tween.a0, tween.to.at, k)
+                G.p2.position.y = tween.y0 + (tween.to.y - tween.y0) * k
+                renderer.shadowMap.needsUpdate = true
+                dirty = true
+                if (t >= 1) tween = null
+            }
+            if (controls.update()) dirty = true
+            if (dirty) { clearView(camera.position, controls.target, !isLot(current) || focused); renderer.render(scene, camera); placeLabels() }
+            const again = dirty || tween
+            dirty = false
+            if (again && !raf) raf = requestAnimationFrame(loop)
+        }
+        controls.addEventListener('change', wake)
+        controls.addEventListener('start', () => { tween = null; wake() })
+
+        const resize = () => {
+            const w = mount.clientWidth, h = mount.clientHeight
+            if (!w || !h) return
+            renderer.setSize(w, h)
+            camera.aspect = w / h
+            camera.fov = w / h < 0.8 ? 50 : 38
+            camera.updateProjectionMatrix()
+            wake()
+        }
+        resize()
+        go(start, true)
+        if (start === 'llegar') goStep(0, true)
+        const ro = new ResizeObserver(resize)
+        ro.observe(mount)
+        document.fonts?.ready.then(() => { labels.forEach(l => { l.w = l.el.offsetWidth; l.h = l.el.offsetHeight }); wake() })
+
+        // Tocar un espacio
+        const ray = new THREE.Raycaster(), ptr = new THREE.Vector2()
+        let down = null
+        const seen = (m) => { for (let o = m; o; o = o.parent) if (!o.visible) return false; return true }
+        const onDown = (e) => { down = [e.clientX, e.clientY] }
+        const onUp = (e) => {
+            if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return
+            const b = renderer.domElement.getBoundingClientRect()
+            ptr.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1)
+            ray.setFromCamera(ptr, camera)
+            const list = pick.filter(m => seen(m) && (isLot(current) ? m.userData.room.lot || m.userData.room.id === 'piscina' : !m.userData.room.lot) && (current !== 'fachadas' || m.userData.room.out) && (current !== 'p2' || m.userData.room.floor === 1))
+            const hit = ray.intersectObjects(list, false)[0]?.object.userData.room
+            select(hit?.name ? hit : null)
+        }
+        renderer.domElement.addEventListener('pointerdown', onDown)
+        renderer.domElement.addEventListener('pointerup', onUp)
+        const zoomBy = (f) => {
+            const at = controls.target.clone(), d = THREE.MathUtils.clamp(camera.position.distanceTo(at) * f, controls.minDistance, controls.maxDistance)
+            tween = { t0: performance.now(), ms: reduce ? 1 : 260, p0: camera.position.clone(), a0: at.clone(), y0: G.p2.position.y, to: { at, pos: at.clone().addScaledVector(camera.position.clone().sub(at).normalize(), d), y: G.p2.position.y } }
+            wake()
+        }
+        api.current = { go, select, goStep, zoomBy }
+
+        return () => {
+            cancelAnimationFrame(raf)
+            raf = -1
+            ro.disconnect()
+            mount.removeEventListener('wheel', onWheel, { capture: true })
+            controls.dispose()
+            scene.traverse(o => { o.geometry?.dispose(); [].concat(o.material || []).forEach(m => { m.map?.dispose(); m.dispose() }) })
+            renderer.dispose()
+            labels.forEach(l => l.el.remove())
+            renderer.domElement.remove()
+        }
+    }, [])
+
+    useEffect(() => {
+        const onKey = (e) => { if (e.key === 'Escape') { if (zoomRef.current) setZoom(false); else onClose?.() } }
+        window.addEventListener('keydown', onKey)
+        if (!embedded) document.body.style.overflow = 'hidden'
+        return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = '' }
+    }, [onClose])
+
+    const change = (v) => { setView(v); api.current.select?.(null); api.current.go?.(v); if (v === 'llegar') { setStep(0); api.current.goStep?.(0) } }
+    const Title = embedded ? 'h2' : 'p'
+    const toStep = (i) => { setStep(i); api.current.select?.(null); api.current.goStep?.(i) }
+
+    return (
+        <div className={`house3d${embedded ? ' house3d--embedded' : ''}`} {...(embedded ? { role: 'region', 'aria-label': 'Recorrido 3D para llegar' } : { role: 'dialog', 'aria-modal': true, 'aria-label': 'Plano 3D de la casa' })}>
+            <div className="house3d__top">
+                <div>
+                    <p className="house3d__eyebrow">{embedded ? 'Recorrido en 3D' : 'Plano 3D'}</p>
+                    <Title className="house3d__title">{view === 'llegar' ? 'Cómo llegar a la casa' : view === 'lote' ? 'Así es la reserva' : view === 'fachadas' ? 'Así es la casa' : 'La casa por dentro'}</Title>
+                </div>
+                {!embedded && <button type="button" className="galeria-viewer__btn" onClick={onClose} aria-label="Cerrar el plano 3D">
+                    <span className="material-symbols-outlined">close</span>
+                </button>}
+            </div>
+            <div className="house3d__floors" role="group" aria-label="Vista">
+                {(embedded ? [VIEWS[1], VIEWS[0], ...VIEWS.slice(2)] : VIEWS).map(([id, label]) => (
+                    <button key={id} type="button" aria-pressed={view === id} onClick={() => change(id)}>{label}</button>
+                ))}
+            </div>
+            <div className="house3d__canvas" ref={mountRef}>
+                {failed && <p className="house3d__failed">Este dispositivo no puede mostrar el plano 3D. Las fotos de cada espacio están en la galería.</p>}
+                <div className="house3d__labels" ref={labelsRef}></div>
+                <div className="house3d__zoombtns">
+                    <button type="button" aria-label="Acercar" onClick={() => api.current.zoomBy?.(0.72)}><span className="material-symbols-outlined" aria-hidden="true">add</span></button>
+                    <button type="button" aria-label="Alejar" onClick={() => api.current.zoomBy?.(1.38)}><span className="material-symbols-outlined" aria-hidden="true">remove</span></button>
+                </div>
+            </div>
+            {zoom && STEPS[step].photo && (
+                <div className="house3d__zoom" onClick={() => setZoom(false)}>
+                    <img src={STEPS[step].photo} alt={STEPS[step].alt} />
+                    <button type="button" className="galeria-viewer__btn" aria-label="Cerrar foto"><span className="material-symbols-outlined">close</span></button>
+                </div>
+            )}
+            <div className="house3d__bottom">
+                {view === 'llegar' ? (
+                    <div className="house3d__step">
+                        <div className="house3d__step-main">
+                            <div className="house3d__step-text" aria-live="polite">
+                                <p className="house3d__step-count">Paso {step + 1} de {STEPS.length}</p>
+                                <p className={`house3d__picked-name${STEPS[step].warn ? ' is-warn' : ''}`}>{STEPS[step].warn && <span className="material-symbols-outlined" aria-hidden="true">warning</span>}{STEPS[step].title}</p>
+                                <p className="house3d__step-body">{STEPS[step].text}</p>
+                            </div>
+                            {STEPS[step].photo && (
+                                <button type="button" className="house3d__step-photo" onClick={() => setZoom(true)} aria-label={`Ampliar foto: ${STEPS[step].alt}`}>
+                                    <img src={STEPS[step].photo} alt="" />
+                                    <span>Ver foto</span>
+                                </button>
+                            )}
+                        </div>
+                        {STEPS[step].facts && <ul className="house3d__step-facts">{STEPS[step].facts.map(f => <li key={f}>{f}</li>)}</ul>}
+                        {STEPS[step].link && <a className="house3d__step-link" href={STEPS[step].link.href} target="_blank" rel="noopener noreferrer"><span className="material-symbols-outlined" aria-hidden="true">navigation</span>{STEPS[step].link.label}</a>}
+                        <div className="house3d__step-nav">
+                            <button type="button" disabled={step === 0} onClick={() => toStep(step - 1)}>Atrás</button>
+                            {step < STEPS.length - 1
+                                ? <button type="button" className="is-main" onClick={() => toStep(step + 1)}>Siguiente</button>
+                                : <button type="button" className="is-main" onClick={() => toStep(0)}>Ver otra vez</button>}
+                        </div>
+                    </div>
+                ) : picked ? (
+                    <div className="house3d__picked">
+                        <div>
+                            <p className="house3d__picked-name">{picked.name}</p>
+                            <p className="house3d__picked-floor">{picked.site ? 'Zona exterior' : picked.floor === 0 ? 'Primer piso' : 'Segundo piso'}</p>
+                        </div>
+                        {picked.space && onOpenSpace && (
+                            <button type="button" className="house3d__photos" onClick={() => onOpenSpace(picked.space, picked.photo ?? 0)}>
+                                <span className="material-symbols-outlined" aria-hidden="true">photo_library</span>
+                                Ver fotos
+                            </button>
+                        )}
+                    </div>
+                ) : (
+                    <p className="house3d__hint">{view === 'lote' ? 'La línea amarilla es el lindero. Gira con el dedo y toca un nombre para acercarte.' : 'Gira con el dedo, acerca con dos dedos y toca un espacio para ver sus fotos.'}</p>
+                )}
+            </div>
+        </div>
+    )
+}

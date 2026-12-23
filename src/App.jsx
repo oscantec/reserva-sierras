@@ -13,6 +13,7 @@ const Galeria = lazy(() => import('./pages/Galeria'))
 const Reservas = lazy(() => import('./pages/Reservas'))
 const Registro = lazy(() => import('./pages/Registro'))
 const Guia = lazy(() => import('./pages/Guia'))
+const ComoLlegar = lazy(() => import('./pages/ComoLlegar'))
 const TestSparkles = lazy(() => import('./pages/TestSparkles'))
 
 // Admin pages - Lazy loaded
@@ -191,6 +192,7 @@ function App() {
                     <Route path="/reservas" element={<Reservas />} />
                     <Route path="/registro" element={<Registro />} />
                     <Route path="/guia" element={<Guia />} />
+                    <Route path="/como-llegar" element={<ComoLlegar />} />
                     <Route path="/test-sparkles" element={<TestSparkles />} />
 
                     {/* Admin Login (public) - Lazy loaded */}
