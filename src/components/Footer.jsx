@@ -33,6 +33,7 @@ export default function Footer() {
                     <Link to="/registro">Registro</Link>
                     <Link to="/galeria">Galería</Link>
                     <Link to="/guia">Guía</Link>
+                    <Link to="/como-llegar">Cómo llegar</Link>
                 </nav>
                 <div className="sierra-footer__meta">
                     <span>{copyright}</span>

@@ -9,6 +9,7 @@ const navLinks = [
     { path: '/registro', label: 'Registro', icon: 'edit_document' },
     { path: '/galeria', label: 'Galería', icon: 'photo_library' },
     { path: '/guia', label: 'Guía', icon: 'info' },
+    { path: '/como-llegar', label: 'Cómo llegar', icon: 'directions' },
 ]
 
 export default function Navbar() {

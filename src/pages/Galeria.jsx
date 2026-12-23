@@ -1,10 +1,10 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import { DEFAULT_CONFIG } from '../utils/config'
-import PageHeader from '../components/PageHeader'
 // Load placeholders
 import placeholders from '../images/placeholders.json'
+const House3D = lazy(() => import('../components/House3D'))
 
 // 1. Bulk import all original and medium images to establish mapping
 const originalGlob = import.meta.glob('../images/*.webp', { eager: true, import: 'default' })
@@ -129,7 +129,6 @@ import sala12 from '../images/Sala 1 2.webp'
 import sala21 from '../images/Sala 2 1.webp'
 import sala22 from '../images/Sala 2 2.webp'
 import tv1 from '../images/TV 1.webp'
-import tv2 from '../images/TV 2.webp'
 
 
 // Import all images - ZONAS HUMEDAS
@@ -144,25 +143,186 @@ import jac3 from '../images/Jac 3.webp'
 import jac4 from '../images/Jac 4.webp'
 import jac5 from '../images/Jac 5.webp'
 
+// Espacios del recorrido, en el orden en que un huésped vive la finca.
+const SPACES = [
+    { id: 'entorno', name: 'La casa y el entorno', icon: 'landscape', ids: ['portada2', 'portada1', 'casa1', 'exterior1', 'casa2', 'casa3', 'exterior2', 'exterior3', 'exterior4', 'portada3', 'garaje'] },
+    { id: 'piscina', name: 'Piscina', icon: 'pool', ids: ['piscina2', 'piscina1', 'piscina3', 'piscina4', 'piscina5'] },
+    { id: 'jacuzzi', name: 'Jacuzzi', icon: 'hot_tub', ids: ['jac5', 'jac1', 'jac3', 'jac4', 'jac2'] },
+    { id: 'habitaciones', name: 'Habitaciones', icon: 'bed', ids: ['habitacion12', 'habitacion11', 'habitacion21', 'habitacion22', 'habitacion32', 'habitacion41', 'habitacion42', 'habitacion52'] },
+    { id: 'salas', name: 'Salas y balcón', icon: 'chair', ids: ['sala11', 'sala21', 'sala12', 'sala22', 'balcon', 'tv1'] },
+    { id: 'cocina', name: 'Cocina', icon: 'skillet', ids: ['cocina1', 'cocina2'] },
+    { id: 'banos', name: 'Baños', icon: 'shower', ids: ['bano1', 'bano2'] },
+    { id: 'bbq', name: 'Zona BBQ', icon: 'outdoor_grill', ids: ['bbq2', 'bbq1'] },
+    { id: 'naturaleza', name: 'Frutales y sendero', icon: 'park', ids: ['frutales2', 'frutales1', 'sendero1', 'sendero2'] },
+]
+
+
+// ---------- Recorrido 3D: las fotos en profundidad, se pasan arrastrando ----------
+function Gallery3D({ spaces, onOpen, onClose }) {
+    const flat = []
+    spaces.forEach(sp => sp.photos.forEach((ph, i) => flat.push({ ...ph, spaceId: sp.id, spaceName: sp.name, index: i })))
+    const n = flat.length
+    const [pos, setPos] = useState(0)           // posición actual (puede ser decimal mientras se arrastra)
+    const posRef = useRef(0)
+    const target = useRef(0)
+    const drag = useRef(null)
+    const raf = useRef(0)
+    const [width, setWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1024)
+    const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
+    useEffect(() => {
+        const onResize = () => setWidth(window.innerWidth)
+        window.addEventListener('resize', onResize)
+        document.body.style.overflow = 'hidden'
+        return () => { window.removeEventListener('resize', onResize); document.body.style.overflow = '' }
+    }, [])
+
+    const clamp = (v) => Math.max(0, Math.min(n - 1, v))
+    const animate = useCallback(() => {
+        cancelAnimationFrame(raf.current)
+        const tick = () => {
+            const d = target.current - posRef.current
+            if (Math.abs(d) < 0.002 || reduce) { posRef.current = target.current; setPos(posRef.current); return }
+            posRef.current += d * 0.16
+            setPos(posRef.current)
+            raf.current = requestAnimationFrame(tick)
+        }
+        raf.current = requestAnimationFrame(tick)
+    }, [reduce])
+    const goTo = useCallback((i) => { target.current = clamp(Math.round(i)); animate() }, [animate, n])
+    useEffect(() => () => cancelAnimationFrame(raf.current), [])
+
+    useEffect(() => {
+        const onKey = (e) => {
+            if (e.key === 'ArrowLeft') goTo(target.current - 1)
+            if (e.key === 'ArrowRight') goTo(target.current + 1)
+            if (e.key === 'Escape') onClose()
+            if (e.key === 'Enter') { const f = flat[Math.round(posRef.current)]; if (f) onOpen(f.spaceId, f.index) }
+        }
+        window.addEventListener('keydown', onKey)
+        return () => window.removeEventListener('keydown', onKey)
+    }, [goTo, onClose, onOpen])
+
+    const mobile = width < 640
+    const panelW = Math.min(width * (mobile ? 0.8 : 0.42), 560)
+    const panelH = panelW * (mobile ? 1.15 : 0.72)
+    const spacing = panelW * (mobile ? 0.6 : 0.55)
+
+    const onDown = (e) => {
+        cancelAnimationFrame(raf.current)
+        drag.current = { x: e.clientX, start: posRef.current, moved: false, t: performance.now() }
+        e.currentTarget.setPointerCapture?.(e.pointerId)
+    }
+    const onMove = (e) => {
+        if (!drag.current) return
+        const dx = e.clientX - drag.current.x
+        if (Math.abs(dx) > 6) drag.current.moved = true
+        posRef.current = Math.max(-0.4, Math.min(n - 0.6, drag.current.start - dx / spacing))
+        setPos(posRef.current)
+    }
+    const onUp = (e) => {
+        if (!drag.current) return
+        const { moved, x, t } = drag.current
+        drag.current = null
+        if (!moved) return
+        const v = (e.clientX - x) / Math.max(performance.now() - t, 1) // px/ms
+        goTo(posRef.current - v * 220 / spacing)
+    }
+    const onWheel = (e) => {
+        const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY
+        if (Math.abs(d) < 4) return
+        goTo(target.current + (d > 0 ? 1 : -1))
+    }
+
+    const current = flat[clamp(Math.round(pos))]
+    return (
+        <div className="g3d" role="dialog" aria-modal="true" aria-label="Fotos de la finca en 3D">
+            <div className="g3d__top">
+                <div>
+                    {current?.spaceName !== current?.title && <p className="g3d__space">{current?.spaceName}</p>}
+                    <p className="g3d__title">{current?.title}</p>
+                </div>
+                <button type="button" className="galeria-viewer__btn" onClick={onClose} aria-label="Salir de la vista 3D">
+                    <span className="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <div className="g3d__stage" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onWheel={onWheel}>
+                <div className="g3d__floor" aria-hidden="true"></div>
+                <div className="g3d__scene">
+                    {flat.map((ph, i) => {
+                        const d = i - pos
+                        if (Math.abs(d) > 5.5) return null
+                        const ad = Math.abs(d)
+                        const side = Math.sign(d)
+                        const x = d * spacing + side * Math.min(ad, 1) * panelW * 0.22
+                        const rot = -side * Math.min(ad, 1) * 52
+                        const z = -Math.min(ad, 1) * 180 - Math.max(ad - 1, 0) * 60
+                        const isFront = ad < 0.5
+                        return (
+                            <button key={ph.id} type="button" tabIndex={isFront ? 0 : -1}
+                                className={`g3d__panel${isFront ? ' is-front' : ''}`}
+                                aria-label={isFront ? `Ver ${ph.title} en pantalla completa` : `Ir a ${ph.title}`}
+                                style={{
+                                    width: panelW, height: panelH,
+                                    marginLeft: -panelW / 2, marginTop: -panelH / 2,
+                                    transform: `translate3d(${x}px,0,${z}px) rotateY(${rot}deg)`,
+                                    zIndex: 100 - Math.round(ad * 10),
+                                    filter: `brightness(${1 - Math.min(ad, 3) * 0.16})`,
+                                }}
+                                onClick={() => { if (drag.current?.moved) return; isFront ? onOpen(ph.spaceId, ph.index) : goTo(i) }}>
+                                <img src={getMediumSrc(ph.src)} alt={ph.title} draggable="false" loading={ad < 2 ? 'eager' : 'lazy'} />
+                            </button>
+                        )
+                    })}
+                </div>
+            </div>
+
+            <div className="g3d__bottom">
+                <p className="g3d__hint">Arrastra para pasar las fotos · toca la foto del centro para verla grande</p>
+                <div className="g3d__progress" aria-hidden="true"><span style={{ width: `${((clamp(Math.round(pos)) + 1) / n) * 100}%` }}></span></div>
+                <div className="g3d__chips">
+                    {spaces.map(sp => {
+                        const start = flat.findIndex(f => f.spaceId === sp.id)
+                        return (
+                            <button key={sp.id} type="button" className="g3d__chip" aria-current={current?.spaceId === sp.id ? 'true' : undefined}
+                                onClick={() => goTo(start)}>{sp.name}</button>
+                        )
+                    })}
+                </div>
+                <div className="g3d__arrows">
+                    <button type="button" className="galeria-viewer__btn" onClick={() => goTo(target.current - 1)} aria-label="Foto anterior">
+                        <span className="material-symbols-outlined">chevron_left</span>
+                    </button>
+                    <span className="g3d__count">{clamp(Math.round(pos)) + 1} / {n}</span>
+                    <button type="button" className="galeria-viewer__btn" onClick={() => goTo(target.current + 1)} aria-label="Foto siguiente">
+                        <span className="material-symbols-outlined">chevron_right</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    )
+}
+
 export default function Gallery() {
-    const [activeCategory, setActiveCategory] = useState('externas')
-    const [lightboxImage, setLightboxImage] = useState(null)
-    const [lightboxIndex, setLightboxIndex] = useState(0)
-    const [isAnimating, setIsAnimating] = useState(false)
     const [customLabels, setCustomLabels] = useState(DEFAULT_CONFIG.galeriaLabels || {})
     const [pageContent, setPageContent] = useState({
         pageTitle: DEFAULT_CONFIG.galeriaContent?.pageTitle || 'Nuestra Galería',
         pageSubtitle: DEFAULT_CONFIG.galeriaContent?.pageSubtitle || 'Explora cada rincón de Reserva de las Sierras.',
-        categoryAll: 'Galería Completa',
-        categoryExternas: 'Externas',
-        categoryInternas: 'Internas',
-        categoryHumedas: 'Zonas Húmedas'
     })
+    const [viewer, setViewer] = useState(null) // { space, index }
+    const [activeSpace, setActiveSpace] = useState(SPACES[0].id)
+    const [show3D, setShow3D] = useState(false)
+    const [showPlan, setShowPlan] = useState(false)
+    const chipBarRef = useRef(null)
+    const touchX = useRef(null)
 
-    // Load custom labels and content from API (overrides defaults and localStorage)
     useEffect(() => {
+        const applyConfig = (config) => {
+            if (config.galeriaLabels) setCustomLabels(prev => ({ ...prev, ...config.galeriaLabels }))
+            if (config.galeriaContent) setPageContent(prev => ({ ...prev, ...config.galeriaContent }))
+        }
         const loadConfig = async () => {
-            // 1. Try API first
             try {
                 const response = await fetch('/api/config')
                 if (response.ok) {
@@ -173,497 +333,212 @@ export default function Gallery() {
                         return
                     }
                 }
-            } catch (e) {
-                console.log('API not available, using localStorage')
-            }
-
-            // 2. Fallback to localStorage
-            const saved = localStorage.getItem('casacampestre_config')
-            if (saved) {
-                applyConfig(JSON.parse(saved))
-            }
+            } catch (e) { /* sin conexión: usar copia local */ }
+            try {
+                const saved = localStorage.getItem('casacampestre_config')
+                if (saved) applyConfig(JSON.parse(saved))
+            } catch (e) { /* copia local no disponible */ }
         }
-
-        const applyConfig = (config) => {
-            if (config.galeriaLabels) {
-                setCustomLabels(prev => ({ ...prev, ...config.galeriaLabels }))
-            }
-            if (config.galeriaContent) {
-                setPageContent(prev => ({ ...prev, ...config.galeriaContent }))
-            }
-        }
-
         loadConfig()
     }, [])
 
-    // Keyboard navigation for lightbox
+    const sources = {
+        portada1, portada2, portada3, exterior1, exterior2, exterior3, exterior4, casa1, casa2, casa3, garaje,
+        bbq1, bbq2, frutales1, frutales2, sendero1, sendero2,
+        habitacion11, habitacion12, habitacion21, habitacion22, habitacion31, habitacion32, habitacion41, habitacion42, habitacion52,
+        sala11, sala12, sala21, sala22, cocina1, cocina2, bano1, bano2, balcon, tv1,
+        piscina1, piscina2, piscina3, piscina4, piscina5, jac1, jac2, jac3, jac4, jac5,
+    }
+    const defaultTitles = {
+        portada1: 'Vista aérea', portada2: 'La finca desde el aire', portada3: 'Paisaje', exterior1: 'Vista al valle', exterior2: 'Jardines',
+        exterior3: 'Zonas verdes', exterior4: 'Camino de entrada', casa1: 'La casa de noche', casa2: 'Casa y piscina', casa3: 'Fachada', garaje: 'Garaje',
+        bbq1: 'Asadero', bbq2: 'Kiosco', frutales1: 'Árbol de mango', frutales2: 'Papayos y plátanos', sendero1: 'Sendero', sendero2: 'Escaleras del sendero',
+        habitacion11: 'Habitación 1', habitacion12: 'Habitación 1', habitacion21: 'Habitación 2', habitacion22: 'Habitación 2', habitacion31: 'Habitación 3',
+        habitacion32: 'Habitación 3', habitacion41: 'Habitación 4', habitacion42: 'Habitación 4', habitacion52: 'Habitación 5',
+        sala11: 'Sala principal', sala12: 'Sala principal', sala21: 'Sala del segundo piso', sala22: 'Sala del segundo piso', balcon: 'Balcón', tv1: 'Televisor',
+        cocina1: 'Cocina', cocina2: 'Cocina y barra', bano1: 'Baño', bano2: 'Baño',
+        piscina1: 'Piscina de noche', piscina2: 'Piscina', piscina3: 'Terraza de la piscina', piscina4: 'Piscina iluminada', piscina5: 'Piscina al atardecer',
+        jac1: 'Jacuzzi', jac2: 'Jacuzzi con luces', jac3: 'Jacuzzi con luces', jac4: 'Jacuzzi con luces', jac5: 'Jacuzzi',
+    }
+    const photo = (id) => ({ id, src: sources[id], title: customLabels[id]?.title || defaultTitles[id] || '' })
+    const spaces = SPACES.map(sp => ({ ...sp, photos: sp.ids.filter(id => sources[id]).map(photo) }))
+    const totalPhotos = spaces.reduce((n, sp) => n + sp.photos.length, 0)
+
+    // Resalta el espacio que se está viendo en la barra de espacios
     useEffect(() => {
-        const handleKeyDown = (e) => {
-            if (!lightboxImage) return
-            if (e.key === 'ArrowLeft') navigateLightbox(-1)
-            if (e.key === 'ArrowRight') navigateLightbox(1)
-            if (e.key === 'Escape') closeLightbox()
+        const els = SPACES.map(sp => document.getElementById(`espacio-${sp.id}`)).filter(Boolean)
+        const io = new IntersectionObserver(entries => {
+            const visible = entries.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]
+            if (visible) setActiveSpace(visible.target.id.replace('espacio-', ''))
+        }, { rootMargin: '-140px 0px -55% 0px' })
+        els.forEach(el => io.observe(el))
+        return () => io.disconnect()
+    }, [])
+    useEffect(() => {
+        const chip = chipBarRef.current?.querySelector(`[data-space="${activeSpace}"]`)
+        if (chip && chipBarRef.current) {
+            const bar = chipBarRef.current
+            bar.scrollTo({ left: chip.offsetLeft - bar.clientWidth / 2 + chip.clientWidth / 2, behavior: 'smooth' })
         }
-        window.addEventListener('keydown', handleKeyDown)
-        return () => window.removeEventListener('keydown', handleKeyDown)
-    }, [lightboxImage, lightboxIndex])
+    }, [activeSpace])
 
-    const categories = [
-        { id: 'todas', label: 'Todas', icon: 'photo_library' },
-        { id: 'externas', label: 'Externas', icon: 'landscape' },
-        { id: 'internas', label: 'Internas', icon: 'chair' },
-        { id: 'humedas', label: 'Zonas Húmedas', icon: 'pool' },
-    ]
-
-    // Helper to get custom or default value
-    const getImageData = (id, field, defaultValue) => {
-        return customLabels[id]?.[field] || defaultValue
+    const goTo = (id) => {
+        const el = document.getElementById(`espacio-${id}`)
+        if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 128, behavior: 'smooth' })
     }
 
-    // All images with labels and unique IDs
-    const defaultImages = [
-        // EXTERNAS
-        { id: 'portada1', src: portada1, title: 'Vista Principal', label: 'Portada', category: 'externas' },
-        { id: 'exterior1', src: exterior1, title: 'Fachada Principal', label: 'Exterior', category: 'externas' },
-        { id: 'casa1', src: casa1, title: 'Casa Principal', label: 'Casa', category: 'externas' },
-        { id: 'casa2', src: casa2, title: 'Vista Lateral', label: 'Casa', category: 'externas' },
-        { id: 'casa3', src: casa3, title: 'Estructura', label: 'Casa', category: 'externas' },
-        { id: 'exterior2', src: exterior2, title: 'Jardines', label: 'Exterior', category: 'externas' },
-        { id: 'exterior3', src: exterior3, title: 'Zonas Verdes', label: 'Exterior', category: 'externas' },
-        { id: 'exterior4', src: exterior4, title: 'Entorno Natural', label: 'Exterior', category: 'externas' },
-        { id: 'bbq1', src: bbq1, title: 'Zona BBQ', label: 'BBQ', category: 'externas' },
-        { id: 'bbq2', src: bbq2, title: 'Asadero', label: 'BBQ', category: 'externas' },
-        { id: 'frutales1', src: frutales1, title: 'Árboles Frutales', label: 'Frutales', category: 'externas' },
-        { id: 'frutales2', src: frutales2, title: 'Huerta', label: 'Frutales', category: 'externas' },
-        { id: 'sendero1', src: sendero1, title: 'Sendero Ecológico', label: 'Sendero', category: 'externas' },
-        { id: 'sendero2', src: sendero2, title: 'Caminos', label: 'Sendero', category: 'externas' },
-
-        { id: 'garaje', src: garaje, title: 'Garaje', label: 'Garaje', category: 'externas' },
-        { id: 'portada2', src: portada2, title: 'Atardecer', label: 'Portada', category: 'externas' },
-        { id: 'portada3', src: portada3, title: 'Paisaje', label: 'Portada', category: 'externas' },
-
-        // INTERNAS
-        { id: 'habitacion11', src: habitacion11, title: 'Habitación 1', label: 'Habitación 1', category: 'internas' },
-        { id: 'habitacion12', src: habitacion12, title: 'Habitación 1 Vista', label: 'Habitación 1', category: 'internas' },
-        { id: 'habitacion21', src: habitacion21, title: 'Habitación 2', label: 'Habitación 2', category: 'internas' },
-        { id: 'habitacion22', src: habitacion22, title: 'Habitación 2 Vista', label: 'Habitación 2', category: 'internas' },
-        { id: 'habitacion31', src: habitacion31, title: 'Habitación 3', label: 'Habitación 3', category: 'internas' },
-        { id: 'habitacion32', src: habitacion32, title: 'Habitación 3 Vista', label: 'Habitación 3', category: 'internas' },
-        { id: 'habitacion41', src: habitacion41, title: 'Habitación 4', label: 'Habitación 4', category: 'internas' },
-        { id: 'habitacion42', src: habitacion42, title: 'Habitación 4 Vista', label: 'Habitación 4', category: 'internas' },
-        { id: 'habitacion52', src: habitacion52, title: 'Habitación 5', label: 'Habitación 5', category: 'internas' },
-        { id: 'sala11', src: sala11, title: 'Sala Principal', label: 'Sala 1', category: 'internas' },
-        { id: 'sala12', src: sala12, title: 'Sala Detalle', label: 'Sala 1', category: 'internas' },
-        { id: 'sala21', src: sala21, title: 'Sala de Estar', label: 'Sala 2', category: 'internas' },
-        { id: 'sala22', src: sala22, title: 'Zona de Descanso', label: 'Sala 2', category: 'internas' },
-        { id: 'cocina1', src: cocina1, title: 'Cocina Equipada', label: 'Cocina', category: 'internas' },
-        { id: 'cocina2', src: cocina2, title: 'Área de Cocina', label: 'Cocina', category: 'internas' },
-        { id: 'bano1', src: bano1, title: 'Baño Principal', label: 'Baño 1', category: 'internas' },
-        { id: 'bano2', src: bano2, title: 'Baño Secundario', label: 'Baño 2', category: 'internas' },
-        { id: 'balcon', src: balcon, title: 'Balcón', label: 'Balcón', category: 'internas' },
-        { id: 'tv1', src: tv1, title: 'Zona TV 1', label: 'TV', category: 'internas' },
-        { id: 'tv2', src: tv2, title: 'Zona TV 2', label: 'TV', category: 'internas' },
-
-
-        // ZONAS HUMEDAS
-        { id: 'piscina1', src: piscina1, title: 'Piscina Privada', label: 'Piscina', category: 'humedas' },
-        { id: 'piscina2', src: piscina2, title: 'Vista Piscina', label: 'Piscina', category: 'humedas' },
-        { id: 'piscina3', src: piscina3, title: 'Área de Piscina', label: 'Piscina', category: 'humedas' },
-        { id: 'piscina4', src: piscina4, title: 'Zona de Descanso', label: 'Piscina', category: 'humedas' },
-        { id: 'piscina5', src: piscina5, title: 'Piscina Noche', label: 'Piscina', category: 'humedas' },
-        { id: 'jac1', src: jac1, title: 'Jacuzzi Principal', label: 'Jacuzzi', category: 'humedas' },
-        { id: 'jac2', src: jac2, title: 'Jacuzzi Vista', label: 'Jacuzzi', category: 'humedas' },
-        { id: 'jac3', src: jac3, title: 'Spa Privado', label: 'Jacuzzi', category: 'humedas' },
-        { id: 'jac4', src: jac4, title: 'Hidromasaje', label: 'Jacuzzi', category: 'humedas' },
-        { id: 'jac5', src: jac5, title: 'Relax Total', label: 'Jacuzzi', category: 'humedas' },
-    ]
-
-    // Apply custom labels from config
-    const allImages = defaultImages.map(img => ({
-        ...img,
-        title: getImageData(img.id, 'title', img.title),
-        label: getImageData(img.id, 'label', img.label)
-    }))
-
-    // Seeded shuffle function for consistent random order
-    const seededShuffle = (array, seed = 42) => {
-        const shuffled = [...array]
-        let m = shuffled.length, t, i
-        const random = () => {
-            seed = (seed * 9301 + 49297) % 233280
-            return seed / 233280
+    // Visor a pantalla completa
+    const current = viewer ? spaces.find(sp => sp.id === viewer.space) : null
+    const open = (spaceId, index) => { setViewer({ space: spaceId, index }); document.body.style.overflow = 'hidden' }
+    const close = useCallback(() => { setViewer(null); if (!show3D && !showPlan) document.body.style.overflow = '' }, [show3D, showPlan])
+    const step = useCallback((dir) => {
+        setViewer(v => {
+            if (!v) return v
+            const sp = spaces.find(s => s.id === v.space)
+            const next = v.index + dir
+            if (next >= 0 && next < sp.photos.length) return { ...v, index: next }
+            // Al terminar un espacio, sigue con el siguiente
+            const si = spaces.findIndex(s => s.id === v.space) + (dir > 0 ? 1 : -1)
+            if (si < 0 || si >= spaces.length) return v
+            return { space: spaces[si].id, index: dir > 0 ? 0 : spaces[si].photos.length - 1 }
+        })
+    }, [spaces])
+    useEffect(() => {
+        if (!viewer) return
+        const onKey = (e) => {
+            if (e.key === 'ArrowLeft') step(-1)
+            if (e.key === 'ArrowRight') step(1)
+            if (e.key === 'Escape') close()
         }
-        while (m) {
-            i = Math.floor(random() * m--)
-            t = shuffled[m]
-            shuffled[m] = shuffled[i]
-            shuffled[i] = t
-        }
-        return shuffled
-    }
+        window.addEventListener('keydown', onKey)
+        return () => window.removeEventListener('keydown', onKey)
+    }, [viewer, step, close])
 
-    // Shuffle images for "Todas" view
-    const galleryImages = seededShuffle(allImages)
-
-    // Bento grid patterns - for "Todas" view only
-    const bentoPatterns = [
-        'lg', 'sm', 'sm', 'rect',
-        'rect', 'sm', 'sm',
-        'sm', 'sm', 'lg',
-        'rect', 'sm', 'sm',
-        'rect', 'sm', 'sm',
-        'sm', 'sm', 'rect',
-        'sm', 'sm', 'sm', 'sm',
-        'sm', 'sm', 'rect',
-        'lg', 'sm', 'sm',
-        'rect', 'rect',
-        'sm', 'sm', 'sm', 'sm',
-        'rect', 'rect',
-        'lg', 'rect',
-        'rect', 'sm', 'sm',
-    ]
-
-    const getBentoClass = (index) => {
-        const pattern = bentoPatterns[index % bentoPatterns.length]
-        switch (pattern) {
-            case 'lg': return 'col-span-2 row-span-2'
-            case 'rect': return 'col-span-2 row-span-1'
-            default: return 'col-span-1 row-span-1'
-        }
-    }
-
-    // Filter images by category with animation
-    const handleCategoryChange = (categoryId) => {
-        if (categoryId === activeCategory) return
-        setIsAnimating(true)
-        setTimeout(() => {
-            setActiveCategory(categoryId)
-            setTimeout(() => setIsAnimating(false), 50)
-        }, 200)
-    }
-
-    // Filter images - keep original order for categories, shuffle for "todas"
-    const filteredImages = activeCategory === 'todas'
-        ? galleryImages
-        : allImages.filter(img => img.category === activeCategory)
-
-    // Images for marquee - filter out tv2 for the top section as requested
-    const marqueeImages = galleryImages.filter(img => img.id !== 'tv2').slice(0, 15)
-
-    // Open lightbox
-    const openLightbox = (image, index) => {
-        setLightboxImage(image)
-        setLightboxIndex(index)
-        document.body.style.overflow = 'hidden'
-    }
-
-    // Navigate lightbox
-    const navigateLightbox = (direction) => {
-        const newIndex = lightboxIndex + direction
-        if (newIndex >= 0 && newIndex < filteredImages.length) {
-            setLightboxImage(filteredImages[newIndex])
-            setLightboxIndex(newIndex)
-        }
-    }
-
-    // Close lightbox
-    const closeLightbox = () => {
-        setLightboxImage(null)
-        document.body.style.overflow = ''
-    }
-
-    // Get category count
-    const getCategoryCount = (categoryId) => {
-        if (categoryId === 'todas') return allImages.length
-        return allImages.filter(img => img.category === categoryId).length
-    }
+    const hero = sources.portada2
+    const shown = current ? current.photos[viewer.index] : null
 
     return (
-        <div className="reservas-page flex flex-col min-h-screen bg-premium-cream text-premium-ink font-premium-body">
+        <div className="galeria-page flex flex-col min-h-screen">
             <Navbar />
 
-            {/* Header Section - Premium variant */}
-            <PageHeader
-                eyebrow="Nuestra galería"
-                title={pageContent.pageTitle}
-                subtitle={pageContent.pageSubtitle}
-                progress={100}
-                className="max-w-7xl mx-auto px-4 md:px-8 pt-8"
-            />
-
-            {/* Hero Header with marquee */}
-            <div className="relative overflow-hidden py-8" style={{ minHeight: '320px' }}>
-                {/* Background image - Full coverage, fills all gaps */}
-                <div className="absolute inset-0">
-                    <img src={exterior1} alt="" className="w-full h-full object-cover" />
-                    <div className="absolute inset-0 bg-black/30"></div>
-                </div>
-
-                {/* Top gradient fade */}
-                <div className="absolute top-0 left-0 right-0 h-12 bg-gradient-to-b from-black/40 to-transparent z-10"></div>
-
-                {/* First row - scrolling right */}
-                <div className="flex gap-4 animate-marquee mb-4 relative z-5">
-                    {[...marqueeImages, ...marqueeImages].map((img, idx) => (
-                        <div
-                            key={`row1-${idx}`}
-                            className="flex-shrink-0 w-40 h-28 md:w-56 md:h-36 rounded-premium overflow-hidden hover:scale-105 transition-transform duration-300 ease-premium shadow-premium"
-                        >
-                            <img src={img.src} alt="" className="w-full h-full object-cover" />
-                        </div>
-                    ))}
-                </div>
-
-                {/* Second row - scrolling left */}
-                <div className="flex gap-4 animate-marquee-reverse relative z-5">
-                    {[...marqueeImages.slice().reverse(), ...marqueeImages.slice().reverse()].map((img, idx) => (
-                        <div
-                            key={`row2-${idx}`}
-                            className="flex-shrink-0 w-40 h-28 md:w-56 md:h-36 rounded-premium overflow-hidden hover:scale-105 transition-transform duration-300 ease-premium shadow-premium"
-                        >
-                            <img src={img.src} alt="" className="w-full h-full object-cover" />
-                        </div>
-                    ))}
-                </div>
-
-                {/* Bottom gradient fade */}
-                <div className="absolute bottom-0 left-0 right-0 h-12 bg-gradient-to-t from-black/40 to-transparent z-10"></div>
-            </div>
-
-            <main className="max-w-7xl mx-auto px-4 md:px-8 py-8 w-full">
-                {/* Category Buttons - Centered, Green style from Reservas */}
-                <div className="mb-8 flex flex-col items-center gap-3">
-                    {/* Main gallery button on top */}
-                    <button
-                        onClick={() => handleCategoryChange('todas')}
-                        className={`w-full max-w-md flex items-center justify-center gap-2 px-6 py-3 rounded-full text-sm font-semibold transition-all duration-300 ease-premium ${activeCategory === 'todas'
-                            ? 'bg-premium-forest text-premium-cream shadow-premium hover:bg-premium-pine hover:shadow-gold-glow'
-                            : 'bg-white hairline text-premium-ink/60 hover:text-premium-forest hover:bg-premium-mist shadow-premium-sm'
-                            }`}
-                    >
-                        <span className="material-symbols-outlined text-lg">photo_library</span>
-                        <span>{pageContent.categoryAll}</span>
-                    </button>
-
-                    {/* Three category buttons in a row */}
-                    <div className="w-full max-w-md grid grid-cols-3 gap-2">
-                        {categories.slice(1).map((cat) => (
-                            <button
-                                key={cat.id}
-                                onClick={() => handleCategoryChange(cat.id)}
-                                className={`flex flex-col items-center justify-center gap-1 px-3 py-3 rounded-premium text-xs font-semibold transition-all duration-300 ease-premium ${activeCategory === cat.id
-                                    ? 'bg-premium-forest text-premium-cream shadow-premium hover:bg-premium-pine'
-                                    : 'bg-white hairline text-premium-ink/60 hover:text-premium-forest hover:bg-premium-mist shadow-premium-sm'
-                                    }`}
-                            >
-                                <span className="material-symbols-outlined text-xl">{cat.icon}</span>
-                                <span className="truncate">{cat.label}</span>
-                            </button>
-                        ))}
+            {/* Portada: la finca desde el aire */}
+            <header className="galeria-hero">
+                <img src={hero} alt="Vista aérea de la casa y la piscina rodeadas de bosque" className="galeria-hero__img" fetchPriority="high" />
+                <div className="galeria-hero__shade" aria-hidden="true"></div>
+                <div className="galeria-hero__text">
+                    <h1>{pageContent.pageTitle}</h1>
+                    <p>{pageContent.pageSubtitle}</p>
+                    <p className="galeria-hero__meta">{totalPhotos} fotos · {spaces.length} espacios</p>
+                    <div className="galeria-hero__actions">
+                        <button type="button" className="galeria-hero__cta" onClick={() => setShowPlan(true)}>
+                            <span className="material-symbols-outlined" aria-hidden="true">view_in_ar</span>
+                            Plano 3D de la casa
+                        </button>
+                        <button type="button" className="galeria-hero__cta galeria-hero__cta--ghost" onClick={() => setShow3D(true)}>
+                            <span className="material-symbols-outlined" aria-hidden="true">auto_awesome_motion</span>
+                            Ver fotos en 3D
+                        </button>
                     </div>
                 </div>
+            </header>
 
-                {/* Gallery Grid */}
-                <div className={`transition-all duration-500 ${isAnimating ? 'opacity-0 scale-95' : 'opacity-100 scale-100'}`}>
-                    {activeCategory === 'todas' ? (
-                        /* Bento grid for "Todas" */
-                        <div className="gallery-mosaic grid grid-cols-2 md:grid-cols-4 auto-rows-[120px] md:auto-rows-[150px] gap-3 md:gap-4">
-                            {filteredImages.map((image, index) => (
-                                <div
-                                    key={`todas-${index}`}
-                                    role="button"
-                                    tabIndex={0}
-                                    aria-label={`Ampliar ${image.title}`}
-                                    onKeyDown={event => {
-                                        if (event.key === 'Enter' || event.key === ' ') {
-                                            event.preventDefault()
-                                            openLightbox(image, index)
-                                        }
-                                    }}
-                                    onClick={() => openLightbox(image, index)}
-                                    className={`gallery-tile group img-zoom relative overflow-hidden rounded-premium cursor-pointer shadow-premium-sm hover:shadow-premium ${getBentoClass(index)} transition-all duration-500 ease-premium hover:z-10`}
-                                >
-                                    <LazyImage
-                                        placeholder={getPlaceholder(image.src)}
-                                        mediumSrc={getMediumSrc(image.src)}
-                                        fullSrc={image.src}
-                                        alt={image.title}
-                                        priority={index < 6}
-                                        onImageClick={() => openLightbox(image, index)}
-                                        className="absolute inset-0 w-full h-full object-cover transition-all duration-700 group-hover:scale-110"
-                                    />
-                                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300"></div>
-                                    <div className="absolute bottom-0 left-0 right-0 p-3 transform translate-y-full group-hover:translate-y-0 transition-transform duration-300">
-
-                                        <h3 className="text-white font-bold text-sm">{image.title}</h3>
-                                    </div>
-                                    <div className="absolute top-3 right-3 w-8 h-8 bg-white/90 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 shadow-lg">
-                                        <span className="material-symbols-outlined text-premium-forest text-sm">fullscreen</span>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    ) : (
-                        /* Mosaico responsive for specific categories with varied tile sizes */
-                        <div className="gallery-mosaic grid grid-cols-2 md:grid-cols-4 auto-rows-[120px] md:auto-rows-[150px] gap-3 md:gap-4">
-                            {filteredImages.map((image, index) => (
-                                <div
-                                    key={`cat-${index}`}
-                                    role="button"
-                                    tabIndex={0}
-                                    aria-label={`Ampliar ${image.title}`}
-                                    onKeyDown={event => {
-                                        if (event.key === 'Enter' || event.key === ' ') {
-                                            event.preventDefault()
-                                            openLightbox(image, index)
-                                        }
-                                    }}
-                                    onClick={() => openLightbox(image, index)}
-                                    className={`gallery-tile group img-zoom relative overflow-hidden rounded-premium cursor-pointer bg-white hairline shadow-premium-sm hover:shadow-premium transition-all duration-300 ease-premium hover:z-10 ${getBentoClass(index)}`}
-                                >
-                                    <LazyImage
-                                        placeholder={getPlaceholder(image.src)}
-                                        mediumSrc={getMediumSrc(image.src)}
-                                        fullSrc={image.src}
-                                        alt={image.title}
-                                        priority={index < 4}
-                                        onImageClick={() => openLightbox(image, index)}
-                                        className="absolute inset-0 w-full h-full object-cover transition-all duration-500 group-hover:scale-105"
-                                    />
-                                    {/* Always visible label at bottom */}
-                                    <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-3">
-
-                                        <h3 className="text-white font-bold text-sm leading-tight">{image.title}</h3>
-                                    </div>
-                                    {/* Zoom icon on hover */}
-                                    <div className="absolute top-3 right-3 w-8 h-8 bg-white/90 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 shadow-lg">
-                                        <span className="material-symbols-outlined text-premium-forest text-sm">fullscreen</span>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    )}
+            {/* Espacios: tarjetas para saltar a cada uno */}
+            <nav className="galeria-spaces" aria-label="Espacios de la finca">
+                <div className="galeria-spaces__bar" ref={chipBarRef}>
+                    {spaces.map(sp => (
+                        <button key={sp.id} type="button" data-space={sp.id} onClick={() => goTo(sp.id)}
+                            aria-current={activeSpace === sp.id ? 'true' : undefined}
+                            className="galeria-chip">
+                            <img src={getMediumSrc(sp.photos[0].src)} alt="" />
+                            <span>{sp.name}</span>
+                        </button>
+                    ))}
                 </div>
+            </nav>
+
+            <main className="galeria-main">
+                {spaces.map(sp => (
+                    <section key={sp.id} id={`espacio-${sp.id}`} className="galeria-section" aria-labelledby={`t-${sp.id}`}>
+                        <div className="galeria-section__head">
+                            <span className="material-symbols-outlined" aria-hidden="true">{sp.icon}</span>
+                            <h2 id={`t-${sp.id}`}>{sp.name}</h2>
+                            <span className="galeria-section__count">{sp.photos.length} {sp.photos.length === 1 ? 'foto' : 'fotos'}</span>
+                        </div>
+                        <div className={`galeria-strip galeria-strip--${Math.min(sp.photos.length, 5)}`}>
+                            {sp.photos.map((ph, i) => (
+                                <button key={ph.id} type="button" className="galeria-photo" onClick={() => open(sp.id, i)}
+                                    aria-label={`Ver ${ph.title} en pantalla completa`}>
+                                    <LazyImage
+                                        placeholder={getPlaceholder(ph.src)}
+                                        mediumSrc={getMediumSrc(ph.src)}
+                                        fullSrc={ph.src}
+                                        alt={ph.title}
+                                        priority={sp.id === 'entorno' && i < 3}
+                                        className="absolute inset-0 w-full h-full object-cover"
+                                    />
+                                    <span className={`galeria-photo__title${i === 4 && sp.photos.length > 5 ? ' galeria-photo__title--behind' : ''}`}>{ph.title}</span>
+                                    {i === 4 && sp.photos.length > 5 && (
+                                        <span className="galeria-photo__more" aria-hidden="true">+{sp.photos.length - 4} fotos</span>
+                                    )}
+                                </button>
+                            ))}
+                        </div>
+                    </section>
+                ))}
             </main>
 
-            {/* Lightbox Modal */}
-            {lightboxImage && (
-                <div
-                    className="fixed inset-0 z-50 flex items-center justify-center animate-fadeIn"
-                    onClick={closeLightbox}
-                >
-                    <div className="absolute inset-0 bg-premium-ink/90 backdrop-blur-xl"></div>
+            {showPlan && (
+                <Suspense fallback={<div className="house3d house3d--loading" role="status">Cargando el plano 3D…</div>}>
+                    <House3D onClose={() => setShowPlan(false)} onOpenSpace={(spaceId, index) => open(spaceId, index)} />
+                </Suspense>
+            )}
 
-                    <button
-                        onClick={closeLightbox}
-                        aria-label="Cerrar imagen"
-                        className="absolute top-6 right-6 w-14 h-14 bg-white/10 hover:bg-premium-gold/30 backdrop-blur-sm border border-white/15 rounded-full flex items-center justify-center transition-all duration-300 ease-premium z-50 group hover:scale-110"
-                    >
-                        <span className="material-symbols-outlined text-white text-2xl group-hover:rotate-90 transition-transform duration-300">close</span>
-                    </button>
+            {show3D && (
+                <Gallery3D spaces={spaces} onClose={() => setShow3D(false)} onOpen={(spaceId, index) => open(spaceId, index)} />
+            )}
 
-                    <div className="absolute top-6 left-6 bg-white/10 backdrop-blur-sm border border-white/15 rounded-full px-4 py-2 z-50">
-                        <p className="text-white/90 text-sm font-medium">
-                            {lightboxIndex + 1} <span className="text-premium-gold-light">/ {filteredImages.length}</span>
-                        </p>
-                    </div>
-
-                    {lightboxIndex > 0 && (
-                        <button
-                            onClick={(e) => { e.stopPropagation(); navigateLightbox(-1); }}
-                            aria-label="Imagen anterior"
-                            className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 w-14 h-14 bg-white/10 hover:bg-premium-gold/30 backdrop-blur-sm border border-white/15 rounded-full flex items-center justify-center transition-all duration-300 ease-premium group hover:scale-110"
-                        >
-                            <span className="material-symbols-outlined text-white text-2xl">chevron_left</span>
-                        </button>
-                    )}
-                    {lightboxIndex < filteredImages.length - 1 && (
-                        <button
-                            onClick={(e) => { e.stopPropagation(); navigateLightbox(1); }}
-                            aria-label="Imagen siguiente"
-                            className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 w-14 h-14 bg-white/10 hover:bg-premium-gold/30 backdrop-blur-sm border border-white/15 rounded-full flex items-center justify-center transition-all duration-300 ease-premium group hover:scale-110"
-                        >
-                            <span className="material-symbols-outlined text-white text-2xl">chevron_right</span>
-                        </button>
-                    )}
-
-                    <div
-                        className="relative max-w-6xl max-h-[85vh] mx-4 animate-scaleIn"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <img
-                            src={lightboxImage.src}
-                            alt={lightboxImage.title}
-                            className="max-w-full max-h-[85vh] object-contain rounded-premium-lg shadow-premium-lg"
-                        />
-                        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-premium-ink/90 via-premium-ink/50 to-transparent p-6 md:p-8 rounded-b-premium-lg">
-
-                            <h3 className="text-white font-premium-display font-semibold text-xl md:text-2xl">{lightboxImage.title}</h3>
+            {/* Visor */}
+            {shown && (
+                <div className="galeria-viewer" role="dialog" aria-modal="true" aria-label={`${current.name}: ${shown.title}`}
+                    onTouchStart={e => { touchX.current = e.touches[0].clientX }}
+                    onTouchEnd={e => {
+                        if (touchX.current == null) return
+                        const dx = e.changedTouches[0].clientX - touchX.current
+                        if (Math.abs(dx) > 45) step(dx < 0 ? 1 : -1)
+                        touchX.current = null
+                    }}>
+                    <div className="galeria-viewer__top">
+                        <div>
+                            <p className="galeria-viewer__space">{current.name}</p>
+                            <p className="galeria-viewer__title">{shown.title} <span>{viewer.index + 1} de {current.photos.length}</span></p>
                         </div>
+                        <button type="button" onClick={close} className="galeria-viewer__btn" aria-label="Cerrar">
+                            <span className="material-symbols-outlined">close</span>
+                        </button>
                     </div>
-
-                    {/* Thumbnails */}
-                    <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 max-w-[90vw] overflow-x-auto p-2 bg-black/30 backdrop-blur-sm rounded-full">
-                        {filteredImages.slice(Math.max(0, lightboxIndex - 3), Math.min(filteredImages.length, lightboxIndex + 4)).map((img, idx) => {
-                            const actualIndex = Math.max(0, lightboxIndex - 3) + idx
-                            return (
-                                <button
-                                    key={actualIndex}
-                                    onClick={(e) => { e.stopPropagation(); setLightboxImage(img); setLightboxIndex(actualIndex); }}
-                                    className={`w-12 h-12 rounded-lg overflow-hidden transition-all duration-300 ease-premium flex-shrink-0 ${actualIndex === lightboxIndex
-                                        ? 'ring-2 ring-premium-gold scale-110'
-                                        : 'opacity-50 hover:opacity-100'
-                                        }`}
-                                >
-                                    <img src={img.src} alt="" className="w-full h-full object-cover" />
+                    <div className="galeria-viewer__stage" onClick={close}>
+                        <img key={shown.id} src={shown.src} alt={shown.title} onClick={e => e.stopPropagation()} />
+                    </div>
+                    <div className="galeria-viewer__nav">
+                        <button type="button" onClick={() => step(-1)} className="galeria-viewer__btn" aria-label="Foto anterior">
+                            <span className="material-symbols-outlined">chevron_left</span>
+                        </button>
+                        <div className="galeria-viewer__thumbs">
+                            {current.photos.map((ph, i) => (
+                                <button key={ph.id} type="button" onClick={() => setViewer({ space: current.id, index: i })}
+                                    aria-label={`Foto ${i + 1}`} aria-current={i === viewer.index ? 'true' : undefined}>
+                                    <img src={getMediumSrc(ph.src)} alt="" />
                                 </button>
-                            )
-                        })}
+                            ))}
+                        </div>
+                        <button type="button" onClick={() => step(1)} className="galeria-viewer__btn" aria-label="Foto siguiente">
+                            <span className="material-symbols-outlined">chevron_right</span>
+                        </button>
                     </div>
                 </div>
             )}
 
             <Footer />
-
-            {/* Custom animations */}
-            <style>{`
-                @keyframes marquee {
-                    0% { transform: translateX(0); }
-                    100% { transform: translateX(-50%); }
-                }
-                .animate-marquee {
-                    animation: marquee 30s linear infinite;
-                }
-                @keyframes marquee-reverse {
-                    0% { transform: translateX(-50%); }
-                    100% { transform: translateX(0); }
-                }
-                .animate-marquee-reverse {
-                    animation: marquee-reverse 30s linear infinite;
-                }
-                @keyframes fadeIn {
-                    from { opacity: 0; }
-                    to { opacity: 1; }
-                }
-                .animate-fadeIn {
-                    animation: fadeIn 0.3s ease-out;
-                }
-                @keyframes scaleIn {
-                    from { opacity: 0; transform: scale(0.9); }
-                    to { opacity: 1; transform: scale(1); }
-                }
-                .animate-scaleIn {
-                    animation: scaleIn 0.3s ease-out;
-                }
-                @keyframes loading-bar {
-                    0% { width: 0%; }
-                    50% { width: 100%; }
-                    100% { width: 0%; }
-                }
-                .animate-loading-bar {
-                    animation: loading-bar 1.5s ease-in-out infinite;
-                }
-            `}</style>
         </div>
     )
 }

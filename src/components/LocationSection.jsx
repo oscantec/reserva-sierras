@@ -1,10 +1,18 @@
 import { useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
 import { DEFAULT_CONFIG } from '../utils/config'
 import accesoImage from '../images/medium/accesofinca.webp'
 import placeholders from '../images/placeholders.json'
 import ProgressiveImage from './ProgressiveImage'
 
-export default function LocationSection() {
+// Distancias aproximadas, medidas sobre el levantamiento del lote en Google Earth
+const DISTANCIAS = [
+    { icon: 'directions_car', title: 'De la vía pavimentada al parqueadero', value: '100 m' },
+    { icon: 'directions_walk', title: 'Del parqueadero a la casa, a pie por el sendero', value: '90 m', note: 'Con escalones y una subida de unos 15 m de altura' },
+    { icon: 'warning', title: 'Del parqueadero a la casa, en carro', value: '95 m', note: 'No lo recomendamos: la subida es muy pendiente y la curva, muy cerrada' },
+]
+
+export default function LocationSection({ link3D = true }) {
     const locationConfig = DEFAULT_CONFIG.inicioContent?.location || {}
     const defaults = {
         title: locationConfig.title || 'Cómo llegar a Reserva de las Sierras',
@@ -79,7 +87,7 @@ export default function LocationSection() {
                     <p className="text-sm md:text-base text-premium-ink/60 mb-4">{content.subtitle}</p>
 
                     {/* Waze and Maps buttons */}
-                    <div className="flex gap-3">
+                    <div className="flex flex-wrap gap-3">
                         <a href={content.wazeUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-4 py-2 bg-white hairline rounded-premium text-sm font-semibold text-premium-ink/70 hover:text-premium-forest hover:shadow-premium-sm transition-all ease-premium group">
                             <svg width="20" height="20" viewBox="0 0 24 24" className="text-premium-pine group-hover:text-premium-gold transition-colors">
                                 <path fill="currentColor" d="M12 2C6.5 2 2 6.5 2 12c0 2.3.8 4.4 2.1 6.1-.3 1.3-1 2.4-1.9 3.3-.2.2-.1.5.1.6.1.1.2.1.3.1 1.5 0 2.9-.6 4-1.5 1.6.8 3.4 1.3 5.4 1.3 5.5 0 10-4.5 10-10S17.5 2 12 2m0 18c-4.4 0-8-3.6-8-8s3.6-8 8-8 8 3.6 8 8-3.6 8-8 8" />
@@ -95,6 +103,10 @@ export default function LocationSection() {
                             </svg>
                             Maps
                         </a>
+                        {link3D && <Link to="/como-llegar" className="flex items-center gap-2 px-4 py-2 bg-premium-forest rounded-premium text-sm font-semibold text-premium-cream hover:shadow-premium-sm transition-all ease-premium">
+                            <span className="material-symbols-outlined text-lg" aria-hidden="true">view_in_ar</span>
+                            Ver en 3D
+                        </Link>}
                     </div>
                 </div>
 
@@ -188,6 +200,21 @@ export default function LocationSection() {
                                     </div>
                                 ))}
                             </div>
+
+                            {transportMode === 'carro' && (
+                                <div className="mt-6 pt-5 border-t border-premium-ink/10">
+                                    <p className="font-semibold text-base mb-3" style={{ color: '#15201a' }}>Distancias aproximadas</p>
+                                    <ul className="space-y-3">
+                                        {DISTANCIAS.map(d => (
+                                            <li key={d.title} className="flex items-start gap-3">
+                                                <span className="material-symbols-outlined text-lg text-premium-pine" aria-hidden="true">{d.icon}</span>
+                                                <span className="flex-1 text-sm" style={{ color: '#55645a' }}>{d.title}{d.note && <span className="block text-xs mt-0.5">{d.note}</span>}</span>
+                                                <span className="font-semibold text-sm whitespace-nowrap" style={{ color: '#15201a' }}>{d.value}</span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            )}
 
                             <div className="h-px bg-premium-ink/10 my-6"></div>
 
