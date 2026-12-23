@@ -891,38 +891,11 @@ button:disabled { cursor: not-allowed; }
 .galeria-hero__cta:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
 /* Recorrido 3D */
-.g3d { position: fixed; inset: 0; z-index: 55; display: flex; flex-direction: column; overflow: hidden; color: #efe8dc;
-  background: radial-gradient(120% 70% at 50% 35%, #1f3a2b 0%, #0f1d16 55%, #08110c 100%); animation: galeriaFade .25s ease-out; }
-.g3d__top { position: relative; z-index: 2; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px 18px 0; }
-.g3d__space { margin: 0; font-size: .8rem; font-weight: 600; color: #f0913a; }
-.g3d__title { margin: 4px 0 0; font-size: clamp(1.4rem, 5vw, 2.2rem); line-height: 1.05; font-weight: 300; font-stretch: 125%; letter-spacing: -.02em; color: #fff; }
-.g3d__stage { position: relative; flex: 1; min-height: 0; perspective: 1100px; perspective-origin: 50% 40%; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
-.g3d__stage:active { cursor: grabbing; }
-.g3d__floor { position: absolute; left: -20%; right: -20%; top: 62%; bottom: -30%; background: radial-gradient(50% 60% at 50% 0%, rgba(240, 145, 58, .14), transparent 70%); transform: rotateX(70deg); transform-origin: top; pointer-events: none; }
-.g3d__scene { position: absolute; left: 50%; top: 44%; transform-style: preserve-3d; }
-.g3d__panel { position: absolute; left: 0; top: 0; padding: 0; border-radius: 14px; overflow: visible; background: #0f1d16; transform-style: preserve-3d; will-change: transform;
-  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .7); -webkit-box-reflect: below 10px linear-gradient(transparent 62%, rgba(255, 255, 255, .22)); }
-.g3d__panel img { width: 100%; height: 100%; object-fit: cover; border-radius: 14px; pointer-events: none; }
-.g3d__panel.is-front { box-shadow: 0 0 0 2px rgba(240, 145, 58, .9), 0 40px 80px -24px rgba(0, 0, 0, .8); cursor: zoom-in; }
-.g3d__panel:focus-visible { outline: 3px solid #f0913a; outline-offset: 4px; }
-.g3d__bottom { position: relative; z-index: 2; padding: 0 0 calc(14px + env(safe-area-inset-bottom)); }
-.g3d__hint { margin: 0 0 10px; text-align: center; font-size: .8rem; color: rgba(239, 232, 220, .6); }
-.g3d__progress { height: 3px; margin: 0 18px 12px; border-radius: 3px; background: rgba(239, 232, 220, .12); overflow: hidden; }
-.g3d__progress span { display: block; height: 100%; background: #f0913a; transition: width .2s; }
-.g3d__chips { display: flex; gap: 6px; padding: 0 18px; overflow-x: auto; scrollbar-width: none; }
-.g3d__chips::-webkit-scrollbar { display: none; }
-.g3d__chip { flex: 0 0 auto; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(239, 232, 220, .18); color: rgba(239, 232, 220, .85); font-size: .85rem; white-space: nowrap; }
-.g3d__chip[aria-current] { background: #efe8dc; border-color: #efe8dc; color: #15201a; font-weight: 600; }
-.g3d__arrows { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 12px; }
-.g3d__count { min-width: 64px; text-align: center; font-size: .9rem; color: rgba(239, 232, 220, .75); font-variant-numeric: tabular-nums; }
 .galeria-viewer { z-index: 70; }
-@media (prefers-reduced-motion: reduce) { .g3d { animation: none; } }
 
 /* Botones de la portada */
 .galeria-hero__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .galeria-hero__actions .galeria-hero__cta { margin-top: 0; }
-.galeria-hero__cta--ghost { background: rgba(239, 232, 220, .14); color: #fff; box-shadow: none; border: 1px solid rgba(239, 232, 220, .35); backdrop-filter: blur(6px); }
-.galeria-hero__cta--ghost:hover { background: rgba(239, 232, 220, .24); }
 
 /* Plano 3D de la casa */
 
@@ -1001,3 +974,13 @@ button:disabled { cursor: not-allowed; }
   .gs__thumbs { gap: 12px; margin-top: 12px; }
   .gs__thumbs button { flex: 1 1 96px; max-width: 220px; height: 112px; border-radius: 14px; }
 }
+
+.galeria-hero__cta--big { gap: 14px; min-height: 72px; padding: 0 38px 0 30px; font-size: 1.35rem; }
+.galeria-hero__cta--big .material-symbols-outlined { font-size: 34px; }
+/* La foto que crece y se funde con el 3D */
+.photo-veil { position: fixed; z-index: 58; overflow: hidden; background: #16291f; pointer-events: none; transition: opacity 1.1s ease; }
+.photo-veil img { width: 100%; height: 100%; object-fit: cover; }
+.photo-veil.is-gone { opacity: 0; }
+.photo-veil.is-closing { transition-duration: .38s; }
+@media (max-width: 720px) { .galeria-hero__cta--big { min-height: 64px; padding: 0 30px 0 24px; font-size: 1.2rem; } }
+@media (prefers-reduced-motion: reduce) { .photo-veil { transition: none; } }

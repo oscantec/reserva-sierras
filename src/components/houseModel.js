@@ -323,6 +323,28 @@ function secondFixed(b) {
     bed(b, 6.3, 8.2, 1.18, 2.41, 0, 'x1', false)
     bath(b, 0)
 }
+// Lo que solo se ve parado adentro: cielos rasos, gabinetes, lámparas y enchapes completos
+function insideParts(b) {
+    const F = FLOOR_H, c1 = F - 0.19, c2 = F + 2.77
+    b.box('inner', 0.03, 2.37, c1, c1 + 0.01, 0.03, S - 0.15); b.box('inner', 2.37, B, c1, c1 + 0.01, 3.1, S - 0.15); b.box('inner', B, C - 0.15, c1, c1 + 0.01, 0.03, S2 - 0.15)
+    b.box('inner', 0.03, B, c2, c2 + 0.01, 0.03, 4); b.box('inner', 1.43, C - 0.15, c2, c2 + 0.01, 2.55, S2 - 0.15); b.box('inner', 1.43, B, c2, c2 + 0.01, S2 - 0.15, S - 0.15); b.box('inner', B, C - 0.15, F + 2.4, F + 2.41, 0.03, 2.43)
+    // gabinetes de la cocina con la puerta levantada, campana y loza
+    b.box('white', 0.2, 2.9, 1.66, 2.1, 7.94, 7.96); for (const y of [1.64, 2.1]) b.box('wood', 0.2, 2.9, y, y + 0.03, 7.62, 7.97); for (const x of [0.2, 1.05, 1.68, 2.3, 2.87]) b.box('wood', x, x + 0.03, 1.64, 2.12, 7.62, 7.97)
+    b.rot('wood', 1.85, 0.02, 0.42, 1.98, 2.16, 7.43, -0.16); b.box('dark', 0.35, 1.02, 1.5, 1.62, 7.5, 7.95); b.cyl('dark', 0.07, 0.08, 0.24, 0.6, 1.79, 7.8)
+    for (let i = 0; i < 9; i++) b.cyl('bed', 0.035, 0.03, 0.09, 1.15 + i * 0.13 + (i > 3 ? 0.5 : 0), 1.72, 7.75, 8)
+    for (let i = 0; i < 8; i++) b.rot('white', 0.02, 0.2, 0.2, 1.78 + i * 0.05, 1.8, 7.8, 0, 0, 0.12)
+    b.box('steel', 2.35, 3.05, c1 - 0.03, c1, 5.9, 5.98); for (const x of [2.42, 2.7, 2.98]) { b.box('steel', x - 0.004, x + 0.004, 1.95, c1, 5.936, 5.944); b.cyl('glassClear', 0.055, 0.055, 0.24, x, 1.86, 5.94); b.cyl('bed', 0.03, 0.03, 0.12, x, 1.9, 5.94) }
+    // luces redondas del cielo raso
+    for (const [x, z, y] of [[1.2, 2, c1], [1.2, 4.2, c1], [1.9, 6.8, c1], [6.6, 5.7, c1], [1.2, 2, c2], [3.2, 6, c2], [6.6, 5.7, c2]]) b.cyl('bed', 0.08, 0.08, 0.012, x, y - 0.006, z, 18)
+    // mármol completo del jacuzzi
+    b.box('marble', 2.465, 2.52, 0.3, 1.5, -2.22, -0.33)
+    // baños: enchape hasta arriba y división de vidrio
+    for (const y of [0, F]) {
+        b.box('bathTile', 8.17, 8.19, y, y + 1.75, 2.56, 3.96); b.box('bathTile', 8.17, 8.19, y + 1.75, y + 2.3, 3.46, 3.96); b.box('bathTile', 8.17, 8.19, y + 2.3, y + 2.52, 2.56, 3.96); b.box('mosaic', 8.16, 8.17, y + 1.05, y + 1.3, 2.75, 3.25)
+        b.box('glassClear', 7.52, 7.54, y + 1.24, y + 1.95, 2.57, 3.95); b.box('steel', 7.5, 7.56, y + 1.95, y + 2, 2.57, 3.95); b.box('steel', 7.51, 7.55, y + 1.2, y + 1.95, 3.22, 3.26)
+        b.cyl('steel', 0.05, 0.03, 0.05, 7.95, y + 1.9, 3.8); b.rot('steel', 0.02, 0.02, 0.2, 7.95, y + 1.95, 3.87)
+    }
+}
 function roofParts(b) {
     const y = FLOOR_H + 2.78, P = 6.2, P2 = 6.55
     // cubierta y muro alto alrededor (la cubierta no se ve desde abajo)
@@ -379,6 +401,13 @@ function site(group, mats, around, lote, acceso) {
     }
     land0.setAttribute('color', new THREE.BufferAttribute(col, 3)); land0.computeVertexNormals()
     const land = new THREE.Mesh(land0, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 })); land.receiveShadow = true; around.add(land)
+    // cordillera al fondo, del lado del valle
+    for (const [R, h, tone] of [[230, 15, '#a9c3cf'], [185, 7, '#8fb0a8']]) {
+        const n = 90, v = [], ix = []
+        for (let i = 0; i <= n; i++) { const t = i / n, a = Math.PI * (0.3 + 1.4 * t), y = h * (0.45 + 0.3 * Math.sin(t * 17 + R) + 0.2 * Math.sin(t * 41 + h) + 0.08 * Math.sin(t * 97)); v.push(R * Math.cos(a), y, R * Math.sin(a), R * Math.cos(a), -70, R * Math.sin(a)); if (i < n) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2) }
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex(ix)
+        around.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: tone, fog: false, side: THREE.DoubleSide })))
+    }
     buildLot(lote, r)
     const routes = buildRoutes(lote)
     { const q = new Bin(mats); buildAccess(acceso, q, r); q.build(acceso) }
@@ -420,14 +449,16 @@ function site(group, mats, around, lote, acceso) {
     b.cyl('steel', 0.025, 0.025, 2.3, -10.45, DECK + 1.15, -5.2, 6); b.add('canvas', new THREE.ConeGeometry(1.15, 0.42, 10, 1, true), new THREE.Matrix4().makeTranslation(-10.45, DECK + 2.3, -5.2))
     const chair = (x, z, a, m) => { const f = (lx, lz) => [x + lx * Math.cos(a) + lz * Math.sin(a), z - lx * Math.sin(a) + lz * Math.cos(a)]; return (y) => { let [u, v] = f(0, 0); b.rot(m, 0.5, 0.06, 0.5, u, y + 0.4, v, 0, a);[u, v] = f(-0.27, 0); b.rot(m, 0.06, 0.55, 0.5, u, y + 0.68, v, 0, a, 0.2); for (const [i, j] of [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]]) { [u, v] = f(i, j); b.rot(m, 0.05, 0.4, 0.05, u, y + 0.2, v, 0, a) } } }
     chair(-10.45, -6.2, 1.57, 'white')(DECK); chair(-10.45, -4.2, -1.57, 'white')(DECK); b.box('white', -10.7, -10.2, DECK + 0.38, DECK + 0.43, -5.75, -5.35)
-    b.box('dark', -10.75, -10.1, DECK + 0.25, DECK + 0.32, -3.4, -1.9); b.rot('dark', 0.65, 0.06, 0.7, -10.42, DECK + 0.5, -3.65, -0.65); b.box('dark', -10.7, -10.65, DECK, DECK + 0.25, -3.3, -2); b.box('dark', -10.2, -10.15, DECK, DECK + 0.25, -3.3, -2)
+    b.box('dark', -10.75, -10.1, DECK + 0.25, DECK + 0.32, -8.5, -7); b.rot('dark', 0.65, 0.06, 0.7, -10.42, DECK + 0.5, -8.75, -0.65); b.box('dark', -10.7, -10.65, DECK, DECK + 0.25, -8.4, -7.1); b.box('dark', -10.2, -10.15, DECK, DECK + 0.25, -8.4, -7.1)
 
-    // asador en ladrillo y concreto, al borde del bosque
-    for (const x of [0.4, 1.55, 2.72, 3.75]) b.box('brick', x - 0.09, x + 0.09, PATIO, PATIO + (x > 2 ? 0.62 : 0.8), 12, 12.65)
-    b.box('brick', 0.4, 3.75, PATIO, PATIO + 0.62, 12.6, 12.7); b.box('concrete', 0.3, 2.78, PATIO + 0.8, PATIO + 0.9, 11.95, 12.72); b.box('concrete', 2.66, 3.86, PATIO + 0.62, PATIO + 0.7, 11.95, 12.72)
-    b.box('concrete', 2.66, 2.78, PATIO + 0.7, PATIO + 1.08, 11.95, 12.72); b.box('concrete', 3.74, 3.86, PATIO + 0.7, PATIO + 1.08, 11.95, 12.72); b.box('rust', 2.78, 3.74, PATIO + 0.7, PATIO + 0.72, 12, 12.7)
-    for (let i = 0; i < 9; i++) b.box('dark', 2.7, 3.82, PATIO + 1.08, PATIO + 1.1, 12.02 + i * 0.08, 12.04 + i * 0.08)
-    b.box('concrete', 0.3, 0.95, PATIO + 0.9, PATIO + 1.02, 11.97, 12.05); b.box('concrete', 0.3, 0.95, PATIO + 0.9, PATIO + 1.02, 12.6, 12.7)
+    // asador en ladrillo y concreto, al borde del bosque: parrilla del lado del valle y lavadero del otro
+    { const k = (m, x0, x1, ...q) => b.box(m, 4.16 - x1, 4.16 - x0, ...q)
+        for (const x of [0.4, 1.55, 2.72, 3.75]) k('brick', x - 0.09, x + 0.09, PATIO, PATIO + (x > 2 ? 0.62 : 0.8), 12, 12.65)
+        k('brick', 0.4, 3.75, PATIO, PATIO + 0.62, 12.6, 12.7); k('concrete', 0.3, 2.78, PATIO + 0.8, PATIO + 0.9, 11.95, 12.72); k('concrete', 2.66, 3.86, PATIO + 0.62, PATIO + 0.7, 11.95, 12.72)
+        for (const x of [2.66, 3.74]) k('concrete', x, x + 0.12, PATIO + 0.7, PATIO + 1.08, 11.95, 12.72)
+        k('rust', 2.78, 3.74, PATIO + 0.7, PATIO + 0.72, 12, 12.7)
+        for (let i = 0; i < 9; i++) k('dark', 2.7, 3.82, PATIO + 1.08, PATIO + 1.1, 12.02 + i * 0.08, 12.04 + i * 0.08)
+        for (const z of [11.97, 12.6]) k('concrete', 0.3, 0.95, PATIO + 0.9, PATIO + 1.02, z, z + 0.1) }
     // carpa con cuatro sillas y muro de contención detrás
     const T = [4.9, 7.9, 9.65, 12.35]
     for (const x of [T[0], T[1]]) for (const z of [T[2], (T[2] + T[3]) / 2, T[3]]) b.box('dark', x - 0.025, x + 0.025, PATIO, PATIO + 2.05, z - 0.025, z + 0.025)
@@ -526,7 +557,7 @@ function site(group, mats, around, lote, acceso) {
 
 export function buildHouse(scene) {
     const mats = makeMaterials(), CUT = 1.35
-    const G = Object.fromEntries(['site', 'around', 'lote', 'acceso', 'p1Full', 'p1Cut', 'p1Base', 'p2', 'p2Full', 'p2Cut', 'roof', 'jacRoof'].map(k => [k, new THREE.Group()]))
+    const G = Object.fromEntries(['site', 'around', 'lote', 'acceso', 'p1Full', 'p1Cut', 'p1Base', 'p2', 'p2Full', 'p2Cut', 'roof', 'jacRoof', 'inside'].map(k => [k, new THREE.Group()]))
     const make = (g, fn, ...a) => { const b = new Bin(mats); fn(b, ...a); b.build(g) }
     const { clearView, routes } = site(G.site, mats, G.around, G.lote, G.acceso)
     make(G.p1Full, firstFloor, null); make(G.p1Full, jacuzziRoom, null); make(G.p1Cut, firstFloor, CUT); make(G.p1Cut, jacuzziRoom, 0.9)
@@ -534,6 +565,7 @@ export function buildHouse(scene) {
     make(G.p1Base, b => { b.box('concrete', -0.1, C, -0.7, -0.06, -0.1, S2); b.box('concrete', 0.05, 3.9, -0.7, -0.06, S2, S - 0.05) })
     make(G.p2Full, secondFloor, null); make(G.p2Cut, secondFloor, CUT); make(G.p2, secondFixed)
     make(G.roof, roofParts); make(G.jacRoof, b => { b.rot('awn', 3, 0.05, 2.6, 1.3, 2.08, -1.3, 0, 0, 0.04); b.rot('cane', 2.9, 0.04, 2.5, 1.3, 2.03, -1.3, 0, 0, 0.04) })
+    make(G.inside, insideParts)
     G.p2.add(G.p2Full, G.p2Cut); G.p2.position.y = FLOOR_H
     // pisos de cada espacio: sirven para tocarlos y resaltarlos
     const pick = []
@@ -546,6 +578,6 @@ export function buildHouse(scene) {
     })
     const invisible = new THREE.MeshBasicMaterial({ visible: false })
     ;[['porton', 2.4, 5, 4.2, [-32.5, -5.6, -11.9]], ['parqueadero', 9, 9, 3.4, [-37.4, -13.7, 38.4]], ['piscina', 5.4, 9.5, 0.4, [-8.6, DECK, -4.6]], ['bbq', 3.8, 1.2, 1.4, [2.1, PATIO + 0.6, 12.3]], ['carpa', 3.2, 3, 2.7, [6.4, PATIO + 1.3, 11]]].forEach(([id, w, d, h, at]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), invisible); m.position.set(...at); m.userData.room = ROOMS.find(r => r.id === id); G.site.add(m); pick.push(m) })
-    scene.add(G.site, G.around, G.lote, G.acceso, G.p1Full, G.p1Cut, G.p1Base, G.p2, G.roof, G.jacRoof)
+    scene.add(G.site, G.around, G.lote, G.acceso, G.p1Full, G.p1Cut, G.p1Base, G.p2, G.roof, G.jacRoof, G.inside)
     return { G, pick, clearView, routes }
 }

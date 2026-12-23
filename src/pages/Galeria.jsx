@@ -160,11 +160,11 @@ const SPACES = [
 // ---------- Un espacio: foto protagonista y, debajo, todas sus fotos ----------
 function SpaceStage({ space, onOpen, onPlan }) {
     const [i, setI] = useState(0)
-    const x = useRef(null), ph = space.photos[i], n = space.photos.length
+    const x = useRef(null), stage = useRef(null), ph = space.photos[i], n = space.photos.length
     const go = (d) => setI(v => (v + d + n) % n)
     return (
         <>
-            <div className="gs__stage" onTouchStart={e => { x.current = e.touches[0].clientX }} onTouchEnd={e => {
+            <div className="gs__stage" ref={stage} onTouchStart={e => { x.current = e.touches[0].clientX }} onTouchEnd={e => {
                 const dx = e.changedTouches[0].clientX - (x.current ?? 0)
                 if (Math.abs(dx) > 45) go(dx < 0 ? 1 : -1)
             }}>
@@ -174,7 +174,7 @@ function SpaceStage({ space, onOpen, onPlan }) {
                 <div className="gs__text">
                     <h2 id={`t-${space.id}`}>{space.name}</h2>
                     <p>{space.text}</p>
-                    <button type="button" className="gs__plan" onClick={onPlan}><span className="material-symbols-outlined" aria-hidden="true">view_in_ar</span>Ver en 3D</button>
+                    <button type="button" className="gs__plan" onClick={() => onPlan(ph, stage.current)}><span className="material-symbols-outlined" aria-hidden="true">view_in_ar</span>Ver en 3D</button>
                 </div>
                 <div className="gs__nav">
                     <span aria-live="polite">{ph.title}, {i + 1} de {n}</span>
@@ -193,151 +193,24 @@ function SpaceStage({ space, onOpen, onPlan }) {
     )
 }
 
-// ---------- Recorrido 3D: las fotos en profundidad, se pasan arrastrando ----------
-function Gallery3D({ spaces, onOpen, onClose }) {
-    const flat = []
-    spaces.forEach(sp => sp.photos.forEach((ph, i) => flat.push({ ...ph, spaceId: sp.id, spaceName: sp.name, index: i })))
-    const n = flat.length
-    const [pos, setPos] = useState(0)           // posición actual (puede ser decimal mientras se arrastra)
-    const posRef = useRef(0)
-    const target = useRef(0)
-    const drag = useRef(null)
-    const raf = useRef(0)
-    const [width, setWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1024)
-    const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-
+// ---------- De la foto al 3D: la foto crece hasta llenar la pantalla y se funde con el modelo ----------
+const veilRect = (el) => { const b = el?.getBoundingClientRect(); return b && b.bottom > 0 && b.top < innerHeight ? b : { left: 0, top: 0, width: innerWidth, height: innerHeight } }
+const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+function PhotoVeil({ plan, ready, closing, onOut, onDone }) {
+    const box = useRef(null), [grown, setGrown] = useState(false), [gone, setGone] = useState(false)
+    const grow = (b, back) => box.current.animate([
+        { left: `${b.left}px`, top: `${b.top}px`, width: `${b.width}px`, height: `${b.height}px`, borderRadius: b.width < innerWidth ? '22px' : '0px' },
+        { left: '0px', top: '0px', width: `${innerWidth}px`, height: `${innerHeight}px`, borderRadius: '0px' }],
+        { duration: calm() ? 1 : 620, easing: 'cubic-bezier(.3, .7, .2, 1)', fill: 'both', direction: back ? 'reverse' : 'normal' }).finished
+    useEffect(() => { grow(veilRect(plan.el)).then(() => setGrown(true)) }, [])
+    useEffect(() => { if (ready && grown) setGone(true) }, [ready, grown])
     useEffect(() => {
-        const onResize = () => setWidth(window.innerWidth)
-        window.addEventListener('resize', onResize)
-        document.body.style.overflow = 'hidden'
-        return () => { window.removeEventListener('resize', onResize); document.body.style.overflow = '' }
-    }, [])
-
-    const clamp = (v) => Math.max(0, Math.min(n - 1, v))
-    const animate = useCallback(() => {
-        cancelAnimationFrame(raf.current)
-        const tick = () => {
-            const d = target.current - posRef.current
-            if (Math.abs(d) < 0.002 || reduce) { posRef.current = target.current; setPos(posRef.current); return }
-            posRef.current += d * 0.16
-            setPos(posRef.current)
-            raf.current = requestAnimationFrame(tick)
-        }
-        raf.current = requestAnimationFrame(tick)
-    }, [reduce])
-    const goTo = useCallback((i) => { target.current = clamp(Math.round(i)); animate() }, [animate, n])
-    useEffect(() => () => cancelAnimationFrame(raf.current), [])
-
-    useEffect(() => {
-        const onKey = (e) => {
-            if (e.key === 'ArrowLeft') goTo(target.current - 1)
-            if (e.key === 'ArrowRight') goTo(target.current + 1)
-            if (e.key === 'Escape') onClose()
-            if (e.key === 'Enter') { const f = flat[Math.round(posRef.current)]; if (f) onOpen(f.spaceId, f.index) }
-        }
-        window.addEventListener('keydown', onKey)
-        return () => window.removeEventListener('keydown', onKey)
-    }, [goTo, onClose, onOpen])
-
-    const mobile = width < 640
-    const panelW = Math.min(width * (mobile ? 0.8 : 0.42), 560)
-    const panelH = panelW * (mobile ? 1.15 : 0.72)
-    const spacing = panelW * (mobile ? 0.6 : 0.55)
-
-    const onDown = (e) => {
-        cancelAnimationFrame(raf.current)
-        drag.current = { x: e.clientX, start: posRef.current, moved: false, t: performance.now() }
-        e.currentTarget.setPointerCapture?.(e.pointerId)
-    }
-    const onMove = (e) => {
-        if (!drag.current) return
-        const dx = e.clientX - drag.current.x
-        if (Math.abs(dx) > 6) drag.current.moved = true
-        posRef.current = Math.max(-0.4, Math.min(n - 0.6, drag.current.start - dx / spacing))
-        setPos(posRef.current)
-    }
-    const onUp = (e) => {
-        if (!drag.current) return
-        const { moved, x, t } = drag.current
-        drag.current = null
-        if (!moved) return
-        const v = (e.clientX - x) / Math.max(performance.now() - t, 1) // px/ms
-        goTo(posRef.current - v * 220 / spacing)
-    }
-    const onWheel = (e) => {
-        const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY
-        if (Math.abs(d) < 4) return
-        goTo(target.current + (d > 0 ? 1 : -1))
-    }
-
-    const current = flat[clamp(Math.round(pos))]
-    return (
-        <div className="g3d" role="dialog" aria-modal="true" aria-label="Fotos de la finca en 3D">
-            <div className="g3d__top">
-                <div>
-                    {current?.spaceName !== current?.title && <p className="g3d__space">{current?.spaceName}</p>}
-                    <p className="g3d__title">{current?.title}</p>
-                </div>
-                <button type="button" className="galeria-viewer__btn" onClick={onClose} aria-label="Salir de la vista 3D">
-                    <span className="material-symbols-outlined">close</span>
-                </button>
-            </div>
-
-            <div className="g3d__stage" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} onWheel={onWheel}>
-                <div className="g3d__floor" aria-hidden="true"></div>
-                <div className="g3d__scene">
-                    {flat.map((ph, i) => {
-                        const d = i - pos
-                        if (Math.abs(d) > 5.5) return null
-                        const ad = Math.abs(d)
-                        const side = Math.sign(d)
-                        const x = d * spacing + side * Math.min(ad, 1) * panelW * 0.22
-                        const rot = -side * Math.min(ad, 1) * 52
-                        const z = -Math.min(ad, 1) * 180 - Math.max(ad - 1, 0) * 60
-                        const isFront = ad < 0.5
-                        return (
-                            <button key={ph.id} type="button" tabIndex={isFront ? 0 : -1}
-                                className={`g3d__panel${isFront ? ' is-front' : ''}`}
-                                aria-label={isFront ? `Ver ${ph.title} en pantalla completa` : `Ir a ${ph.title}`}
-                                style={{
-                                    width: panelW, height: panelH,
-                                    marginLeft: -panelW / 2, marginTop: -panelH / 2,
-                                    transform: `translate3d(${x}px,0,${z}px) rotateY(${rot}deg)`,
-                                    zIndex: 100 - Math.round(ad * 10),
-                                    filter: `brightness(${1 - Math.min(ad, 3) * 0.16})`,
-                                }}
-                                onClick={() => { if (drag.current?.moved) return; isFront ? onOpen(ph.spaceId, ph.index) : goTo(i) }}>
-                                <img src={getMediumSrc(ph.src)} alt={ph.title} draggable="false" loading={ad < 2 ? 'eager' : 'lazy'} />
-                            </button>
-                        )
-                    })}
-                </div>
-            </div>
-
-            <div className="g3d__bottom">
-                <p className="g3d__hint">Arrastra para pasar las fotos · toca la foto del centro para verla grande</p>
-                <div className="g3d__progress" aria-hidden="true"><span style={{ width: `${((clamp(Math.round(pos)) + 1) / n) * 100}%` }}></span></div>
-                <div className="g3d__chips">
-                    {spaces.map(sp => {
-                        const start = flat.findIndex(f => f.spaceId === sp.id)
-                        return (
-                            <button key={sp.id} type="button" className="g3d__chip" aria-current={current?.spaceId === sp.id ? 'true' : undefined}
-                                onClick={() => goTo(start)}>{sp.name}</button>
-                        )
-                    })}
-                </div>
-                <div className="g3d__arrows">
-                    <button type="button" className="galeria-viewer__btn" onClick={() => goTo(target.current - 1)} aria-label="Foto anterior">
-                        <span className="material-symbols-outlined">chevron_left</span>
-                    </button>
-                    <span className="g3d__count">{clamp(Math.round(pos)) + 1} / {n}</span>
-                    <button type="button" className="galeria-viewer__btn" onClick={() => goTo(target.current + 1)} aria-label="Foto siguiente">
-                        <span className="material-symbols-outlined">chevron_right</span>
-                    </button>
-                </div>
-            </div>
-        </div>
-    )
+        if (!closing) return
+        setGone(false)
+        const t = setTimeout(() => { onOut(); grow(veilRect(plan.el), true).then(onDone) }, calm() ? 1 : 420)
+        return () => clearTimeout(t)
+    }, [closing])
+    return <div ref={box} className={`photo-veil${gone ? ' is-gone' : ''}${closing ? ' is-closing' : ''}`} aria-hidden="true"><img src={plan.src} alt="" /></div>
 }
 
 export default function Gallery() {
@@ -348,8 +221,9 @@ export default function Gallery() {
     })
     const [viewer, setViewer] = useState(null) // { space, index }
     const [activeSpace, setActiveSpace] = useState(SPACES[0].id)
-    const [show3D, setShow3D] = useState(false)
-    const [showPlan, setShowPlan] = useState(null) // espacio que se abre en el plano 3D
+    const [plan, setPlan] = useState(null) // foto que se abre en 3D
+    const heroRef = useRef(null)
+    const openPlan = (ph, name, el) => setPlan({ shot: ph.id, src: getMediumSrc(ph.src), name, el })
     const chipBarRef = useRef(null)
     const touchX = useRef(null)
 
@@ -431,7 +305,7 @@ export default function Gallery() {
         const q = new URLSearchParams(window.location.search), id = q.get('espacio')
         if (SPACES.some(s => s.id === id)) open(id, Number(q.get('foto')) || 0)
     }, [])
-    const close = useCallback(() => { setViewer(null); if (!show3D && !showPlan) document.body.style.overflow = '' }, [show3D, showPlan])
+    const close = useCallback(() => { setViewer(null); if (!plan) document.body.style.overflow = '' }, [plan])
     const step = useCallback((dir) => {
         setViewer(v => {
             if (!v) return v
@@ -463,7 +337,7 @@ export default function Gallery() {
             <Navbar />
 
             {/* Portada: la finca desde el aire */}
-            <header className="galeria-hero">
+            <header className="galeria-hero" ref={heroRef}>
                 <img src={hero} alt="Vista aérea de la casa y la piscina rodeadas de bosque" className="galeria-hero__img" fetchPriority="high" />
                 <div className="galeria-hero__shade" aria-hidden="true"></div>
                 <div className="galeria-hero__text">
@@ -471,13 +345,9 @@ export default function Gallery() {
                     <p>{pageContent.pageSubtitle}</p>
                     <p className="galeria-hero__meta">{totalPhotos} fotos · {spaces.length} espacios</p>
                     <div className="galeria-hero__actions">
-                        <button type="button" className="galeria-hero__cta" onClick={() => setShowPlan({ view: 'fachadas' })}>
+                        <button type="button" className="galeria-hero__cta galeria-hero__cta--big" onClick={() => openPlan({ id: 'portada2', src: hero }, 'La casa', heroRef.current)}>
                             <span className="material-symbols-outlined" aria-hidden="true">view_in_ar</span>
-                            Plano 3D de la casa
-                        </button>
-                        <button type="button" className="galeria-hero__cta galeria-hero__cta--ghost" onClick={() => setShow3D(true)}>
-                            <span className="material-symbols-outlined" aria-hidden="true">auto_awesome_motion</span>
-                            Ver fotos en 3D
+                            Ver en 3D
                         </button>
                     </div>
                 </div>
@@ -500,19 +370,18 @@ export default function Gallery() {
             <main className="galeria-main">
                 {spaces.map(sp => (
                     <section key={sp.id} id={`espacio-${sp.id}`} className="galeria-section" aria-labelledby={`t-${sp.id}`}>
-                        <SpaceStage space={sp} onOpen={open} onPlan={() => setShowPlan(sp)} />
+                        <SpaceStage space={sp} onOpen={open} onPlan={(ph, el) => openPlan(ph, sp.name, el)} />
                     </section>
                 ))}
             </main>
 
-            {showPlan && (
-                <Suspense fallback={<div className="house3d house3d--loading" role="status">Cargando el plano 3D…</div>}>
-                    <House3D start={showPlan.view} room={showPlan.room} onClose={() => setShowPlan(null)} onOpenSpace={(spaceId, index) => open(spaceId, index)} />
-                </Suspense>
-            )}
-
-            {show3D && (
-                <Gallery3D spaces={spaces} onClose={() => setShow3D(false)} onOpen={(spaceId, index) => open(spaceId, index)} />
+            {plan && (
+                <>
+                    {!plan.out && <Suspense fallback={null}>
+                        <House3D shot={plan.shot} name={plan.name} onReady={() => setPlan(p => p && { ...p, ready: true })} onClose={() => setPlan(p => p && { ...p, closing: true })} onOpenSpace={(spaceId, index) => open(spaceId, index)} />
+                    </Suspense>}
+                    <PhotoVeil plan={plan} ready={plan.ready} closing={plan.closing} onOut={() => setPlan(p => p && { ...p, out: true })} onDone={() => { setPlan(null); document.body.style.overflow = '' }} />
+                </>
             )}
 
             {/* Visor */}

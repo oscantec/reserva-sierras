@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import '../house3d.css'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import { SHOTS, AIR } from './shots'
 import { buildHouse, ROOMS, FLOOR_H, LIFT } from './houseModel'
 import fotoEntrada from '../images/Entrada via principal.webp'
 import fotoParqueadero from '../images/medium/garaje.webp'
@@ -17,7 +18,10 @@ export function setupLights(scene, renderer) {
     renderer.toneMappingExposure = 1.12
     scene.background = new THREE.Color('#d3e6ee')
     scene.fog = new THREE.Fog('#d3e6ee', 48, 95)
-    scene.add(new THREE.HemisphereLight('#f3f8ff', '#8a8f62', 1.75))
+    const sky = new THREE.HemisphereLight('#f3f8ff', '#8a8f62', 1.75), fill = new THREE.DirectionalLight('#fff6e6', 0)
+    fill.position.set(-9, 5, 6); scene.add(sky, fill)
+    // adentro la luz rebota en pisos y paredes: cielos rasos claros y sombras suaves
+    scene.userData.indoor = (on) => { sky.groundColor.set(on ? '#cfc6b8' : '#8a8f62'); sky.intensity = on ? 2.3 : 1.75; fill.intensity = on ? 0.9 : 0 }
     const sun = new THREE.DirectionalLight('#fff0d6', 2.9)
     sun.position.set(-20, 26, 17)
     sun.target.position.set(-1, 0, 2)
@@ -56,13 +60,14 @@ export function applyView(G, v) {
     G.p2Cut.visible = !out
     G.roof.visible = out
     G.jacRoof.visible = out || v === 'p2'
+    G.inside.visible = false
 }
 
 const isLot = (v) => v === 'lote' || v === 'llegar'
 const UP = 'M12 3l9 4.5-9 4.5-9-4.5z', DOWN = 'M12 12l9 4.5-9 4.5-9-4.5z'
 // Cada vista con su dibujo: [id, nombre, trazo, parte rellena]
 const VIEWS = [
-    ['fachadas', 'Por fuera', 'M4 20V5h11v15M15 11h5v9M2 20h20M7.5 9h4M7.5 14h4', ''],
+    ['fachadas', 'Casa', 'M4 20V5h11v15M15 11h5v9M2 20h20M7.5 9h4M7.5 14h4', ''],
     ['lote', 'El lote', 'M12 9l10 5.5L12 20 2 14.5z', 'M8.5 13V6.5L12 4l3.5 2.5V13L12 15z'],
     ['todo', 'Dos pisos', '', UP + DOWN],
     ['p1', 'Piso 1', UP, DOWN],
@@ -89,14 +94,16 @@ const CAMS = {
 
 const Icon = ({ d }) => <svg className="house3d__icon" viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>
 
-export default function House3D({ onOpenSpace, onClose, start = 'fachadas', embedded = false, home = false, room = '', views = ['lote', 'fachadas', 'p1', 'p2', 'todo'] }) {
+export default function House3D({ onOpenSpace, onClose, start = 'fachadas', embedded = false, home = false, shot = '', name = '', veil = '', onReady, views = ['lote', 'fachadas', 'p1', 'p2', 'todo'] }) {
     const mountRef = useRef(null)
     const labelsRef = useRef(null)
     const api = useRef({})
-    const [view, setView] = useState(start)
+    const [view, setView] = useState(shot && !home ? 'foto' : start)
+    const [clear, setClear] = useState(false)
     const [step, setStep] = useState(0)
     const [zoom, setZoom] = useState(false)
     const zoomRef = useRef(false)
+    const clearRef = useRef(false)
     zoomRef.current = zoom
     const [picked, setPicked] = useState(null)
     const [failed, setFailed] = useState(false)
@@ -112,7 +119,7 @@ export default function House3D({ onOpenSpace, onClose, start = 'fachadas', embe
         const scene = new THREE.Scene()
         setupLights(scene, renderer)
         const { G, pick, clearView, routes } = buildHouse(scene)
-        const camera = new THREE.PerspectiveCamera(38, 1, 0.5, 420)
+        const camera = new THREE.PerspectiveCamera(38, 1, 0.5, 420), normal = () => (camera.aspect < 0.8 ? 50 : 38)
         const controls = new OrbitControls(camera, renderer.domElement)
         // dentro de una página, la rueda del mouse sigue bajando la página (con Ctrl acerca)
         const onWheel = (e) => { if (embedded && !e.ctrlKey && !e.metaKey) e.stopPropagation() }
@@ -120,16 +127,46 @@ export default function House3D({ onOpenSpace, onClose, start = 'fachadas', embe
         if (embedded) renderer.domElement.style.touchAction = 'pan-y'
         Object.assign(controls, { enableDamping: true, minDistance: 5, maxDistance: 46, maxPolarAngle: Math.PI * 0.485, enablePan: false })
 
-        let current = start, focused = false, selected = null, raf = 0, dirty = true, tween = null
+        let photo = null, current = start, focused = false, selected = null, raf = 0, dirty = true, tween = null
         const wake = () => { dirty = true; if (!raf) raf = requestAnimationFrame(loop) }
 
         const frame = (v) => {
             const c = CAMS[v], th = Math.tan((camera.fov * Math.PI) / 360), aspect = camera.aspect
             const d = Math.max(c.h / 2 / th, c.w / 2 / (th * aspect))
             const at = new THREE.Vector3(...c.at)
-            return { at, pos: at.clone().addScaledVector(new THREE.Vector3(...c.dir).normalize(), Math.min(d, c.max ?? 45)), y: FLOOR_H + (v === 'todo' ? LIFT : 0) }
+            return { at, pos: at.clone().addScaledVector(new THREE.Vector3(...c.dir).normalize(), Math.min(d * (shot && !home ? 1.25 : 1), c.max ?? 45)), y: FLOOR_H + (v === 'todo' ? LIFT : 0) }
         }
-        const go = (v, instant) => {
+        // Cámara de una foto: el modelo se ve exactamente desde donde se tomó
+        const fovOf = (q) => 2 * Math.atan(Math.tan((q[7] * Math.PI) / 360) * Math.min(1, q[9] / camera.aspect)) * 180 / Math.PI
+        const setLens = (near, fov) => { camera.near = near; camera.fov = fov; camera.updateProjectionMatrix() }
+        const goShot = (id) => {
+            const q = SHOTS[id] || SHOTS.portada2, r = ROOMS.find(k => k.id === q[0]), lot = !!r?.lot, inside = !!r && !r.site
+            const eye = new THREE.Vector3(...q.slice(1, 4)), dir = new THREE.Vector3(...q.slice(4, 7)).sub(eye).normalize(), far = AIR.test(id)
+            photo = { q, inside, far }; current = 'foto'
+            applyView(G, lot ? 'lote' : 'fachadas'); setRange(scene, lot)
+            G.inside.visible = inside; scene.userData.indoor(inside); G.p2.position.y = FLOOR_H
+            Object.values(routes).forEach(k => { k.visible = false })
+            // de cerca se mira alrededor, parado en el mismo punto; las aéreas giran sobre la casa
+            Object.assign(controls, { minDistance: 0.001, maxDistance: 230, enableZoom: far, rotateSpeed: far ? 1 : -0.42, minPolarAngle: far ? 0 : 0.35, maxPolarAngle: far ? Math.PI * 0.485 : 2.5 })
+            camera.position.copy(eye); controls.target.copy(eye).addScaledVector(dir, far ? 40 : 0.02)
+            camera.up.set(0, 1, 0).applyAxisAngle(dir, (q[8] * Math.PI) / 180)
+            setLens(far ? 0.5 : 0.05, fovOf(q))
+            renderer.shadowMap.needsUpdate = true
+            wake()
+        }
+        const settle = () => { // después de fundirse: endereza la cámara y abre un poco el ángulo si la foto quedó muy recortada
+            if (!photo) return
+            tween = { t0: performance.now(), ms: reduce ? 1 : 1300, lens: [camera.fov, photo.inside ? Math.max(camera.fov, 50) : camera.fov], up: camera.up.clone() }
+            wake()
+        }
+        const go = (v, instant, ms) => {
+            const was = photo
+            photo = null
+            if (was) {
+                G.inside.visible = false; scene.userData.indoor(false)
+                Object.assign(controls, { minDistance: 5, enableZoom: true, rotateSpeed: 1, minPolarAngle: 0, maxPolarAngle: Math.PI * 0.485 })
+                camera.near = 0.5
+            }
             current = v
             applyView(G, v)
             setRange(scene, isLot(v))
@@ -138,8 +175,8 @@ export default function House3D({ onOpenSpace, onClose, start = 'fachadas', embe
             Object.values(routes).forEach(q => { q.visible = false })
             const to = frame(v)
             if (instant || reduce) {
-                camera.position.copy(to.pos); controls.target.copy(to.at); G.p2.position.y = to.y; tween = null
-            } else tween = { t0: performance.now(), p0: camera.position.clone(), a0: controls.target.clone(), y0: G.p2.position.y, to }
+                camera.position.copy(to.pos); controls.target.copy(to.at); G.p2.position.y = to.y; tween = null; camera.up.set(0, 1, 0); setLens(0.5, normal())
+            } else tween = { t0: performance.now(), p0: camera.position.clone(), a0: controls.target.clone(), y0: G.p2.position.y, to, ms: ms || (was ? 1500 : 850), ...(was && { lens: [camera.fov, normal()], up: camera.up.clone() }) }
             renderer.shadowMap.needsUpdate = true
             wake()
         }
@@ -180,6 +217,7 @@ export default function House3D({ onOpenSpace, onClose, start = 'fachadas', embe
         // Los espacios con fotos se rotulan primero; si dos nombres chocan, se esconde el menos importante
         labels.sort((a, b) => (b.r.space ? 1 : 0) - (a.r.space ? 1 : 0))
         const shown = (r) => {
+            if (current === 'foto') return false
             if (current === 'llegar') return ['casa', 'porton', 'sendero', 'puente', 'parqueadero', 'piscina', 'pavimento', 'acceso'].includes(r.id)
             if (current === 'lote') return (r.lot && r.id !== 'pavimento' && r.id !== 'acceso') || r.id === 'piscina'
             if (r.lot) return false
@@ -188,7 +226,7 @@ export default function House3D({ onOpenSpace, onClose, start = 'fachadas', embe
             if (current === 'p2') return r.floor === 1
             return !r.site
         }
-        const p3 = new THREE.Vector3()
+        const p3 = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0)
         const placeLabels = () => {
             const W = mount.clientWidth, H = mount.clientHeight, used = []
             const order = selected ? [...labels].sort((a, b) => (b.r === selected) - (a.r === selected)) : labels
@@ -215,33 +253,41 @@ export default function House3D({ onOpenSpace, onClose, start = 'fachadas', embe
             raf = 0
             if (tween) {
                 const t = Math.min(1, (now - tween.t0) / (tween.ms || 850)), k = t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2
-                camera.position.lerpVectors(tween.p0, tween.to.pos, k)
-                controls.target.lerpVectors(tween.a0, tween.to.at, k)
-                G.p2.position.y = tween.y0 + (tween.to.y - tween.y0) * k
+                if (tween.to) {
+                    camera.position.lerpVectors(tween.p0, tween.to.pos, k)
+                    controls.target.lerpVectors(tween.a0, tween.to.at, k)
+                    G.p2.position.y = tween.y0 + (tween.to.y - tween.y0) * k
+                }
+                if (tween.lens) setLens(camera.near, tween.lens[0] + (tween.lens[1] - tween.lens[0]) * k)
+                if (tween.up) camera.up.copy(tween.up).lerp(Y, k).normalize()
                 renderer.shadowMap.needsUpdate = true
                 dirty = true
                 if (t >= 1) tween = null
             }
             if (controls.update()) dirty = true
-            if (dirty) { clearView(camera.position, controls.target, !isLot(current) || focused); renderer.render(scene, camera); placeLabels() }
+            if (dirty) { clearView(camera.position, controls.target, !photo && (!isLot(current) || focused)); renderer.render(scene, camera); placeLabels() }
             const again = dirty || tween
             dirty = false
             if (again && !raf) raf = requestAnimationFrame(loop)
         }
         controls.addEventListener('change', wake)
-        controls.addEventListener('start', () => { tween = null; wake() })
+        controls.addEventListener('start', () => { if (tween?.lens && tween.to) { setLens(0.5, normal()); camera.up.copy(Y) } if (tween?.up && !tween.to) camera.up.copy(Y); tween = null; wake() })
 
         const resize = () => {
             const w = mount.clientWidth, h = mount.clientHeight
             if (!w || !h) return
             renderer.setSize(w, h)
             camera.aspect = w / h
-            camera.fov = w / h < 0.8 ? 50 : 38
+            camera.fov = photo ? (clearRef.current && photo.inside ? Math.max(fovOf(photo.q), 50) : fovOf(photo.q)) : normal()
             camera.updateProjectionMatrix()
             wake()
         }
         resize()
-        go(start, true)
+        if (shot) goShot(shot); else go(start, true)
+        // la foto se quita cuando el modelo ya está dibujado debajo
+        let t1 = 0
+        const reveal = () => { clearRef.current = true; setClear(true); onReady?.(); t1 = setTimeout(() => { if (!photo) return; if (home) go(start, false, 2400); else settle() }, home ? 700 : 1100) }
+        if (shot) document.fonts.ready.then(() => requestAnimationFrame(() => requestAnimationFrame(reveal)))
         if (start === 'llegar') goStep(0, true)
         const ro = new ResizeObserver(resize)
         ro.observe(mount)
@@ -253,6 +299,7 @@ export default function House3D({ onOpenSpace, onClose, start = 'fachadas', embe
         const seen = (m) => { for (let o = m; o; o = o.parent) if (!o.visible) return false; return true }
         const onDown = (e) => { down = [e.clientX, e.clientY] }
         const onUp = (e) => {
+            if (photo) return
             if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return
             const b = renderer.domElement.getBoundingClientRect()
             ptr.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1)
@@ -264,14 +311,18 @@ export default function House3D({ onOpenSpace, onClose, start = 'fachadas', embe
         renderer.domElement.addEventListener('pointerdown', onDown)
         renderer.domElement.addEventListener('pointerup', onUp)
         const zoomBy = (f) => {
+            if (photo && !photo.far) { tween = { t0: performance.now(), ms: reduce ? 1 : 260, lens: [camera.fov, THREE.MathUtils.clamp(camera.fov * f, 18, 85)] }; wake(); return }
             const at = controls.target.clone(), d = THREE.MathUtils.clamp(camera.position.distanceTo(at) * f, controls.minDistance, controls.maxDistance)
             tween = { t0: performance.now(), ms: reduce ? 1 : 260, p0: camera.position.clone(), a0: at.clone(), y0: G.p2.position.y, to: { at, pos: at.clone().addScaledVector(camera.position.clone().sub(at).normalize(), d), y: G.p2.position.y } }
             wake()
         }
         api.current = { go, select, goStep, zoomBy }
-        if (room) select(ROOMS.find(r => r.id === room))
+        // rueda del mouse: parado en un punto, acerca con el lente
+        const onZoom = (e) => { if (photo && !photo.far && !embedded) { e.preventDefault(); tween = null; setLens(camera.near, THREE.MathUtils.clamp(camera.fov * (1 + e.deltaY * 0.001), 18, 85)); wake() } }
+        renderer.domElement.addEventListener('wheel', onZoom, { passive: false })
 
         return () => {
+            clearTimeout(t1)
             cancelAnimationFrame(raf)
             raf = -1
             ro.disconnect()
@@ -292,15 +343,17 @@ export default function House3D({ onOpenSpace, onClose, start = 'fachadas', embe
     }, [onClose])
 
     const change = (v) => { setView(v); api.current.select?.(null); api.current.go?.(v); if (v === 'llegar') { setStep(0); api.current.goStep?.(0) } }
+    const place = shot && ROOMS.find(r => r.id === (SHOTS[shot] || [])[0])
+    const fromAbove = () => { change(!place ? 'fachadas' : place.lot ? 'lote' : place.site ? 'fachadas' : place.floor ? 'p2' : 'p1'); if (place && !place.lot) api.current.select?.(place) }
     const Title = embedded ? 'h2' : 'p'
     const toStep = (i) => { setStep(i); api.current.select?.(null); api.current.goStep?.(i) }
 
     return (
-        <div className={`house3d${embedded ? ' house3d--embedded' : ''}${home ? ' house3d--home' : ''}`} {...(embedded ? { role: 'region', 'aria-label': home ? 'La Reserva en 3D' : 'Recorrido 3D para llegar' } : { role: 'dialog', 'aria-modal': true, 'aria-label': 'Plano 3D de la casa' })}>
+        <div className={`house3d${embedded ? ' house3d--embedded' : ''}${home ? ' house3d--home' : ''}${shot && !home ? ' house3d--full' : ''}`} {...(embedded ? { role: 'region', 'aria-label': home ? 'La Reserva en 3D' : 'Recorrido 3D para llegar' } : { role: 'dialog', 'aria-modal': true, 'aria-label': 'Plano 3D de la casa' })}>
             {!home && <div className="house3d__top">
                 <div>
                     <p className="house3d__eyebrow">{embedded ? 'Recorrido en 3D' : 'Plano 3D'}</p>
-                    <Title className="house3d__title">{view === 'llegar' ? 'Cómo llegar a la casa' : view === 'lote' ? 'Así es la reserva' : view === 'fachadas' ? 'Así es la casa' : 'La casa por dentro'}</Title>
+                    <Title className="house3d__title">{view === 'foto' ? name : view === 'llegar' ? 'Cómo llegar a la casa' : view === 'lote' ? 'Así es la reserva' : view === 'fachadas' ? 'Así es la casa' : 'La casa por dentro'}</Title>
                 </div>
                 {!embedded && <button type="button" className="galeria-viewer__btn" onClick={onClose} aria-label="Cerrar el plano 3D">
                     <span className="material-symbols-outlined">close</span>
@@ -315,6 +368,7 @@ export default function House3D({ onOpenSpace, onClose, start = 'fachadas', embe
                 ))}
             </div>}
             <div className="house3d__canvas" ref={mountRef}>
+                {veil && <img src={veil} alt="" className={`house3d__veil${clear ? ' is-gone' : ''}`} />}
                 {failed && <p className="house3d__failed">Este dispositivo no puede mostrar el plano 3D. Las fotos de cada espacio están en la galería.</p>}
                 <div className="house3d__labels" ref={labelsRef}></div>
                 <div className="house3d__zoombtns">
@@ -352,6 +406,11 @@ export default function House3D({ onOpenSpace, onClose, start = 'fachadas', embe
                                 ? <button type="button" className="is-main" onClick={() => toStep(step + 1)}>Siguiente</button>
                                 : <button type="button" className="is-main" onClick={() => toStep(0)}>Ver otra vez</button>}
                         </div>
+                    </div>
+                ) : view === 'foto' ? (
+                    <div className="house3d__picked">
+                        <p className="house3d__picked-floor">{AIR.test(shot) ? 'Arrastra para girar' : 'Arrastra para mirar alrededor'}</p>
+                        <button type="button" className="house3d__photos" onClick={fromAbove}>{place ? 'Ver desde arriba' : 'Ver de cerca'}</button>
                     </div>
                 ) : picked ? (
                     <div className="house3d__picked">
