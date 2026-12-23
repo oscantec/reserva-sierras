@@ -152,7 +152,7 @@ const SPACES = [
     { id: 'salas', text: 'Una sala abierta a la cocina y otra arriba, con balcón.', view: 'p1', room: 'sala', name: 'Salas y balcón', icon: 'chair', ids: ['sala11', 'sala21', 'sala12', 'sala22', 'balcon', 'tv1'] },
     { id: 'cocina', text: 'Abierta a la sala, con barra, nevera y estufa.', view: 'p1', room: 'cocina', name: 'Cocina', icon: 'skillet', ids: ['cocina1', 'cocina2'] },
     { id: 'banos', text: 'Uno en cada piso, con ducha en vidrio.', view: 'p1', room: 'bano1', name: 'Baños', icon: 'shower', ids: ['bano1', 'bano2'] },
-    { id: 'bbq', text: 'Asador de ladrillo y kiosco con sillas, al lado de la casa.', view: 'fachadas', room: 'bbq', name: 'Zona BBQ', icon: 'outdoor_grill', ids: ['bbq2', 'bbq1'] },
+    { id: 'bbq', text: 'Asador de ladrillo y carpa con sillas, al lado de la casa.', view: 'fachadas', room: 'bbq', name: 'Zona BBQ', icon: 'outdoor_grill', ids: ['bbq2', 'bbq1'] },
     { id: 'naturaleza', text: 'Mangos, papayos y plátanos, y un sendero que cruza un puente.', view: 'lote', room: 'sendero', name: 'Frutales y sendero', icon: 'park', ids: ['frutales2', 'frutales1', 'sendero1', 'sendero2'] },
 ]
 
@@ -262,7 +262,7 @@ export default function Gallery() {
     const defaultTitles = {
         portada1: 'Vista aérea', portada2: 'La finca desde el aire', portada3: 'Paisaje', exterior1: 'Vista al valle', exterior2: 'Jardines',
         exterior3: 'Zonas verdes', exterior4: 'Camino de entrada', casa1: 'La casa de noche', casa2: 'Casa y piscina', casa3: 'Fachada', garaje: 'Garaje',
-        bbq1: 'Asadero', bbq2: 'Kiosco', frutales1: 'Árbol de mango', frutales2: 'Papayos y plátanos', sendero1: 'Sendero', sendero2: 'Escaleras del sendero',
+        bbq1: 'Asadero', bbq2: 'Carpa', frutales1: 'Árbol de mango', frutales2: 'Papayos y plátanos', sendero1: 'Sendero', sendero2: 'Escaleras del sendero',
         habitacion11: 'Habitación 1', habitacion12: 'Habitación 1', habitacion21: 'Habitación 2', habitacion22: 'Habitación 2', habitacion31: 'Habitación 3',
         habitacion32: 'Habitación 3', habitacion41: 'Habitación 4', habitacion42: 'Habitación 4', habitacion52: 'Habitación 5',
         sala11: 'Sala principal', sala12: 'Sala principal', sala21: 'Sala del segundo piso', sala22: 'Sala del segundo piso', balcon: 'Balcón', tv1: 'Televisor',

@@ -31,7 +31,7 @@ export const ROOMS = [
     { id: 'hab2p', name: 'Habitación', floor: 1, r: [B, C, 0, 2.49], at: [6.6, 1.2], space: 'habitaciones', photo: 4 },
     { id: 'piscina', name: 'Piscina', floor: 0, at: [-8.2, -5.3], y: DECK, space: 'piscina', out: true, site: true },
     { id: 'bbq', name: 'Zona BBQ', floor: 0, at: [2.1, 12.2], y: PATIO, space: 'bbq', out: true, site: true, labelY: 1.2 },
-    { id: 'carpa', name: 'Kiosco', floor: 0, at: [6.4, 11], y: PATIO, space: 'bbq', out: true, site: true, labelY: 3 },
+    { id: 'carpa', name: 'Carpa', floor: 0, at: [6.4, 11], y: PATIO, space: 'bbq', out: true, site: true, labelY: 3 },
     // solo se rotulan en la vista "Todo el lote"
     { id: 'casa', name: 'La casa', floor: 0, at: [3.5, 3.8], y: 0, lot: true, site: true, labelY: 7.6 },
     { id: 'porton', name: 'Portón', floor: 0, at: [-32.5, -11.9], y: -7.4, lot: true, site: true, space: 'entorno', photo: 8, labelY: 4.6 },
