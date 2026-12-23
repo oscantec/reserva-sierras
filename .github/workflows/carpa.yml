@@ -1,0 +1,23 @@
+name: carpa
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/carpa.yml']
+permissions:
+  contents: write
+jobs:
+  aplicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sed -i "s/name: 'Kiosco'/name: 'Carpa'/" src/components/houseModel.js
+          sed -i "s/ladrillo y kiosco con sillas/ladrillo y carpa con sillas/; s/bbq2: 'Kiosco'/bbq2: 'Carpa'/" src/pages/Galeria.jsx
+          W=.github/workflows/carpa.yml
+          git add -A && git rm -q --cached $W
+          test "$(git write-tree)" = "43778a37e88e588bf91c1966d55052e870bdb21d"
+          git add -A
+          git config user.name oscantec
+          git config user.email 251920510+oscantec@users.noreply.github.com
+          git commit -qm "Kiosco pasa a llamarse Carpa"
+          git push origin HEAD:main
