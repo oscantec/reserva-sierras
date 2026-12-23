@@ -279,7 +279,7 @@ export default function House3D({ onOpenSpace, onClose, start = 'fachadas', embe
     }, [onClose])
 
     const change = (v) => { setView(v); api.current.select?.(null); api.current.go?.(v); if (v === 'llegar') { setStep(0); api.current.goStep?.(0) } }
-    const Title = embedded ? 'h1' : 'p'
+    const Title = embedded ? 'h2' : 'p'
     const toStep = (i) => { setStep(i); api.current.select?.(null); api.current.goStep?.(i) }
 
     return (

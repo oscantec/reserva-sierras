@@ -15,6 +15,10 @@
             "destination": "/weather-dashboard.html"
         },
         {
+            "source": "/como-llegar",
+            "destination": "/como-llegar.html"
+        },
+        {
             "source": "/(.*)",
             "destination": "/app.html"
         }
