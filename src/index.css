@@ -1000,11 +1000,12 @@ button:disabled { cursor: not-allowed; }
 .house3d__step-nav .is-main { border-color: #f0913a; background: #f0913a; color: #15201a; }
 .house3d__step-facts { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
 .house3d__step-facts li { padding: 4px 10px; border-radius: 999px; background: rgba(240, 145, 58, .18); color: #ffd3a8; font-size: .8rem; font-weight: 600; }
-.house3d__step-link { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin-top: 12px; border-radius: 999px; background: #33ccff; color: #10231a; font-weight: 700; font-size: .95rem; }
+.house3d__step-link { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin-top: 12px; border-radius: 999px; background: #efe8dc; color: #16291f; font-weight: 600; font-size: .95rem; }
 .house3d__step-link:focus-visible { outline: 2px solid #f0913a; outline-offset: 2px; }
 .house3d__zoombtns { position: absolute; right: 12px; bottom: 12px; display: grid; gap: 8px; }
 .house3d__zoombtns button { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: rgba(255, 255, 255, .92); color: #15201a; box-shadow: 0 2px 8px rgba(21, 32, 26, .2); }
-.house3d--embedded { position: relative; inset: auto; z-index: auto; height: calc(100svh - 76px); min-height: 640px; max-height: 980px; animation: none; }
+.house3d--embedded { position: relative; inset: auto; z-index: auto; height: calc(100svh - 76px); min-height: 640px; max-height: 980px; animation: none; background: transparent; }
+.house3d--embedded .house3d__eyebrow { color: #d9761f; }
 .house3d--embedded .house3d__top, .house3d--embedded .house3d__floors { width: min(1280px, 100% - 12px); margin-inline: auto; }
 .guide-page .house3d--embedded .house3d__title { color: #16291f; }
 .guide-page .guide-main.como-llegar { padding-top: 0 !important; }
@@ -1022,11 +1023,7 @@ button:disabled { cursor: not-allowed; }
 .arrival__body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .guide-page .arrival__body h2 { margin: 4px 0 0; font-size: 1.15rem; line-height: 1.2; font-weight: 600; color: #15201a; }
 .arrival__body p { margin: 6px 0 14px; font-size: .93rem; line-height: 1.45; color: #55645a; }
-.arrival__hours { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 14px; }
-.arrival__hours button { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid #cfc6b4; font-size: .84rem; color: #15201a; }
-.arrival__hours button[aria-pressed="true"] { background: #16291f; border-color: #16291f; color: #efe8dc; }
 .arrival__cta { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; margin-top: auto; border-radius: 999px; background: #16291f; color: #efe8dc; font-weight: 600; font-size: .95rem; }
-.arrival__cta--wa { background: #25d366; color: #0c2a17; }
-.arrival__cta--waze { background: #33ccff; color: #10231a; }
+.arrival__cta--main { background: #f0913a; color: #15201a; }
 .arrival a:focus-visible, .arrival button:focus-visible { outline: 2px solid #f0913a; outline-offset: 2px; }
-@media (min-width: 900px) { .arrival { padding: 40px 0; } .arrival__list { grid-template-columns: 1.25fr 1fr 1fr; gap: 16px; } .arrival__list li { padding: 22px; } }
+@media (min-width: 900px) { .arrival { padding: 40px 0; } .arrival__list { grid-template-columns: repeat(3, 1fr); gap: 16px; } .arrival__list li { padding: 22px; } }
