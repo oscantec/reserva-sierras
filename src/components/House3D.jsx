@@ -59,7 +59,15 @@ export function applyView(G, v) {
 }
 
 const isLot = (v) => v === 'lote' || v === 'llegar'
-const VIEWS = [['lote', 'Todo el lote'], ['llegar', 'Cómo llegar'], ['fachadas', 'Por fuera'], ['p1', 'Piso 1'], ['p2', 'Piso 2'], ['todo', 'Los dos pisos']]
+const UP = 'M12 3l9 4.5-9 4.5-9-4.5z', DOWN = 'M12 12l9 4.5-9 4.5-9-4.5z'
+// Cada vista con su dibujo: [id, nombre, trazo, parte rellena]
+const VIEWS = [
+    ['fachadas', 'Por fuera', 'M4 20V5h11v15M15 11h5v9M2 20h20M7.5 9h4M7.5 14h4', ''],
+    ['lote', 'El lote', 'M12 9l10 5.5L12 20 2 14.5z', 'M8.5 13V6.5L12 4l3.5 2.5V13L12 15z'],
+    ['todo', 'Dos pisos', '', UP + DOWN],
+    ['p1', 'Piso 1', UP, DOWN],
+    ['p2', 'Piso 2', DOWN, UP],
+]
 // Cámara de cada vista: hacia dónde mira, desde qué dirección y cuántos metros deben caber a lo ancho y a lo alto
 // Paso a paso para llegar: a qué punto mira la cámara, desde dónde, a qué distancia y qué ruta se dibuja
 const STEPS = [
@@ -299,8 +307,11 @@ export default function House3D({ onOpenSpace, onClose, start = 'fachadas', embe
                 </button>}
             </div>}
             {views.length > 1 && <div className="house3d__floors" role="group" aria-label="Vista">
-                {VIEWS.filter(q => views.includes(q[0])).map(([id, label]) => (
-                    <button key={id} type="button" aria-pressed={view === id} onClick={() => change(id)}>{label}</button>
+                {VIEWS.filter(q => views.includes(q[0])).map(([id, label, line, fill]) => (
+                    <button key={id} type="button" aria-pressed={view === id} onClick={() => change(id)}>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={line} /><path d={fill} className="is-fill" /></svg>
+                        {label}
+                    </button>
                 ))}
             </div>}
             <div className="house3d__canvas" ref={mountRef}>

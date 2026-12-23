@@ -5,9 +5,6 @@
 .house3d__eyebrow { margin: 0; font-size: .8rem; font-weight: 600; color: #c2661a; }
 .house3d__title { margin: 4px 0 0; font-size: clamp(1.4rem, 5vw, 2rem); line-height: 1.05; font-weight: 300; font-stretch: 125%; letter-spacing: -.02em; }
 .house3d .galeria-viewer__btn { background: #16291f; color: #efe8dc; }
-.house3d__floors { display: flex; gap: 6px; padding: 6px 18px 0; overflow-x: auto; scrollbar-width: none; }
-.house3d__floors button { flex: 0 0 auto; padding: 8px 14px; border-radius: 999px; border: 1px solid #cfc6b4; background: rgba(255, 255, 255, .6); font-size: .875rem; color: #15201a; }
-.house3d__floors button[aria-pressed="true"] { background: #16291f; border-color: #16291f; color: #efe8dc; font-weight: 600; }
 .house3d__canvas { position: relative; flex: 1; min-height: 0; touch-action: none; }
 .house3d__canvas canvas { display: block; width: 100%; height: 100%; }
 .house3d__labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
@@ -22,7 +19,6 @@
 .house3d__photos { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 999px; background: #f0913a; color: #15201a; font-weight: 600; font-size: .9rem; }
 .house3d button:focus-visible { outline: 2px solid #f0913a; outline-offset: 2px; }
 @media (max-width: 639px) { .house3d__label { padding: 3px 7px; font-size: .66rem; } }
-.house3d__floors { padding-bottom: 10px; }
 .house3d__failed { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; padding: 24px; text-align: center; color: #55645a; }
 .house3d__step { max-width: 640px; margin: 0 auto; padding: 14px 16px; border-radius: 16px; background: #16291f; color: #efe8dc; }
 .house3d__step-main { display: flex; gap: 14px; align-items: flex-start; }
@@ -57,11 +53,23 @@
 .house3d__icon { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* En la portada: verde bosque, botones de vidrio y mango */
 .house3d--home { height: auto; min-height: 0; max-height: none; color: #efe8dc; }
-.house3d--home .house3d__floors { width: 100%; gap: 8px; padding: 0 0 18px; }
-.house3d--home .house3d__floors button { min-height: 44px; padding: 0 20px; border: 1px solid rgba(239, 232, 220, .18); background: rgba(239, 232, 220, .07); color: #efe8dc; font-size: .95rem; }
-.house3d--home .house3d__floors button[aria-pressed="true"] { border-color: #f0913a; background: #f0913a; color: #0f1d16; }
 .house3d--home .house3d__canvas { flex: none; height: clamp(420px, 72svh, 760px); overflow: hidden; border: 1px solid rgba(239, 232, 220, .14); border-radius: 22px; background: #d3e6ee; }
 .house3d--home .house3d__bottom { min-height: 92px; padding: 16px 0 0; }
 .house3d--home .house3d__hint { text-align: left; font-size: .95rem; color: rgba(239, 232, 220, .7); }
 .house3d--home .house3d__picked { padding: 14px 20px; border: 1px solid rgba(239, 232, 220, .14); background: rgba(239, 232, 220, .07); }
 @media (max-width: 720px) { .house3d--home .house3d__canvas { height: 62svh; min-height: 380px; } }
+/* Vistas: una sola barra, cada una con su dibujo */
+.house3d__floors { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; width: min(720px, 100% - 24px); margin: 6px auto 12px; padding: 5px; border-radius: 20px; background: rgba(22, 41, 31, .09); }
+.house3d__floors button { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 8px; border-radius: 15px; color: #15201a; font-size: .95rem; font-weight: 500; white-space: nowrap; transition: background .2s, color .2s; }
+.house3d__floors button:hover { background: rgba(22, 41, 31, .09); }
+.house3d__floors button[aria-pressed="true"] { background: #f0913a; color: #0f1d16; font-weight: 600; }
+.house3d__floors button:focus-visible { outline: 2px solid #f0913a; outline-offset: 2px; }
+.house3d__floors svg { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.house3d__floors .is-fill { fill: currentColor; }
+.house3d--home .house3d__floors { width: 100%; margin: 0 0 14px; border: 1px solid rgba(239, 232, 220, .14); background: rgba(239, 232, 220, .06); }
+.house3d--home .house3d__floors button { min-height: 58px; font-size: 1rem; }
+.house3d--home .house3d__floors button:not([aria-pressed="true"]) { color: #efe8dc; }
+.house3d--home .house3d__floors button:hover:not([aria-pressed="true"]) { background: rgba(239, 232, 220, .1); }
+@media (max-width: 720px) {
+  .house3d .house3d__floors button { flex-direction: column; gap: 5px; min-height: 66px; padding: 0 2px; font-size: .78rem; }
+}
