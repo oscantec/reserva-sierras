@@ -12,7 +12,7 @@ const getDefaultContent = () => ({
     amenidades: [
         { icon: 'landscape', title: 'Entorno Natural', description: 'La casa se encuentra rodeada de zonas verdes y vegetación propia del clima de Anapoima. El entorno natural hace parte del lugar y acompaña toda la estadía, ofreciendo un ambiente abierto, verde y conectado con el paisaje rural de la zona.' },
         { icon: 'home_work', title: 'Ubicación Tranquila', description: 'La casa queda a unos 5 km del casco urbano, a solo 6 minutos en carro del centro de Anapoima, en un lugar tranquilo, pensado para descansar y desconectarse de la ciudad.' },
-        { icon: 'pets', title: 'Pet Friendly', description: 'Se permiten mascotas con previo aviso. Los huéspedes son responsables del cuidado, supervisión y comportamiento de sus mascotas durante toda la estadía, así como de mantener los espacios limpios y en buen estado.' }
+        { icon: 'pets', title: 'Mascotas bienvenidas', description: 'Se permiten mascotas con previo aviso. Los huéspedes son responsables del cuidado, supervisión y comportamiento de sus mascotas durante toda la estadía, así como de mantener los espacios limpios y en buen estado.' }
     ],
     destacados: {
         title: 'Nuestra Casa',
@@ -40,7 +40,7 @@ const getDefaultContent = () => ({
         whatsappMessage: '¡Hola! Acabo de hacer una reserva en Reserva de las Sierras y me gustaría coordinar los detalles de mi llegada.',
         whatsappButtonText: 'Escribir por WhatsApp',
         items: [
-            { icon: 'schedule', title: 'Hora de llegada', description: 'Confirma tu hora aproximada de check-in' },
+            { icon: 'schedule', title: 'Hora de llegada', description: 'Confirma tu hora aproximada de llegada' },
             { icon: 'directions_car', title: 'Indicaciones', description: 'Recibe instrucciones detalladas para llegar' },
             { icon: 'key', title: 'Acceso', description: 'Coordina la entrega de llaves' }
         ]
@@ -85,7 +85,7 @@ const getDefaultContent = () => ({
         urgencyBadgeText: 'ZONA DE ESCASEZ HÍDRICA'
     },
     rules: [
-        { icon: 'schedule', title: 'Check-in / Check-out', desc: 'Entrada: 3:00 PM. Salida: 11:00 AM. Flexible bajo petición.' },
+        { icon: 'schedule', title: 'Llegada y salida', desc: 'Entrada: 3:00 PM. Salida: 11:00 AM. Flexible bajo petición.' },
         { icon: 'volume_off', title: 'Horas de Silencio', desc: 'Por respeto a los vecinos, moderar ruido a partir de las 10:00 PM.' },
         { icon: 'pets', title: 'Mascotas', desc: 'Bienvenidas con previo aviso. Deben estar vigiladas en zonas comunes.' },
         { icon: 'smoke_free', title: 'No Fumar', desc: 'Prohibido fumar en espacios interiores. Usar zonas habilitadas.' },
@@ -1058,7 +1058,7 @@ export default function AdminContenido() {
             <div className="bg-white rounded-xl p-6 border border-border-card">
                 <h3 className="font-bold text-lg mb-4 flex items-center gap-2">
                     <span className="material-symbols-outlined text-icon-color">schedule</span>
-                    Horarios de Check-in / Check-out
+                    Horarios de Llegada y salida
                 </h3>
                 <div className="grid grid-cols-2 gap-4">
                     <div>

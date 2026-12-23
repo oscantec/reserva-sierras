@@ -670,7 +670,7 @@ export default function CheckIn() {
                             >
                                 <p className="text-sm flex items-start gap-2" style={{ color: siteColors.warningText }}>
                                     <span className="material-symbols-outlined text-lg" style={{ color: siteColors.warningIcon }}>info</span>
-                                    <span>Todos los huéspedes deben registrarse antes del check-in.</span>
+                                    <span>Todos los huéspedes deben registrarse antes de la llegada.</span>
                                 </p>
                             </div>
                         </div>

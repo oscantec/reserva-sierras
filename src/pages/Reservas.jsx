@@ -901,7 +901,7 @@ export default function Booking() {
                                         className="text-xs font-bold uppercase tracking-wider"
                                         style={{ color: siteColors.discountText }}
                                     >
-                                        {pricing?.discounts?.longStay?.percent || 15}% OFF
+                                        {pricing?.discounts?.longStay?.percent || 15} % de descuento
                                     </span>
                                 </div>
                                 <p className="font-premium-display text-3xl font-semibold text-premium-forest mt-2">

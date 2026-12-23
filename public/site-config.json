@@ -31,7 +31,7 @@
             },
             {
                 "icon": "pets",
-                "title": "Pet Friendly",
+                "title": "Mascotas bienvenidas",
                 "description": "Tus mascotas son bienvenidas."
             }
         ],
@@ -43,7 +43,7 @@
                 {
                     "icon": "schedule",
                     "title": "Hora de llegada",
-                    "description": "Confirma tu hora aproximada de check-in"
+                    "description": "Confirma tu hora aproximada de llegada"
                 },
                 {
                     "icon": "directions_car",
@@ -137,7 +137,7 @@
         "rules": [
             {
                 "icon": "schedule",
-                "title": "Check-in / Check-out",
+                "title": "Llegada y salida",
                 "desc": "Entrada: 3:00 PM. Salida: 11:00 AM. Flexible bajo petición."
             },
             {

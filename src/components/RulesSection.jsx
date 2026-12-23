@@ -3,7 +3,7 @@ import { DEFAULT_CONFIG } from '../utils/config'
 
 export default function RulesSection() {
     const defaultRules = [
-        { icon: "schedule", title: "Check-in / Check-out", desc: "Entrada: 3:00 PM. Salida: 11:00 AM. Flexible bajo petición." },
+        { icon: "schedule", title: "Llegada y salida", desc: "Entrada: 3:00 PM. Salida: 1:00 PM. Flexible bajo petición." },
         { icon: "volume_off", title: "Horas de Silencio", desc: "Por respeto a los vecinos, moderar ruido a partir de las 10:00 PM." },
         { icon: "pets", title: "Mascotas", desc: "Bienvenidas con previo aviso. Deben estar vigiladas en zonas comunes." },
         { icon: "smoke_free", title: "No Fumar", desc: "Prohibido fumar en espacios interiores. Usar zonas habilitadas." },

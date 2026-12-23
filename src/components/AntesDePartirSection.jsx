@@ -4,9 +4,9 @@ import { DEFAULT_CONFIG } from '../utils/config'
 export default function AntesDePartirSection() {
     const defaults = {
         title: 'Antes de partir',
-        subtitle: 'Sigue estas pautas para un check-out sin contratiempos.',
+        subtitle: 'Sigue estas pautas para una salida sin contratiempos.',
         items: [
-            { icon: 'schedule', title: 'Horario de Check-out', description: 'Salida a las 11:00 AM para permitir limpieza profunda.', isWarning: false },
+            { icon: 'schedule', title: 'Horario de salida', description: 'Salida a la 1:00 PM para permitir limpieza profunda.', isWarning: false },
             { icon: 'delete', title: 'Manejo de Residuos', description: 'Disponga residuos en contenedores verdes de la zona exterior.', isWarning: false },
             { icon: 'cleaning_services', title: 'Orden y Limpieza', description: 'Entregue la cocina sin platos sucios y la casa ordenada.', isWarning: false },
             { icon: 'chair', title: 'Cuidado del Mobiliario', description: 'Si movió muebles, regréselos a su sitio original.', isWarning: false },
@@ -52,13 +52,13 @@ export default function AntesDePartirSection() {
                 <div className="flex flex-col gap-2 mb-3 md:mb-4">
                     <div className="flex justify-between items-end">
                         <div>
-                            <p className="eyebrow mb-2">Check-out</p>
+                            <p className="eyebrow mb-2">Salida</p>
                             <h2 className="font-premium-display text-premium-forest text-2xl md:text-3xl leading-tight tracking-tight mb-2 text-balance">{content.title}</h2>
                             <p className="text-sm md:text-base text-premium-ink/60">{content.subtitle}</p>
                         </div>
                         <div className="text-right hidden sm:block">
                             <p className="text-sm font-semibold text-premium-gold">{content.items.length} pasos</p>
-                            <p className="text-xs text-premium-ink/50">Check-out</p>
+                            <p className="text-xs text-premium-ink/50">Salida</p>
                         </div>
                     </div>
                 </div>

@@ -152,7 +152,7 @@ const SPACES = [
     { id: 'salas', text: 'Una sala abierta a la cocina y otra arriba, con balcón.', view: 'p1', room: 'sala', name: 'Salas y balcón', icon: 'chair', ids: ['sala11', 'sala21', 'sala12', 'sala22', 'balcon', 'tv1'] },
     { id: 'cocina', text: 'Abierta a la sala, con barra, nevera y estufa.', view: 'p1', room: 'cocina', name: 'Cocina', icon: 'skillet', ids: ['cocina1', 'cocina2'] },
     { id: 'banos', text: 'Uno en cada piso, con división de vidrio en la ducha.', view: 'p1', room: 'bano1', name: 'Baños', icon: 'shower', ids: ['bano1', 'bano2'] },
-    { id: 'bbq', text: 'Asador de ladrillo y carpa con sillas, al lado de la casa.', view: 'fachadas', room: 'bbq', name: 'Zona BBQ', icon: 'outdoor_grill', ids: ['bbq2', 'bbq1'] },
+    { id: 'bbq', text: 'Asador de ladrillo y carpa con sillas, al lado de la casa.', view: 'fachadas', room: 'bbq', name: 'Asador y carpa', icon: 'outdoor_grill', ids: ['bbq2', 'bbq1'] },
     { id: 'naturaleza', text: 'Mangos, papayos y plátanos, y un sendero que cruza un puente.', view: 'lote', room: 'sendero', name: 'Frutales y sendero', icon: 'park', ids: ['frutales2', 'frutales1', 'sendero1', 'sendero2'] },
 ]
 
