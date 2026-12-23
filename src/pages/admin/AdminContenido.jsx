@@ -11,14 +11,14 @@ const getDefaultContent = () => ({
     },
     amenidades: [
         { icon: 'landscape', title: 'Entorno Natural', description: 'La casa se encuentra rodeada de zonas verdes y vegetación propia del clima de Anapoima. El entorno natural hace parte del lugar y acompaña toda la estadía, ofreciendo un ambiente abierto, verde y conectado con el paisaje rural de la zona.' },
-        { icon: 'home_work', title: 'Ubicación Tranquila', description: 'La casa se encuentra a 4,5 km antes de llegar al casco urbano y a solo 6 minutos en carro del centro de Anapoima, en un entorno calmado, pensado para el descanso y la desconexión del entorno urbano.' },
+        { icon: 'home_work', title: 'Ubicación Tranquila', description: 'La casa queda a unos 5 km del casco urbano, a solo 6 minutos en carro del centro de Anapoima, en un lugar tranquilo, pensado para descansar y desconectarse de la ciudad.' },
         { icon: 'pets', title: 'Pet Friendly', description: 'Se permiten mascotas con previo aviso. Los huéspedes son responsables del cuidado, supervisión y comportamiento de sus mascotas durante toda la estadía, así como de mantener los espacios limpios y en buen estado.' }
     ],
     destacados: {
         title: 'Nuestra Casa',
         subtitle: 'Conoce los detalles de este espacio único.',
         items: [
-            { icon: 'landscape', title: '2,300 m²', description: 'Amplio lote con zonas verdes y senderos ecológicos.' },
+            { icon: 'landscape', title: '2.300 m²', description: 'Amplio lote con zonas verdes y senderos ecológicos.' },
             { icon: 'location_on', title: 'A 5 km de Anapoima', description: 'Cerca del centro pero en total tranquilidad.' },
             { icon: 'group', title: 'Hasta 10 huéspedes', description: 'Ideal para familias y grupos de amigos.' }
         ]
@@ -30,7 +30,7 @@ const getDefaultContent = () => ({
             { path: '/reservas', icon: 'calendar_month', title: 'Reservas', description: 'Consulta disponibilidad y precios actualizados.', image: '/src/images/Piscina 1.webp' },
             { path: '/registro', icon: 'edit_document', title: 'Registro', description: 'Registra a los huéspedes una vez confirmes tu reserva.', image: '/src/images/Sala 1 1.webp' },
             { path: '/galeria', icon: 'photo_library', title: 'Galería', description: 'Conoce los espacios y la distribución de la casa.', image: '/src/images/Casa 1.webp' },
-            { path: '/guia', icon: 'info', title: 'Guía', description: 'Detalles de llegada, estadía y salida.', image: '/src/images/Exterior1.webp' }
+            { path: '/guia', icon: 'info', title: 'Guía', description: 'Normas, piscina, jacuzzi y salida.', image: '/src/images/Exterior1.webp' }
         ]
     },
     contactoInicial: {
@@ -52,7 +52,7 @@ const getDefaultContent = () => ({
             badge: 'Privada',
             rules: [
                 { icon: 'schedule', text: 'Horario de uso: 8:00 AM - 10:00 PM' },
-                { icon: 'checkroom', text: 'Se requiere gorro de baño obligatorio' },
+                { icon: 'checkroom', text: 'El gorro de baño es obligatorio' },
                 { icon: 'shower', text: 'Ducharse antes de ingresar a la piscina' },
                 { icon: 'warning', text: 'No ingresar alimentos ni bebidas al área de la piscina' }
             ]
@@ -189,7 +189,7 @@ const getDefaultReservasContent = () => ({
     weekdayLabel: 'Lun - Jue',
     weekdayDesc: 'Perfecto para desconectar y trabajar en remoto.',
     weekendLabel: 'Vie - Dom',
-    weekendDesc: 'Disfruta de actividades al aire libre y eventos.',
+    weekendDesc: 'Disfruta de actividades al aire libre.',
     discountLabel: 'OFF',
     discountDesc: 'días y ahorra.',
     sidebarTitle: 'Tu Reserva',
@@ -2291,11 +2291,11 @@ export default function AdminContenido() {
                 </div>
             </div>
 
-            {/* B-Bre Config */}
+            {/* Bre-B Config */}
             <div className="bg-white rounded-xl p-6 border border-border-card">
                 <h3 className="font-bold text-lg mb-4 flex items-center gap-2">
                     <span className="material-symbols-outlined text-gray-600">key</span>
-                    Datos de B-Bre (Llave)
+                    Datos de Bre-B (Llave)
                 </h3>
                 <div className="grid grid-cols-2 gap-4">
                     <div>

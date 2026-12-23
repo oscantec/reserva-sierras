@@ -25,7 +25,7 @@ export default function Booking() {
         weekdayLabel: 'Lun - Jue',
         weekdayDesc: 'Perfecto para desconectar y trabajar en remoto.',
         weekendLabel: 'Vie - Dom',
-        weekendDesc: 'Disfruta de actividades al aire libre y eventos.',
+        weekendDesc: 'Disfruta de actividades al aire libre.',
         discountDesc: 'días y ahorra.',
         sidebarTitle: 'Tu Reserva',
         arrivalLabel: 'Llegada',

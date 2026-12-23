@@ -113,7 +113,7 @@ export default function Landing() {
         title: 'Nuestra Casa',
         subtitle: 'Conoce los detalles de este espacio único.',
         items: [
-            { icon: 'landscape', title: '2,300 m²', description: 'Amplio lote con zonas verdes y senderos ecológicos.' },
+            { icon: 'landscape', title: '2.300 m²', description: 'Amplio lote con zonas verdes y senderos ecológicos.' },
             { icon: 'location_on', title: 'A 5 km de Anapoima', description: 'Cerca del centro pero en total tranquilidad.' },
             { icon: 'group', title: 'Hasta 10 huéspedes', description: 'Ideal para familias y grupos de amigos.' }
         ]
@@ -125,7 +125,7 @@ export default function Landing() {
             { path: '/reservas', icon: 'calendar_month', title: 'Reservas', description: 'Consulta disponibilidad y precios actualizados.' },
             { path: '/registro', icon: 'edit_document', title: 'Registro', description: 'Registra a los huéspedes una vez confirmes tu reserva.' },
             { path: '/galeria', icon: 'photo_library', title: 'Galería', description: 'Conoce los espacios y la distribución de la casa.' },
-            { path: '/guia', icon: 'info', title: 'Guía', description: 'Detalles de llegada, estadía y salida.' }
+            { path: '/guia', icon: 'info', title: 'Guía', description: 'Normas, piscina, jacuzzi y salida.' }
         ]
     })
     const [checkTimes, setCheckTimes] = useState({

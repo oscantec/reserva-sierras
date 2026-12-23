@@ -148,10 +148,10 @@ const SPACES = [
     { id: 'entorno', text: '2.300 m² entre bosque y jardines, con vista al valle.', view: 'lote', room: '', name: 'La casa y el entorno', icon: 'landscape', ids: ['portada2', 'portada1', 'casa1', 'exterior1', 'casa2', 'casa3', 'exterior2', 'exterior3', 'exterior4', 'portada3', 'garaje'] },
     { id: 'piscina', text: 'Terraza con asoleadora y vista a las montañas. De noche se ilumina.', view: 'fachadas', room: 'piscina', name: 'Piscina', icon: 'pool', ids: ['piscina2', 'piscina1', 'piscina3', 'piscina4', 'piscina5'] },
     { id: 'jacuzzi', text: 'Privado y con luces de colores.', view: 'p1', room: 'jacuzzi', name: 'Jacuzzi', icon: 'hot_tub', ids: ['jac5', 'jac1', 'jac3', 'jac4', 'jac2'] },
-    { id: 'habitaciones', text: 'Repartidas en los dos pisos. La principal tiene balcón.', view: 'p2', room: 'principal', name: 'Habitaciones', icon: 'bed', ids: ['habitacion12', 'habitacion11', 'habitacion21', 'habitacion22', 'habitacion32', 'habitacion41', 'habitacion42', 'habitacion52'] },
+    { id: 'habitaciones', text: 'Cinco, repartidas en los dos pisos. La principal tiene balcón.', view: 'p2', room: 'principal', name: 'Habitaciones', icon: 'bed', ids: ['habitacion12', 'habitacion11', 'habitacion21', 'habitacion22', 'habitacion32', 'habitacion41', 'habitacion42', 'habitacion52'] },
     { id: 'salas', text: 'Una sala abierta a la cocina y otra arriba, con balcón.', view: 'p1', room: 'sala', name: 'Salas y balcón', icon: 'chair', ids: ['sala11', 'sala21', 'sala12', 'sala22', 'balcon', 'tv1'] },
     { id: 'cocina', text: 'Abierta a la sala, con barra, nevera y estufa.', view: 'p1', room: 'cocina', name: 'Cocina', icon: 'skillet', ids: ['cocina1', 'cocina2'] },
-    { id: 'banos', text: 'Uno en cada piso, con ducha en vidrio.', view: 'p1', room: 'bano1', name: 'Baños', icon: 'shower', ids: ['bano1', 'bano2'] },
+    { id: 'banos', text: 'Uno en cada piso, con división de vidrio en la ducha.', view: 'p1', room: 'bano1', name: 'Baños', icon: 'shower', ids: ['bano1', 'bano2'] },
     { id: 'bbq', text: 'Asador de ladrillo y carpa con sillas, al lado de la casa.', view: 'fachadas', room: 'bbq', name: 'Zona BBQ', icon: 'outdoor_grill', ids: ['bbq2', 'bbq1'] },
     { id: 'naturaleza', text: 'Mangos, papayos y plátanos, y un sendero que cruza un puente.', view: 'lote', room: 'sendero', name: 'Frutales y sendero', icon: 'park', ids: ['frutales2', 'frutales1', 'sendero1', 'sendero2'] },
 ]
@@ -261,9 +261,9 @@ export default function Gallery() {
     }
     const defaultTitles = {
         portada1: 'Vista aérea', portada2: 'La finca desde el aire', portada3: 'Paisaje', exterior1: 'Vista al valle', exterior2: 'Jardines',
-        exterior3: 'Zonas verdes', exterior4: 'Camino de entrada', casa1: 'La casa de noche', casa2: 'Casa y piscina', casa3: 'Fachada', garaje: 'Garaje',
-        bbq1: 'Asadero', bbq2: 'Carpa', frutales1: 'Árbol de mango', frutales2: 'Papayos y plátanos', sendero1: 'Sendero', sendero2: 'Escaleras del sendero',
-        habitacion11: 'Habitación 1', habitacion12: 'Habitación 1', habitacion21: 'Habitación 2', habitacion22: 'Habitación 2', habitacion31: 'Habitación 3',
+        exterior3: 'Zonas verdes', exterior4: 'Camino de entrada', casa1: 'La casa de noche', casa2: 'Casa y piscina', casa3: 'Fachada', garaje: 'Parqueadero',
+        bbq1: 'Asador', bbq2: 'Carpa', frutales1: 'Árbol de mango', frutales2: 'Papayos y plátanos', sendero1: 'Sendero', sendero2: 'Puente del sendero',
+        habitacion11: 'Habitación principal', habitacion12: 'Habitación principal', habitacion21: 'Habitación 2', habitacion22: 'Habitación 2', habitacion31: 'Habitación 3',
         habitacion32: 'Habitación 3', habitacion41: 'Habitación 4', habitacion42: 'Habitación 4', habitacion52: 'Habitación 5',
         sala11: 'Sala principal', sala12: 'Sala principal', sala21: 'Sala del segundo piso', sala22: 'Sala del segundo piso', balcon: 'Balcón', tv1: 'Televisor',
         cocina1: 'Cocina', cocina2: 'Cocina y barra', bano1: 'Baño', bano2: 'Baño',

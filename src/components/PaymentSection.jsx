@@ -72,7 +72,7 @@ export default function PaymentSection() {
 
     const paymentMethods = [
         { id: 'qr', icon: 'qr_code_2', label: 'Código QR', desc: 'Escanea y paga al instante' },
-        { id: 'bbre', icon: 'key', label: 'B-Bre (Llave)', desc: 'Correo o teléfono' },
+        { id: 'bbre', icon: 'key', label: 'Bre-B (Llave)', desc: 'Correo o teléfono' },
         { id: 'nequi', icon: 'smartphone', label: 'Nequi', desc: 'Pago móvil rápido' },
     ]
 

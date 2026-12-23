@@ -14,7 +14,7 @@ export default function ZonasHumedasSection() {
             iconColor: 'text-premium-pine',
             rules: [
                 { icon: 'schedule', text: 'Horario de uso: 8:00 AM - 10:00 PM' },
-                { icon: 'checkroom', text: 'Se requiere gorro de baño obligatorio' },
+                { icon: 'checkroom', text: 'El gorro de baño es obligatorio' },
                 { icon: 'shower', text: 'Ducharse antes de ingresar a la piscina' },
                 { icon: 'warning', text: 'No ingresar alimentos ni bebidas al área de la piscina' }
             ]

@@ -3,10 +3,10 @@ import { useState, useEffect, useMemo } from 'react'
 export default function WaterConservationSection() {
     const defaults = {
         title: 'Cuidado del Agua – Un compromiso vital',
-        subtitle: 'Anapoima, y en especial la zona donde se encuentra la vivienda, enfrenta una problemática real y constante en el suministro de agua. Este no es un recurso abundante ni garantizado. Cada gota cuenta. Por eso, les pedimos de manera muy consciente y responsable hacer un uso estrictamente racional del agua durante su estadía. Un consumo excesivo o descuidado puede afectar no solo la operación de la casa',
+        subtitle: 'Anapoima, y en especial la zona donde se encuentra la vivienda, enfrenta una problemática real y constante en el suministro de agua. Este no es un recurso abundante ni garantizado. Cada gota cuenta. Por eso, les pedimos de manera muy consciente y responsable hacer un uso estrictamente racional del agua durante su estadía. Un consumo excesivo o descuidado puede afectar la operación de la casa.',
         tips: [
             { icon: 'local_laundry_service', title: 'Sin Lavandería', desc: 'Evitar lavar ropa durante la estadía contribuye significativamente al ahorro de agua y al buen funcionamiento de la casa.' },
-            { icon: 'water_drop', title: 'Cierra el Grifo', desc: 'Mientras te enjabonas o te cepillas los dientes, mantener el grifo cerrado ayuda a evitar desperdicios innecesarios' },
+            { icon: 'water_drop', title: 'Cierra el Grifo', desc: 'Mientras te enjabonas o te cepillas los dientes, mantener el grifo cerrado ayuda a evitar desperdicios.' },
             { icon: 'report', title: 'Reporta Fugas', desc: 'Si notas alguna fuga o goteo, avísanos de inmediato. Detectarlas a tiempo permite ahorrar grandes cantidades de agua.' },
             { icon: 'shower', title: 'Duchas Cortas', desc: 'Intenta que las duchas sean breves. Reducir solo unos minutos marca una gran diferencia en el consumo de agua.' },
         ],

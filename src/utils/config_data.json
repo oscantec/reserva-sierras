@@ -208,7 +208,7 @@
       {
         "icon": "nature_people",
         "title": "Ubicación Tranquila",
-        "description": "La casa se encuentra a 4,5 km antes de llegar al casco urbano y a solo 6 minutos en carro del centro de Anapoima, en un entorno calmado, pensado para el descanso y la desconexión del entorno urbano."
+        "description": "La casa queda a unos 5 km del casco urbano, a solo 6 minutos en carro del centro de Anapoima, en un lugar tranquilo, pensado para descansar y desconectarse de la ciudad."
       },
       {
         "icon": "pets",
@@ -248,19 +248,19 @@
         "rules": [
           {
             "icon": "schedule",
-            "text": "Horario de uso: 6:00 AM - 21:00 PM"
+            "text": "Horario de uso: 6:00 AM – 9:00 PM"
           },
           {
             "icon": "checkroom",
-            "text": "Se requiere gorro de baño obligatorio"
+            "text": "El gorro de baño es obligatorio"
           },
           {
             "icon": "shower",
-            "text": "Evite golpes o acciones que puedan generar daños en la piscina"
+            "text": "Evita golpes o acciones que puedan dañar la piscina"
           },
           {
             "icon": "warning",
-            "text": "No ingresar alimentos, bebidas  o mascotas al área de la piscina"
+            "text": "No ingresar alimentos, bebidas o mascotas al área de la piscina"
           }
         ]
       },
@@ -279,7 +279,7 @@
           },
           {
             "icon": "wb_sunny",
-            "text": "Horario de uso: 8:00 AM – 9:00 PM. Se recomienda su uso durante el día, ya que la temperatura del agua es ambiente."
+            "text": "Horario de uso: 8:00 AM – 9:00 PM. Se recomienda su uso durante el día, ya que el agua está a temperatura ambiente."
           },
           {
             "icon": "favorite",
@@ -291,7 +291,7 @@
     },
     "waterConservation": {
       "title": "Cuidado del Agua – Un compromiso vital",
-      "subtitle": "Anapoima, y en especial la zona donde se encuentra la vivienda, enfrenta una problemática real y constante en el suministro de agua. Este no es un recurso abundante ni garantizado.  Cada gota cuenta.  Por eso, les pedimos de manera muy consciente y responsable hacer un uso estrictamente racional del agua durante su estadía. Un consumo excesivo o descuidado puede afectar no solo la operación de la casa",
+      "subtitle": "Anapoima, y en especial la zona donde se encuentra la vivienda, enfrenta una problemática real y constante en el suministro de agua. Este no es un recurso abundante ni garantizado.  Cada gota cuenta.  Por eso, les pedimos de manera muy consciente y responsable hacer un uso estrictamente racional del agua durante su estadía. Un consumo excesivo o descuidado puede afectar la operación de la casa.",
       "tips": [
         {
           "icon": "shower",
@@ -306,7 +306,7 @@
         {
           "icon": "water_drop",
           "title": "Cierra el Grifo",
-          "desc": "Mientras te enjabonas o te cepillas los dientes, mantener el grifo cerrado ayuda a evitar desperdicios innecesarios"
+          "desc": "Mientras te enjabonas o te cepillas los dientes, mantener el grifo cerrado ayuda a evitar desperdicios."
         },
         {
           "icon": "report",
@@ -404,7 +404,7 @@
         },
         {
           "title": "Recomendaciones de transporte público",
-          "desc": "se recomienda coordinar previamente el transporte desde el punto de descenso o consultar directamente con la empresa Flota San Vicente para confirmar paradas y horarios. – Teléfono: 318 363 6775."
+          "desc": "Se recomienda coordinar previamente el transporte desde el punto de descenso o consultar directamente con la empresa Flota San Vicente para confirmar paradas y horarios. Teléfono: 318 363 6775."
         }
       ],
       "helpMessage": "¿Te perdiste? Llámanos, te guiaremos inmediatamente."
@@ -416,7 +416,7 @@
         {
           "icon": "schedule",
           "title": "Horario de salida",
-          "description": "El check-out se realiza a la 1:00 PM o a la  hora acordada, con el fin de permitir la limpieza y preparación de la casa para los siguientes huéspedes",
+          "description": "El check-out se realiza a la 1:00 PM o a la hora acordada, con el fin de permitir la limpieza y preparación de la casa para los siguientes huéspedes.",
           "isWarning": false
         },
         {
@@ -492,7 +492,7 @@
     "weekdayLabel": "Lun - Jue",
     "weekdayDesc": "Perfecto para desconectar y trabajar en remoto.",
     "weekendLabel": "Vie - Dom",
-    "weekendDesc": "Disfruta de actividades al aire libre y eventos.",
+    "weekendDesc": "Disfruta de actividades al aire libre.",
     "discountLabel": "OFF",
     "discountDesc": "días y ahorra.",
     "sidebarTitle": "Tu Reserva",
