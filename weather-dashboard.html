@@ -187,6 +187,23 @@
   </style>
   <section class="home-below" id="site-information" aria-labelledby="home-title">
 
+    <style>
+      .home-3d{padding:clamp(56px,8vw,112px) 0 clamp(40px,5vw,72px);border-top:1px solid rgba(239,232,220,.14)}
+      .home-3d-head{display:flex;justify-content:space-between;align-items:end;gap:20px 64px;flex-wrap:wrap;margin-bottom:clamp(28px,4vw,48px)}
+      .home-3d-head h2{font-size:clamp(36px,5vw,72px);letter-spacing:-.035em;max-width:12ch}
+      .home-3d-head p{max-width:40ch;font-size:18px;color:rgba(239,232,220,.75)}
+      #casa-3d{min-height:calc(clamp(420px,72svh,760px) + 154px)}
+      .home-3d-poster{position:relative;margin-top:62px;height:clamp(420px,72svh,760px);border-radius:22px;overflow:hidden;border:1px solid rgba(239,232,220,.14)}
+      .home-3d-poster img{width:100%;height:100%;object-fit:cover}
+      @media (max-width:720px){.home-3d-head p{font-size:16px}}
+    </style>
+    <section class="home-3d" id="reserva-3d" aria-labelledby="tour-title">
+      <div class="wrap">
+        <div class="home-3d-head"><h2 id="tour-title">Recorre la Reserva en 3D</h2><p>El lote completo y la casa por dentro, piso por piso. Gírala y toca cada espacio para ver sus fotos.</p></div>
+        <div id="casa-3d"><div class="home-3d-poster"><img src="/como-llegar.jpg" alt="Modelo 3D de la Reserva de las Sierras" loading="lazy" /></div></div>
+      </div>
+    </section>
+
     <div class="wrap home-schedule" aria-label="Horarios de llegada y salida">
       <div class="home-schedule-item"><svg class="icon"><use href="#i-key"/></svg><div><span class="home-schedule-label">Llegada (check-in)</span><strong class="home-schedule-value">3:00 PM</strong></div></div>
       <div class="home-schedule-item"><svg class="icon"><use href="#i-out"/></svg><div><span class="home-schedule-label">Salida (check-out)</span><strong class="home-schedule-value">1:00 PM</strong></div></div>
@@ -685,5 +702,6 @@
       window.setInterval(loadWeather, 600000);
     })();
   </script>
+<script type="module" src="/casa3d.js"></script>
 </body>
 </html>

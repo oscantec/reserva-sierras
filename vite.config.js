@@ -61,9 +61,11 @@ export default defineConfig(({ command }) => {
     plugins: [react(), weatherDashboardBuildPlugin()],
     build: {
       rollupOptions: {
+        output: { entryFileNames: (c) => (c.name === 'casa3d' ? 'casa3d.js' : 'assets/[name]-[hash].js') },
         input: {
           index: path.resolve(__dirname, 'index.html'),
           app: path.resolve(__dirname, 'app.html'),
+          casa3d: path.resolve(__dirname, 'src/casa3d.js'),
           comoLlegar: path.resolve(__dirname, 'como-llegar.html'),
         },
       },

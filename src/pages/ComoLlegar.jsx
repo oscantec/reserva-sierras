@@ -14,7 +14,7 @@ export default function ComoLlegar() {
             <main className="guide-main como-llegar">
                 <ArrivalChecklist />
                 <Suspense fallback={<div className="house3d house3d--embedded house3d--loading">Cargando el recorrido en 3D…</div>}>
-                    <House3D start="llegar" embedded />
+                    <House3D start="llegar" embedded views={['llegar']} />
                 </Suspense>
                 <div className="guide-flow">
                     <ArrivalDetails />

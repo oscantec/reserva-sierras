@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
+import '../house3d.css'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { buildHouse, ROOMS, FLOOR_H, LIFT } from './houseModel'
 import fotoEntrada from '../images/Entrada via principal.webp'
@@ -78,7 +79,9 @@ const CAMS = {
     todo: { at: [3.4, 3.6, 3.8], dir: [-9, 8.5, 7.5], w: 14.5, h: 15.5 },
 }
 
-export default function House3D({ onOpenSpace, onClose, start = 'fachadas', embedded = false }) {
+const Icon = ({ d }) => <svg className="house3d__icon" viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>
+
+export default function House3D({ onOpenSpace, onClose, start = 'fachadas', embedded = false, home = false, room = '', views = ['lote', 'fachadas', 'p1', 'p2', 'todo'] }) {
     const mountRef = useRef(null)
     const labelsRef = useRef(null)
     const api = useRef({})
@@ -106,6 +109,7 @@ export default function House3D({ onOpenSpace, onClose, start = 'fachadas', embe
         // dentro de una página, la rueda del mouse sigue bajando la página (con Ctrl acerca)
         const onWheel = (e) => { if (embedded && !e.ctrlKey && !e.metaKey) e.stopPropagation() }
         mount.addEventListener('wheel', onWheel, { capture: true, passive: true })
+        if (embedded) renderer.domElement.style.touchAction = 'pan-y'
         Object.assign(controls, { enableDamping: true, minDistance: 5, maxDistance: 46, maxPolarAngle: Math.PI * 0.485, enablePan: false })
 
         let current = start, focused = false, selected = null, raf = 0, dirty = true, tween = null
@@ -257,6 +261,7 @@ export default function House3D({ onOpenSpace, onClose, start = 'fachadas', embe
             wake()
         }
         api.current = { go, select, goStep, zoomBy }
+        if (room) select(ROOMS.find(r => r.id === room))
 
         return () => {
             cancelAnimationFrame(raf)
@@ -283,8 +288,8 @@ export default function House3D({ onOpenSpace, onClose, start = 'fachadas', embe
     const toStep = (i) => { setStep(i); api.current.select?.(null); api.current.goStep?.(i) }
 
     return (
-        <div className={`house3d${embedded ? ' house3d--embedded' : ''}`} {...(embedded ? { role: 'region', 'aria-label': 'Recorrido 3D para llegar' } : { role: 'dialog', 'aria-modal': true, 'aria-label': 'Plano 3D de la casa' })}>
-            <div className="house3d__top">
+        <div className={`house3d${embedded ? ' house3d--embedded' : ''}${home ? ' house3d--home' : ''}`} {...(embedded ? { role: 'region', 'aria-label': home ? 'La Reserva en 3D' : 'Recorrido 3D para llegar' } : { role: 'dialog', 'aria-modal': true, 'aria-label': 'Plano 3D de la casa' })}>
+            {!home && <div className="house3d__top">
                 <div>
                     <p className="house3d__eyebrow">{embedded ? 'Recorrido en 3D' : 'Plano 3D'}</p>
                     <Title className="house3d__title">{view === 'llegar' ? 'Cómo llegar a la casa' : view === 'lote' ? 'Así es la reserva' : view === 'fachadas' ? 'Así es la casa' : 'La casa por dentro'}</Title>
@@ -292,18 +297,18 @@ export default function House3D({ onOpenSpace, onClose, start = 'fachadas', embe
                 {!embedded && <button type="button" className="galeria-viewer__btn" onClick={onClose} aria-label="Cerrar el plano 3D">
                     <span className="material-symbols-outlined">close</span>
                 </button>}
-            </div>
-            <div className="house3d__floors" role="group" aria-label="Vista">
-                {(embedded ? [VIEWS[1], VIEWS[0], ...VIEWS.slice(2)] : VIEWS).map(([id, label]) => (
+            </div>}
+            {views.length > 1 && <div className="house3d__floors" role="group" aria-label="Vista">
+                {VIEWS.filter(q => views.includes(q[0])).map(([id, label]) => (
                     <button key={id} type="button" aria-pressed={view === id} onClick={() => change(id)}>{label}</button>
                 ))}
-            </div>
+            </div>}
             <div className="house3d__canvas" ref={mountRef}>
                 {failed && <p className="house3d__failed">Este dispositivo no puede mostrar el plano 3D. Las fotos de cada espacio están en la galería.</p>}
                 <div className="house3d__labels" ref={labelsRef}></div>
                 <div className="house3d__zoombtns">
-                    <button type="button" aria-label="Acercar" onClick={() => api.current.zoomBy?.(0.72)}><span className="material-symbols-outlined" aria-hidden="true">add</span></button>
-                    <button type="button" aria-label="Alejar" onClick={() => api.current.zoomBy?.(1.38)}><span className="material-symbols-outlined" aria-hidden="true">remove</span></button>
+                    <button type="button" aria-label="Acercar" onClick={() => api.current.zoomBy?.(0.72)}><Icon d="M12 5v14M5 12h14" /></button>
+                    <button type="button" aria-label="Alejar" onClick={() => api.current.zoomBy?.(1.38)}><Icon d="M5 12h14" /></button>
                 </div>
             </div>
             {zoom && STEPS[step].photo && (
@@ -345,7 +350,7 @@ export default function House3D({ onOpenSpace, onClose, start = 'fachadas', embe
                         </div>
                         {picked.space && onOpenSpace && (
                             <button type="button" className="house3d__photos" onClick={() => onOpenSpace(picked.space, picked.photo ?? 0)}>
-                                <span className="material-symbols-outlined" aria-hidden="true">photo_library</span>
+                                <Icon d="M8 4h12v12H8zM4 8v12h12M8 13l3-3 3 3 2-2 4 4" />
                                 Ver fotos
                             </button>
                         )}

@@ -145,17 +145,53 @@ import jac5 from '../images/Jac 5.webp'
 
 // Espacios del recorrido, en el orden en que un huésped vive la finca.
 const SPACES = [
-    { id: 'entorno', name: 'La casa y el entorno', icon: 'landscape', ids: ['portada2', 'portada1', 'casa1', 'exterior1', 'casa2', 'casa3', 'exterior2', 'exterior3', 'exterior4', 'portada3', 'garaje'] },
-    { id: 'piscina', name: 'Piscina', icon: 'pool', ids: ['piscina2', 'piscina1', 'piscina3', 'piscina4', 'piscina5'] },
-    { id: 'jacuzzi', name: 'Jacuzzi', icon: 'hot_tub', ids: ['jac5', 'jac1', 'jac3', 'jac4', 'jac2'] },
-    { id: 'habitaciones', name: 'Habitaciones', icon: 'bed', ids: ['habitacion12', 'habitacion11', 'habitacion21', 'habitacion22', 'habitacion32', 'habitacion41', 'habitacion42', 'habitacion52'] },
-    { id: 'salas', name: 'Salas y balcón', icon: 'chair', ids: ['sala11', 'sala21', 'sala12', 'sala22', 'balcon', 'tv1'] },
-    { id: 'cocina', name: 'Cocina', icon: 'skillet', ids: ['cocina1', 'cocina2'] },
-    { id: 'banos', name: 'Baños', icon: 'shower', ids: ['bano1', 'bano2'] },
-    { id: 'bbq', name: 'Zona BBQ', icon: 'outdoor_grill', ids: ['bbq2', 'bbq1'] },
-    { id: 'naturaleza', name: 'Frutales y sendero', icon: 'park', ids: ['frutales2', 'frutales1', 'sendero1', 'sendero2'] },
+    { id: 'entorno', text: '2.300 m² entre bosque y jardines, con vista al valle.', view: 'lote', room: '', name: 'La casa y el entorno', icon: 'landscape', ids: ['portada2', 'portada1', 'casa1', 'exterior1', 'casa2', 'casa3', 'exterior2', 'exterior3', 'exterior4', 'portada3', 'garaje'] },
+    { id: 'piscina', text: 'Terraza con asoleadora y vista a las montañas. De noche se ilumina.', view: 'fachadas', room: 'piscina', name: 'Piscina', icon: 'pool', ids: ['piscina2', 'piscina1', 'piscina3', 'piscina4', 'piscina5'] },
+    { id: 'jacuzzi', text: 'Privado y con luces de colores.', view: 'p1', room: 'jacuzzi', name: 'Jacuzzi', icon: 'hot_tub', ids: ['jac5', 'jac1', 'jac3', 'jac4', 'jac2'] },
+    { id: 'habitaciones', text: 'Repartidas en los dos pisos. La principal tiene balcón.', view: 'p2', room: 'principal', name: 'Habitaciones', icon: 'bed', ids: ['habitacion12', 'habitacion11', 'habitacion21', 'habitacion22', 'habitacion32', 'habitacion41', 'habitacion42', 'habitacion52'] },
+    { id: 'salas', text: 'Una sala abierta a la cocina y otra arriba, con balcón.', view: 'p1', room: 'sala', name: 'Salas y balcón', icon: 'chair', ids: ['sala11', 'sala21', 'sala12', 'sala22', 'balcon', 'tv1'] },
+    { id: 'cocina', text: 'Abierta a la sala, con barra, nevera y estufa.', view: 'p1', room: 'cocina', name: 'Cocina', icon: 'skillet', ids: ['cocina1', 'cocina2'] },
+    { id: 'banos', text: 'Uno en cada piso, con ducha en vidrio.', view: 'p1', room: 'bano1', name: 'Baños', icon: 'shower', ids: ['bano1', 'bano2'] },
+    { id: 'bbq', text: 'Asador de ladrillo y kiosco con sillas, al lado de la casa.', view: 'fachadas', room: 'bbq', name: 'Zona BBQ', icon: 'outdoor_grill', ids: ['bbq2', 'bbq1'] },
+    { id: 'naturaleza', text: 'Mangos, papayos y plátanos, y un sendero que cruza un puente.', view: 'lote', room: 'sendero', name: 'Frutales y sendero', icon: 'park', ids: ['frutales2', 'frutales1', 'sendero1', 'sendero2'] },
 ]
 
+
+// ---------- Un espacio: foto protagonista y, debajo, todas sus fotos ----------
+function SpaceStage({ space, onOpen, onPlan }) {
+    const [i, setI] = useState(0)
+    const x = useRef(null), ph = space.photos[i], n = space.photos.length
+    const go = (d) => setI(v => (v + d + n) % n)
+    return (
+        <>
+            <div className="gs__stage" onTouchStart={e => { x.current = e.touches[0].clientX }} onTouchEnd={e => {
+                const dx = e.changedTouches[0].clientX - (x.current ?? 0)
+                if (Math.abs(dx) > 45) go(dx < 0 ? 1 : -1)
+            }}>
+                <button type="button" className="gs__img" onClick={() => onOpen(space.id, i)} aria-label={`Ver ${ph.title} en pantalla completa`}>
+                    <LazyImage key={ph.id} placeholder={getPlaceholder(ph.src)} mediumSrc={getMediumSrc(ph.src)} fullSrc={ph.src} alt={ph.title} priority={space.id === 'entorno'} className="absolute inset-0 w-full h-full object-cover" />
+                </button>
+                <div className="gs__text">
+                    <h2 id={`t-${space.id}`}>{space.name}</h2>
+                    <p>{space.text}</p>
+                    <button type="button" className="gs__plan" onClick={onPlan}><span className="material-symbols-outlined" aria-hidden="true">view_in_ar</span>Ver en 3D</button>
+                </div>
+                <div className="gs__nav">
+                    <span aria-live="polite">{ph.title}, {i + 1} de {n}</span>
+                    <button type="button" onClick={() => go(-1)} aria-label="Foto anterior"><span className="material-symbols-outlined">chevron_left</span></button>
+                    <button type="button" onClick={() => go(1)} aria-label="Foto siguiente"><span className="material-symbols-outlined">chevron_right</span></button>
+                </div>
+            </div>
+            <div className="gs__thumbs">
+                {space.photos.map((q, k) => (
+                    <button key={q.id} type="button" onClick={() => setI(k)} aria-current={k === i ? 'true' : undefined} aria-label={`Mostrar ${q.title}`}>
+                        <img src={getMediumSrc(q.src)} alt="" loading="lazy" />
+                    </button>
+                ))}
+            </div>
+        </>
+    )
+}
 
 // ---------- Recorrido 3D: las fotos en profundidad, se pasan arrastrando ----------
 function Gallery3D({ spaces, onOpen, onClose }) {
@@ -313,7 +349,7 @@ export default function Gallery() {
     const [viewer, setViewer] = useState(null) // { space, index }
     const [activeSpace, setActiveSpace] = useState(SPACES[0].id)
     const [show3D, setShow3D] = useState(false)
-    const [showPlan, setShowPlan] = useState(false)
+    const [showPlan, setShowPlan] = useState(null) // espacio que se abre en el plano 3D
     const chipBarRef = useRef(null)
     const touchX = useRef(null)
 
@@ -390,6 +426,11 @@ export default function Gallery() {
     // Visor a pantalla completa
     const current = viewer ? spaces.find(sp => sp.id === viewer.space) : null
     const open = (spaceId, index) => { setViewer({ space: spaceId, index }); document.body.style.overflow = 'hidden' }
+    // desde el 3D de la portada se llega directo a las fotos de un espacio
+    useEffect(() => {
+        const q = new URLSearchParams(window.location.search), id = q.get('espacio')
+        if (SPACES.some(s => s.id === id)) open(id, Number(q.get('foto')) || 0)
+    }, [])
     const close = useCallback(() => { setViewer(null); if (!show3D && !showPlan) document.body.style.overflow = '' }, [show3D, showPlan])
     const step = useCallback((dir) => {
         setViewer(v => {
@@ -430,7 +471,7 @@ export default function Gallery() {
                     <p>{pageContent.pageSubtitle}</p>
                     <p className="galeria-hero__meta">{totalPhotos} fotos · {spaces.length} espacios</p>
                     <div className="galeria-hero__actions">
-                        <button type="button" className="galeria-hero__cta" onClick={() => setShowPlan(true)}>
+                        <button type="button" className="galeria-hero__cta" onClick={() => setShowPlan({ view: 'fachadas' })}>
                             <span className="material-symbols-outlined" aria-hidden="true">view_in_ar</span>
                             Plano 3D de la casa
                         </button>
@@ -459,37 +500,14 @@ export default function Gallery() {
             <main className="galeria-main">
                 {spaces.map(sp => (
                     <section key={sp.id} id={`espacio-${sp.id}`} className="galeria-section" aria-labelledby={`t-${sp.id}`}>
-                        <div className="galeria-section__head">
-                            <span className="material-symbols-outlined" aria-hidden="true">{sp.icon}</span>
-                            <h2 id={`t-${sp.id}`}>{sp.name}</h2>
-                            <span className="galeria-section__count">{sp.photos.length} {sp.photos.length === 1 ? 'foto' : 'fotos'}</span>
-                        </div>
-                        <div className={`galeria-strip galeria-strip--${Math.min(sp.photos.length, 5)}`}>
-                            {sp.photos.map((ph, i) => (
-                                <button key={ph.id} type="button" className="galeria-photo" onClick={() => open(sp.id, i)}
-                                    aria-label={`Ver ${ph.title} en pantalla completa`}>
-                                    <LazyImage
-                                        placeholder={getPlaceholder(ph.src)}
-                                        mediumSrc={getMediumSrc(ph.src)}
-                                        fullSrc={ph.src}
-                                        alt={ph.title}
-                                        priority={sp.id === 'entorno' && i < 3}
-                                        className="absolute inset-0 w-full h-full object-cover"
-                                    />
-                                    <span className={`galeria-photo__title${i === 4 && sp.photos.length > 5 ? ' galeria-photo__title--behind' : ''}`}>{ph.title}</span>
-                                    {i === 4 && sp.photos.length > 5 && (
-                                        <span className="galeria-photo__more" aria-hidden="true">+{sp.photos.length - 4} fotos</span>
-                                    )}
-                                </button>
-                            ))}
-                        </div>
+                        <SpaceStage space={sp} onOpen={open} onPlan={() => setShowPlan(sp)} />
                     </section>
                 ))}
             </main>
 
             {showPlan && (
                 <Suspense fallback={<div className="house3d house3d--loading" role="status">Cargando el plano 3D…</div>}>
-                    <House3D onClose={() => setShowPlan(false)} onOpenSpace={(spaceId, index) => open(spaceId, index)} />
+                    <House3D start={showPlan.view} room={showPlan.room} onClose={() => setShowPlan(null)} onOpenSpace={(spaceId, index) => open(spaceId, index)} />
                 </Suspense>
             )}
 
