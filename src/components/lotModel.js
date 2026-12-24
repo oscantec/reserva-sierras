@@ -89,7 +89,10 @@ export function lotDetails(b) {
         const px = x + Math.sin(a) * o, pz = z + Math.cos(a) * o
         if (sdPoly([[-11.3, -9.3], [-5.9, -9.3], [-5.9, 1.4], [-8.6, 1.4], [-11.3, -1.2]], px, pz) > 0.1) b.rot('curb', 0.56, 0.3, 0.16, px, groundY(x, z) + 0.08, pz, 0, a)
     }
-    ribbon(b, 'dirt', PLACA.slice(-2), -1.7, 1.7, groundY, 0.075)
+    // del portón a la vía la placa sigue en piedra, con borde de concreto, y termina pegada a la vía
+    { const [p, q] = PLACA.slice(-2), L = Math.hypot(q[0] - p[0], q[1] - p[1]), t = (L - 1.95) / L, fin = [lerp(p[0], q[0], t), lerp(p[1], q[1], t)], t2 = (L - 1.65) / L
+        ribbon(b, 'stone', [p, fin], -1.9, 1.9, groundY, 0.08); for (const o of [-2.05, 1.8]) ribbon(b, 'concrete', [p, fin], o, o + 0.25, groundY, 0.1)
+        ribbon(b, 'concrete', [fin, [lerp(p[0], q[0], t2), lerp(p[1], q[1], t2)]], -2.05, 2.05, groundY, 0.1) }
 
     // portón: columnas blancas, techo rojo en cercha y dos hojas de madera abiertas
     const [gx, gz, gy] = PLACA[PLACA.length - 2], [hx, hz] = PLACA[PLACA.length - 1], ga = Math.atan2(-(hz - gz), hx - gx)
