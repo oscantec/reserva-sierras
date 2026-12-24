@@ -10,8 +10,8 @@ export const PUENTE = [[-33.4, 21.9], [-35.6, 25.9]] // donde el sendero cruza e
 export const PARQUEADERO = [[-38.7, 45.1], [-35.9, 40.5], [-32, 32.1], [-36.4, 30.7], [-39.4, 31.4], [-41.8, 40.6], [-42.9, 43.3]]
 export const PARQ_Y = -15.3
 // ejes con altura: [x, z, y]
-// medida con fotos del dueño: la vieja desde el portón (IMG_2305), la del portón cerrado (IMG_8814) y la del dron
-export const PLACA = [[-5, 3.2, -1], [-8.6, 3, -1.5], [-11.8, 1.3, -2.35], [-15, -2, -3.45], [-17.8, -4.5, -4.35], [-21.2, -7.3, -5.4], [-25.2, -10.8, -6.5], [-29.4, -13.1, -7.4], [-36.4, -15.6, -8.25]] // el portón queda a unos 5,5 m del borde de la vía
+// medida con fotos del dueño: la vieja desde el portón (IMG_2305), la del portón cerrado (IMG_8814), la del dron y la tomada desde el patio, que muestra la caída junto a la piscina
+export const PLACA = [[-5, 3.5, -1], [-6.6, 3.5, -1.42], [-8.4, 3.35, -2], [-10.6, 2.35, -2.72], [-12.2, 1.1, -3.12], [-15, -2, -3.95], [-17.8, -4.5, -4.72], [-21.2, -7.3, -5.55], [-25.2, -10.8, -6.55], [-29.4, -13.1, -7.4], [-36.4, -15.6, -8.25]] // el portón queda a unos 5,5 m del borde de la vía
 const VIA0 = [[-40, -57, -10.4], [-36.4, -36.5, -8.9], [-36.2, -25.8, -8.3], [-35.8, -18.3, -8.2], [-36.4, -11.8, -8.6], [-37.3, -5, -10.4], [-38.3, 0.7, -12.5], [-39.8, 10.7, -15.7], [-40.4, 15.4, -16.8], [-41.1, 20.8, -17.2], [-41.8, 26.9, -16.7], [-43.1, 33.3, -15.9], [-44.6, 39.7, -15.5], [-45.8, 42.8, -15.4], [-48, 49, -15], [-49.7, 55, -14.6], [-51.2, 59.5, -14.3], [-54, 63.5, -13.9], [-60, 78.8, -12.3], [-63.2, 91.7, -10.9], [-65.4, 99, -10.2], [-66.2, 102.8, -9.9], [-67.6, 113.2, -9.6], [-68.9, 121.5, -10.2], [-69.2, 127, -11], [-69, 131, -11.8], [-68, 134.4, -12.5], [-66, 137.6, -13.1], [-64.4, 140.4, -13.4]]
 // Rampa (dato del dueño): pendiente constante, sin descanso en la entrada de la placa huella, hasta 2 m después del final del lote
 const RAMPA = { pend: 0.3, cruce: -8.25, zCruce: -15.6, zFin: -20.4, abajo: -16.9 }
@@ -74,6 +74,8 @@ function natural(x, z) {
     }
     return y
 }
+// lado de la placa huella que mira a los plátanos y al sendero
+const ladoValle = (x, z) => { let i = 1; while (i < PLACA.length - 1 && PLACA[i][0] > x) i++; const a = PLACA[i - 1], b = PLACA[i]; return z > a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]) }
 export function groundY(x, z) {
     let y = natural(x, z) - ladera(x, z)
     const flat = (d, w, soft, at) => { y += (at - y) * (1 - smooth(w, w + soft, d)) }
@@ -85,7 +87,9 @@ export function groundY(x, z) {
     if (z < -4) y += (yv - nearAxis(VIA0, x, z)[1]) * (1 - smooth(4, 16, dv)) * (1 - smooth(-14, -4, z)) // los lados suben con la vía
     flat(dv, 1.8, 2.2, yv)
     flat(sdPoly(BASE, x, z), 0.05, 2.6, patioY(x) - 0.05)
-    const [dp, yp] = nearAxis(PLACA, x, z); if (x < -5.4) flat(dp, 1.9, y > yp && x < -14 ? 1.1 : 1.9, yp) // hacia arriba el corte es casi vertical, como en las fotos
+    const [dp, yp] = nearAxis(PLACA, x, z)
+    if (x < -8 && x > -29 && ladoValle(x, z)) y -= Math.max(0, y - yp - 0.15) * (1 - smooth(4, 9, dp)) * smooth(-29, -26, x) // hacia los plátanos el terreno no sube: queda a ras del bordillo y baja, como en las fotos
+    if (x < -5.4) flat(dp, y > yp && x < -11 ? 2.35 : 1.9, y > yp && x < -14 ? 1.1 : 1.9, yp) // hacia arriba el corte es casi vertical, como en las fotos
     if (z < 0) flat(dv, 1.7, 1.3, yv) // en la entrada manda la vía
     // debajo de la plataforma de la piscina el terreno queda escondido
     const under = smooth(0.45, -0.3, sdPoly(PISO_PISCINA, x, z))
