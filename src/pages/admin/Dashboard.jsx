@@ -261,7 +261,7 @@ export default function Dashboard() {
                             <p className="text-text-subtitle dark:text-text-subtitle-dark text-sm">Bienvenido de nuevo, aquí está el resumen de hoy.</p>
                         </div>
                         <div className="flex items-center gap-2">
-                            <button onClick={loadData} className={`p-2 rounded-lg hover:bg-[#e6ebe3] text-text-muted ${loading ? 'animate-spin' : ''}`}>
+                            <button onClick={loadData} className={`p-2 rounded-lg hover:bg-[#ebedea] text-text-muted ${loading ? 'animate-spin' : ''}`}>
                                 <span className="material-symbols-outlined text-lg md:text-xl">refresh</span>
                             </button>
                             <div className="flex items-center gap-1 px-2 md:px-3 py-1.5 md:py-2 bg-white border border-border-card rounded-lg text-xs md:text-sm">
@@ -337,13 +337,13 @@ export default function Dashboard() {
                                         return (
                                             <Fragment key={mes}>
                                                 {showYear && (
-                                                    <div className="col-span-full mt-3 first:mt-0 pb-1 border-b border-[#dde3da] text-sm font-semibold text-[#15201a]">{data.year || 'Sin año'}</div>
+                                                    <div className="col-span-full mt-3 first:mt-0 pb-1 border-b border-[#dfe1dd] text-sm font-semibold text-[#1b1d1c]">{data.year || 'Sin año'}</div>
                                                 )}
-                                                <span className="font-medium text-[#15201a] truncate">{data.label}</span>
-                                                <div className="h-5 md:h-6 rounded-md bg-[#eef1ec] overflow-hidden">
-                                                    <div className="h-full rounded-md bg-[#f0913a]" style={{ width: `${Math.max((data.ingresos / max) * 100, 2)}%` }}></div>
+                                                <span className="font-medium text-[#1b1d1c] truncate">{data.label}</span>
+                                                <div className="h-5 md:h-6 rounded-md bg-[#f0f1ef] overflow-hidden">
+                                                    <div className="h-full rounded-md bg-[#afe051]" style={{ width: `${Math.max((data.ingresos / max) * 100, 2)}%` }}></div>
                                                 </div>
-                                                <span className="text-right font-semibold text-[#15201a] tabular-nums">{formatCurrency(data.ingresos)}</span>
+                                                <span className="text-right font-semibold text-[#1b1d1c] tabular-nums">{formatCurrency(data.ingresos)}</span>
                                                 <span className="hidden md:block text-right text-text-muted tabular-nums">{data.reservas}</span>
                                             </Fragment>
                                         )

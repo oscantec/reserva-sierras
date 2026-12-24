@@ -14,7 +14,7 @@ export default function Booking() {
     const [isLoading, setIsLoading] = useState(true)
     const [pricing, setPricing] = useState(DEFAULT_CONFIG.pricing)
     const [siteColors, setSiteColors] = useState({
-        discountText: DEFAULT_CONFIG.siteColors?.discountText || '#40916c'
+        discountText: DEFAULT_CONFIG.siteColors?.discountText || '#5c8a12'
     })
     const [pageContent, setPageContent] = useState({
         pageTitle: DEFAULT_CONFIG.reservasContent?.pageTitle || 'Reserva tu hospedaje',
@@ -574,12 +574,12 @@ export default function Booking() {
 
                                             // 3. DEFINICIÓN DE COLORES (IZQUIERDA | DERECHA)
                                             const cTrans = "transparent"
-                                            const cGray = "rgba(239, 233, 220, 0.85)" // premium-sand (reservado)
+                                            const cGray = "rgba(212, 216, 210, 0.85)" // premium-sand (reservado)
 
                                             // Selección: premium-forest sólido para inicio/fin,
                                             // premium-pine al 15% para los días intermedios del rango
-                                            const cGreen = "#16302B" // premium-forest
-                                            const cRange = "rgba(31, 74, 62, 0.15)" // premium-pine/15
+                                            const cGreen = "#afe051" // verde de la paleta
+                                            const cRange = "rgba(175, 224, 81, 0.35)" // verde suave
 
                                             let leftColor = cTrans
                                             let rightColor = cTrans
@@ -641,7 +641,7 @@ export default function Booking() {
                                                     textClass = "text-premium-forest font-bold"
                                                     borderClass = "shadow-premium-sm"
                                                 } else {
-                                                    textClass = "text-white font-bold"
+                                                    textClass = "text-premium-ink font-bold"
                                                     borderClass = "shadow-premium-sm"
                                                 }
 
@@ -672,7 +672,7 @@ export default function Booking() {
                                                     onClick={() => handleDateClick(date)}
                                                     aria-label={date.toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' })}
                                                     disabled={past || resState === 'middle'}
-                                                    className={`h-12 w-full flex items-start justify-end p-1.5 text-xs transition-all duration-300 ease-premium relative border border-premium-ink/10 bg-[#FFFEFB] ${cursorClass} ${textClass} ${shapeClass} ${borderClass} ${hoverClass} ${resState === 'start' || resState === 'middle' ? 'reservas-calendar-day--reserved-dark' : ''} ${resState === 'end' ? 'reservas-calendar-day--reserved-light' : ''}`}
+                                                    className={`h-12 w-full flex items-start justify-end p-1.5 text-xs transition-all duration-300 ease-premium relative border border-premium-ink/10 bg-[#ffffff] ${cursorClass} ${textClass} ${shapeClass} ${borderClass} ${hoverClass} ${resState === 'start' || resState === 'middle' ? 'reservas-calendar-day--reserved-dark' : ''} ${resState === 'end' ? 'reservas-calendar-day--reserved-light' : ''}`}
                                                     style={{ backgroundImage: gradient }}
                                                     title={holiday ? holiday.name : ''}
                                                 >
@@ -701,15 +701,15 @@ export default function Booking() {
                         {/* Legend */}
                         <div className="mt-6 flex flex-wrap gap-4 justify-center text-sm text-premium-ink/60 border-t border-premium-ink/10 pt-4">
                             <div className="flex items-center gap-2">
-                                <div className="size-3 rounded-full bg-premium-forest"></div>
+                                <div className="size-3 rounded-full bg-premium-mango"></div>
                                 <span>Seleccionado</span>
                             </div>
                             <div className="flex items-center gap-2">
-                                <div className="size-3 rounded-full bg-[#FFFEFB] border border-premium-sage"></div>
+                                <div className="size-3 rounded-full bg-[#ffffff] border border-premium-sage"></div>
                                 <span>Disponible</span>
                             </div>
                             <div className="flex items-center gap-2">
-                                <div className="size-3 rounded-full bg-[#FFFEFB] border border-premium-ink/10 relative">
+                                <div className="size-3 rounded-full bg-[#ffffff] border border-premium-ink/10 relative">
                                     <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 bg-premium-gold rounded-full"></span>
                                 </div>
                                 <span>Festivo</span>
@@ -845,7 +845,7 @@ export default function Booking() {
                                 </div>
                                 <button
                                     onClick={handleContinuarReserva}
-                                    className="w-full h-12 rounded-premium bg-premium-forest hover:bg-premium-pine text-premium-cream font-semibold text-base shadow-premium-sm hover:shadow-gold-glow transition-all duration-300 ease-premium transform active:scale-95 flex items-center justify-center gap-2 disabled:bg-premium-sand disabled:text-premium-ink/40"
+                                    className="w-full h-12 rounded-premium bg-premium-mango hover:bg-premium-lime text-premium-ink font-semibold text-base shadow-premium-sm hover:shadow-gold-glow transition-all duration-300 ease-premium transform active:scale-95 flex items-center justify-center gap-2 disabled:bg-premium-sand disabled:text-premium-ink/40"
                                 >
                                     <span>Continuar Reserva</span>
                                     <span className="material-symbols-outlined text-sm">arrow_forward</span>
@@ -1059,7 +1059,7 @@ export default function Booking() {
                                     </div>
                                     <button
                                         onClick={handleContinuarReserva}
-                                        className="w-full h-12 rounded-premium bg-premium-forest hover:bg-premium-pine text-premium-cream font-semibold text-base shadow-premium-sm hover:shadow-gold-glow transition-all duration-300 ease-premium transform active:scale-95 flex items-center justify-center gap-2 disabled:bg-premium-sand disabled:text-premium-ink/40"
+                                        className="w-full h-12 rounded-premium bg-premium-mango hover:bg-premium-lime text-premium-ink font-semibold text-base shadow-premium-sm hover:shadow-gold-glow transition-all duration-300 ease-premium transform active:scale-95 flex items-center justify-center gap-2 disabled:bg-premium-sand disabled:text-premium-ink/40"
                                     >
                                         <span>Continuar Reserva</span>
                                         <span className="material-symbols-outlined text-sm">arrow_forward</span>

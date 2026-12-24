@@ -4,6 +4,7 @@ import { initializeConfig } from './utils/config'
 import { AuthProvider } from './contexts/AuthContext'
 import ProtectedRoute from './components/ProtectedRoute'
 import PageLoader from './components/PageLoader'
+import { coloresNuevos, letraNueva } from './utils/paleta'
 
 // Pages - Inicio se carga inmediatamente (LCP crítica)
 import Inicio from './pages/Inicio'
@@ -50,7 +51,7 @@ function App() {
 
             // Apply legacy siteColors for backwards compatibility
             if (config.siteColors) {
-                const colors = config.siteColors
+                const colors = coloresNuevos(config.siteColors)
                 root.style.setProperty('--color-primary', colors.primary)
                 root.style.setProperty('--color-primary-dark', colors.primaryDark)
                 root.style.setProperty('--color-primary-light', colors.primaryLight)
@@ -66,7 +67,7 @@ function App() {
 
             // Apply new standardized colors system (saved as siteColors by AdminContenido)
             if (config.siteColors) {
-                const c = config.siteColors
+                const c = coloresNuevos(config.siteColors)
                 // Botones
                 if (c.btnPrimary) root.style.setProperty('--color-btn-primary', c.btnPrimary)
                 if (c.btnPrimaryHover) root.style.setProperty('--color-btn-primary-hover', c.btnPrimaryHover)
@@ -144,7 +145,7 @@ function App() {
             // Apply custom fonts
             if (config.siteFonts) {
                 const f = config.siteFonts
-                if (f.fontGlobal) root.style.setProperty('--font-display', `"${f.fontGlobal}", sans-serif`)
+                if (f.fontGlobal) root.style.setProperty('--font-display', `"${letraNueva(f.fontGlobal)}", sans-serif`)
             }
         }
 
