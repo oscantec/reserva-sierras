@@ -1,0 +1,30 @@
+name: carril
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/carril.yml']
+permissions:
+  contents: write
+jobs:
+  aplicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cat > /tmp/r.py <<'PYEOF'
+          p='src/components/lotModel.js'; s=open(p).read()
+          a="[[-40, 146.6], [-52, 146], [-61.5, 144.6]].concat(flip(VIA).filter(p => p[1] > 42 && p[1] < 141))"
+          assert s.count(a)==1
+          s=s.replace(a,"[[-40, 143], [-50, 142.5], [-57, 142.1], [-60.5, 141.5], [-63.2, 140]].concat(flip(VIA).filter(p => p[1] > 42 && p[1] < 137.5))")
+          b="    const via = flip(VIA)"; s=s.replace(b,"    // por la vía pavimentada se viene de Bogotá por el carril derecho, el mismo lado de la entrada\n"+b,1)
+          open(p,'w').write(s)
+          PYEOF
+          python3 /tmp/r.py
+          W=.github/workflows/carril.yml
+          git add -A && git rm -q --cached $W
+          test "$(git write-tree)" = "9c73c552197a547c56c675500824274d118ce927"
+          git add -A
+          git config user.name oscantec
+          git config user.email 251920510+oscantec@users.noreply.github.com
+          git commit -qm "Como llegar: la ruta viene de Bogota por el carril derecho"
+          git push origin HEAD:main
