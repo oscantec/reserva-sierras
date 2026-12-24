@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { LOTE, SENDERO, PUENTE, BASE, PARQUEADERO, PARQ_Y, PLACA, VIA, groundY, sdPoly, nearAxis, clamp01, smooth, edge, CANADA, POLISOMBRA, PAVIMENTO, accessEdge } from './terrain'
+import { LOTE, SENDERO, PUENTE, BASE, PISO_PISCINA, PARQUEADERO, PARQ_Y, PLACA, VIA, groundY, sdPoly, nearAxis, clamp01, smooth, edge, CANADA, POLISOMBRA, PAVIMENTO, accessEdge } from './terrain'
 
 const lerp = (a, b, t) => a + (b - a) * t
 // reparte puntos cada `step` metros sobre un eje; devuelve [x, z, ángulo]
@@ -83,11 +83,21 @@ export function lotDetails(b) {
     ribbon(b, 'dirt', VIA, -1.75, -0.38, groundY, 0.07, inside); ribbon(b, 'dirt', VIA, 0.38, 1.75, groundY, 0.07, inside); ribbon(b, 'verge', VIA, -0.42, 0.42, groundY, 0.06, (x, z) => inside(x, z) && Math.hypot(x + 36.4, z + 15.6) > 2.6)
     // placa huella: piedra, dos huellas de concreto rayado y bordillo
     const drive = PLACA.slice(0, -1)
-    ribbon(b, 'stone', drive, -1.75, 1.75, groundY, 0.08)
-    ribbon(b, 'concrete', drive, -1.05, -0.4, groundY, 0.1); ribbon(b, 'concrete', drive, 0.4, 1.05, groundY, 0.1)
+    // junto a la plataforma de la piscina el piso no baja: la placa y el patio llegan seguidos hasta el muro
+    const placaY = (x, z) => (sdPoly(PISO_PISCINA, x, z) < 0.6 ? Math.max(groundY(x, z), nearAxis(PLACA, x, z)[1]) : groundY(x, z))
+    ribbon(b, 'stone', drive, -1.75, 1.75, placaY, 0.08)
+    ribbon(b, 'concrete', drive, -1.05, -0.4, placaY, 0.1); ribbon(b, 'concrete', drive, 0.4, 1.05, placaY, 0.1)
+    const alMuro = ([x, z, a]) => { for (let o = 1.7; o < 3.6; o += 0.05) if (sdPoly(PISO_PISCINA, x + Math.sin(a) * o, z + Math.cos(a) * o) < -0.12) return o; return 0 }
+    { const F = along(drive, 0.4).map(p => [p, alMuro(p)]), v = []
+        for (let i = 1; i < F.length; i++) if (F[i][1] && F[i - 1][1]) {
+            const at = ([[x, z, a], o], k) => { const w = 1.7 + (o - 1.7) * k, px = x + Math.sin(a) * w, pz = z + Math.cos(a) * w; return [px, nearAxis(PLACA, px, pz)[1] + 0.08, pz] }
+            for (let k = 0; k < 3; k++) { const A = at(F[i - 1], k / 3), B = at(F[i - 1], (k + 1) / 3), C = at(F[i], k / 3), D = at(F[i], (k + 1) / 3); v.push(...A, ...B, ...C, ...C, ...B, ...D) }
+        }
+        { const A = [-6.1, -1.04, 1.25], B = [-5.5, -1.03, 1.25], C = [-6.1, -1.04, 1.75], D = [-5.5, -1.03, 1.75]; v.push(...A, ...C, ...B, ...B, ...C, ...D) } // esquina de la baranda
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.computeVertexNormals(); b.add('stone', g) }
     for (const [x, z, a] of along(drive, 0.55, 2.4)) for (const o of [-1.82, 1.82]) {
         const px = x + Math.sin(a) * o, pz = z + Math.cos(a) * o
-        if (sdPoly([[-11.3, -9.3], [-5.9, -9.3], [-5.9, 1.4], [-8.6, 1.4], [-11.3, -1.2]], px, pz) > 0.1) b.rot('curb', 0.56, 0.3, 0.16, px, groundY(x, z) + 0.08, pz, 0, a)
+        if (o < 0 || !alMuro([x, z, a])) b.rot('curb', 0.56, 0.3, 0.16, px, groundY(x, z) + 0.08, pz, 0, a)
     }
     // del portón a la vía la placa sigue en piedra, con borde de concreto, y termina pegada a la vía
     { const [p, q] = PLACA.slice(-2), L = Math.hypot(q[0] - p[0], q[1] - p[1]), t = (L - 1.95) / L, fin = [lerp(p[0], q[0], t), lerp(p[1], q[1], t)], t2 = (L - 1.65) / L
