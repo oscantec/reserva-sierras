@@ -80,7 +80,7 @@ function cutLand(group, random, field, [X0, X1, Z0, Z1]) {
 export function lotDetails(b) {
     const inside = (x, z) => edge(x, z) < -0.6
     // vía destapada con sus dos huellas y pasto en el centro
-    ribbon(b, 'dirt', VIA, -1.75, -0.38, groundY, 0.07, inside); ribbon(b, 'dirt', VIA, 0.38, 1.75, groundY, 0.07, inside); ribbon(b, 'verge', VIA, -0.42, 0.42, groundY, 0.06, (x, z) => inside(x, z) && Math.hypot(x + 36.5, z + 13.5) > 4.5)
+    ribbon(b, 'dirt', VIA, -1.75, -0.38, groundY, 0.07, inside); ribbon(b, 'dirt', VIA, 0.38, 1.75, groundY, 0.07, inside); ribbon(b, 'verge', VIA, -0.42, 0.42, groundY, 0.06, (x, z) => inside(x, z) && Math.hypot(x + 36.4, z + 15.6) > 2.6)
     // placa huella: piedra, dos huellas de concreto rayado y bordillo
     const drive = PLACA.slice(0, -1)
     ribbon(b, 'stone', drive, -1.75, 1.75, groundY, 0.08)
@@ -107,7 +107,7 @@ export function lotDetails(b) {
 
     // sendero en losas de concreto; donde la bajada es fuerte quedan como escalones
     const [p0, p1] = PUENTE, onBridge = (x, z) => { const ex = p1[0] - p0[0], ez = p1[1] - p0[1], k = ((x - p0[0]) * ex + (z - p0[1]) * ez) / (ex * ex + ez * ez); return k > -0.04 && k < 1.04 && Math.abs((x - p0[0]) * ez - (z - p0[1]) * ex) / Math.hypot(ex, ez) < 0.5 }
-    along(SENDERO, 0.52).forEach(([x, z, a]) => { if (!onBridge(x, z) && z < 31) b.rot('path', 0.42, 0.2, 1.05, x, groundY(x, z) + 0.03, z, 0, a) })
+    along(SENDERO, 0.52).forEach(([x, z, a]) => { if (!onBridge(x, z) && z < 29.6) b.rot('path', 0.42, 0.2, 1.05, x, groundY(x, z) + 0.03, z, 0, a) })
     ribbon(b, 'dirt', SENDERO.slice(-3), -0.6, 0.6, groundY, 0.05)
     // puente con barandas
     const ends = [[p0, -1], [p1, 1]].map(([p, s]) => { const L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), x = p[0] + ((p1[0] - p0[0]) / L) * s * 0.4, z = p[1] + ((p1[1] - p0[1]) / L) * s * 0.4; return groundY(x, z) + 0.1 })
@@ -140,7 +140,7 @@ export function lotDetails(b) {
         const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([...v[0], ...v[2], ...v[1], ...v[0], ...v[3], ...v[2]], 3)); g.computeVertexNormals(); b.add('shade', g) }
     // piedras de la cañada seca
     along(CANADA, 0.75).forEach(([x, z, a], i) => {
-        if (edge(x, z) > -0.8 || nearAxis(VIA, x, z)[0] < 2.2) return
+        if (sdPoly(LOTE, x, z) > 0 || nearAxis(VIA, x, z)[0] < 2.2) return // en el bosque no se ve: lo tapan los árboles
         const o = Math.sin(i * 12.9) * 0.85, s = 0.16 + 0.2 * Math.abs(Math.sin(i * 7.3)), px = x + Math.sin(a) * o, pz = z + Math.cos(a) * o
         b.add('rock', new THREE.IcosahedronGeometry(s, 0).scale(1.3, 0.7, 1), new THREE.Matrix4().makeRotationY(i).setPosition(px, groundY(px, pz) + s * 0.25, pz))
     })
@@ -148,11 +148,11 @@ export function lotDetails(b) {
     // parqueadero: piso afirmado, polisombra negra sobre parales, puerta de malla y un carro
     const sh = new THREE.Shape(PARQUEADERO.map(([x, z]) => new THREE.Vector2(x, -z)))
     b.add('dirt', new THREE.ShapeGeometry(sh).rotateX(-Math.PI / 2), new THREE.Matrix4().makeTranslation(0, PARQ_Y + 0.05, 0))
-    const S = [[-39.6, 34], [-33.6, 34.9], [-36.4, 40.4], [-41, 40.2]]
+    const S = [[-39.4, 32.6], [-33.4, 33.9], [-36.4, 40.4], [-41, 40.2]]
     S.forEach(([x, z]) => b.cyl('white', 0.05, 0.05, 2.7, x, PARQ_Y + 1.35, z, 8))
     const h = [2.65, 3.05, 2.95, 2.55], q = S.map(([x, z], i) => [x, PARQ_Y + h[i], z]), sg = new THREE.BufferGeometry()
     sg.setAttribute('position', new THREE.Float32BufferAttribute([...q[0], ...q[2], ...q[1], ...q[0], ...q[3], ...q[2]], 3)); sg.computeVertexNormals(); b.add('shade', sg)
-    car(b, -37.2, 37.4, PARQ_Y + 0.05, 0.16)
+    car(b, -37, 36.8, PARQ_Y + 0.05, 0.16)
 // portón del parqueadero: dos hojas de tubo blanco con malla y refuerzos en las esquinas
     { const [[ax, az], [bx, bz]] = PORTON_PARQ, W = Math.hypot(bx - ax, bz - az), a = Math.atan2(-(bz - az), bx - ax), y0 = PARQ_Y + 0.08
         const put = (mat, w, h, d, u, y, tilt = 0) => b.add(mat, new THREE.BoxGeometry(w, h, d), new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0, a, tilt, 'YZX')).setPosition(ax + ((bx - ax) * u) / W, y0 + y, az + ((bz - az) * u) / W))
@@ -224,15 +224,15 @@ export function buildAccess(group, b, random) {
 export function buildRoutes(group) {
     const flip = (axis) => [...axis].reverse().map(p => [p[0], p[1]]), drive = PLACA.map(p => [p[0], p[1]])
     const via = flip(VIA).filter(p => edge(p[0], p[1]) < -1.5)
-    const toPark = [[-40, 146.6], [-52, 146], [-61.5, 144.6]].concat(flip(VIA).filter(p => p[1] > 42 && p[1] < 141).slice(0)).concat([[-43.4, 40.6], [-41.6, 39.6], [-39.6, 39.1]]), toGate = via.filter(p => p[1] < 45 && p[1] > -9).concat([[-36.6, -13.4]])
+    const toPark = [[-40, 146.6], [-52, 146], [-61.5, 144.6]].concat(flip(VIA).filter(p => p[1] > 42 && p[1] < 141)).concat([[-43.4, 40.6], [-41.6, 39.6], [-39.6, 39.1]]), toGate = via.filter(p => p[1] < 45 && p[1] > -13).concat([[-36, -15]])
     const routes = {
         via: [toPark, '#f0791f'], carro: [toGate.concat(flip(drive).slice(1), [[-3.2, 3.4]]), '#d63a2a'],
-        pie: [[[-37.4, 36]].concat(flip(SENDERO).slice(1), drive.filter(p => p[0] > -25).reverse(), [[-3, 3]]), '#f0791f'],
+        pie: [[[-37.4, 36]].concat(flip(SENDERO).slice(1), drive.filter(p => p[0] > -22).reverse(), [[-3, 3]]), '#f0791f'],
     }
     const out = {}
     for (const [k, [axis, color]] of Object.entries(routes)) {
         const list = { r: [], w: [] }, b = { add: (m, g) => list[m].push(g) }
-        const y = (x, z) => { const ex = PUENTE[1][0] - PUENTE[0][0], ez = PUENTE[1][1] - PUENTE[0][1], q = clamp01(((x - PUENTE[0][0]) * ex + (z - PUENTE[0][1]) * ez) / (ex * ex + ez * ez)); return Math.hypot(x - PUENTE[0][0] - ex * q, z - PUENTE[0][1] - ez * q) < 0.9 ? Math.max(groundY(x, z), lerp(groundY(-31.3, 18.1), groundY(-33.7, 22.4), q) + 0.15) : groundY(x, z) }
+        const y = (x, z) => { const ex = PUENTE[1][0] - PUENTE[0][0], ez = PUENTE[1][1] - PUENTE[0][1], q = clamp01(((x - PUENTE[0][0]) * ex + (z - PUENTE[0][1]) * ez) / (ex * ex + ez * ez)); return Math.hypot(x - PUENTE[0][0] - ex * q, z - PUENTE[0][1] - ez * q) < 0.9 ? Math.max(groundY(x, z), lerp(groundY(PUENTE[0][0] + 0.2, PUENTE[0][1] - 0.4), groundY(PUENTE[1][0] - 0.2, PUENTE[1][1] + 0.4), q) + 0.15) : groundY(x, z) }
         const wide = k === 'pie' ? 0.36 : 0.5
         ribbon(b, 'r', axis, -wide, wide, y, 0.42)
         for (const [x, z, a] of along(axis, 2.6, 1.4)) {

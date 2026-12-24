@@ -34,14 +34,14 @@ export const ROOMS = [
     { id: 'carpa', name: 'Carpa', floor: 0, at: [6.4, 11], y: PATIO, space: 'bbq', out: true, site: true, labelY: 3 },
     // solo se rotulan en la vista "Todo el lote"
     { id: 'casa', name: 'La casa', floor: 0, at: [3.5, 3.8], y: 0, lot: true, site: true, labelY: 7.6 },
-    { id: 'porton', name: 'Portón', floor: 0, at: [-32.5, -11.9], y: -7.4, lot: true, site: true, space: 'entorno', photo: 8, labelY: 4.6 },
-    { id: 'placa', name: 'Placa huella', floor: 0, at: [-15, 0.8], y: -2.6, lot: true, site: true, space: 'entorno', photo: 8 },
+    { id: 'porton', name: 'Portón', floor: 0, at: [-24.8, -11.4], y: -7.1, lot: true, site: true, space: 'entorno', photo: 8, labelY: 4.6 },
+    { id: 'placa', name: 'Placa huella', floor: 0, at: [-15, -2], y: -3.5, lot: true, site: true, space: 'entorno', photo: 8 },
     { id: 'sendero', name: 'Sendero', floor: 0, at: [-30.6, 8], y: -11, lot: true, site: true, space: 'naturaleza', photo: 2, labelY: 1 },
-    { id: 'parqueadero', name: 'Parqueadero', floor: 0, at: [-37.6, 38.6], y: -15.3, lot: true, site: true, space: 'entorno', photo: 10, labelY: 3.6 },
+    { id: 'parqueadero', name: 'Parqueadero', floor: 0, at: [-37.4, 37.8], y: -15.3, lot: true, site: true, space: 'entorno', photo: 10, labelY: 3.6 },
     { id: 'frutales', name: 'Frutales', floor: 0, at: [36, 4.5], y: 15, lot: true, site: true, space: 'naturaleza', photo: 1, labelY: 4 },
     { id: 'pavimento', name: 'Vía Bogotá – Anapoima', floor: 0, at: [-52, 144.2], y: -12.4, lot: true, site: true, labelY: 0.5 },
     { id: 'acceso', name: 'Vía de acceso', floor: 0, at: [-61.5, 85], y: -11.6, lot: true, site: true, labelY: 0.5 },
-    { id: 'puente', name: 'Puente', floor: 0, at: [-32.5, 20.2], y: -15.2, lot: true, site: true, space: 'naturaleza', photo: 3, labelY: 1.2 },
+    { id: 'puente', name: 'Puente', floor: 0, at: [-34.8, 24.4], y: -15.2, lot: true, site: true, space: 'naturaleza', photo: 3, labelY: 1.2 },
 ]
 
 // ---------- Texturas dibujadas en código (no pesan nada) ----------
@@ -480,7 +480,7 @@ function site(group, mats, around, lote, acceso) {
     const near = makeCrown(lumps, 1), far = makeCrown(lumps.map(([x, y, z, q]) => [x, y, z, q * 1.06]), 0)
     const T1 = [], tones = ['#5f8f3e', '#4d7d35', '#76a548', '#3f6e33', '#88b553', '#567f3a']
     const busy = (x, z, m) => (x > -6.5 - m && x < 9.5 + m && z > -3.2 - m && z < 13.8 + m) || (x > -12 - m && x < -5 && z > -10 - m && z < 2 + m) ||
-        nearAxis(PLACA, x, z)[0] < 1.9 + m || nearAxis(VIA, x, z)[0] < 1.8 + m || nearAxis(SENDERO, x, z)[0] < 0.6 + m * 0.75 || sdPoly(PARQUEADERO, x, z) < 0.3 + m * 0.8 || sdPoly(BASE, x, z) < 0.3 + m || (x < -3 && nearAxis(CANADA, x, z)[0] < 0.9 + m * 0.45) ||
+        nearAxis(PLACA, x, z)[0] < 1.9 + m || nearAxis(VIA, x, z)[0] < 1.8 + m || nearAxis(SENDERO, x, z)[0] < 0.6 + m * 0.75 || sdPoly(PARQUEADERO, x, z) < 0.3 + m * 0.8 || sdPoly(BASE, x, z) < 0.3 + m || (sdPoly(LOTE, x, z) < 0 && nearAxis(CANADA, x, z)[0] < 0.9 + m * 0.45) ||
         nearAxis(CERCA_VIVA, x, z)[0] < 1.6 + m * 0.8 || (x > 42 && x < 48.5 && z > 4 && z < 8.6)
     const free = (x, z, s, k = 0.72) => !busy(x, z, s * 0.95) && !T1.some(t => t[3] !== 'seto' && Math.hypot(t[0] - x, t[1] - z) < (t[2] + s) * k)
     // cerca viva de limoncillo a lo largo del lindero izquierdo: tupida y pareja, más baja frente a la polisombra
@@ -577,7 +577,7 @@ export function buildHouse(scene) {
         ;(r.floor ? G.p2 : G.p1Base).add(m); pick.push(m)
     })
     const invisible = new THREE.MeshBasicMaterial({ visible: false })
-    ;[['porton', 2.4, 5, 4.2, [-32.5, -5.6, -11.9]], ['parqueadero', 9, 9, 3.4, [-37.4, -13.7, 38.4]], ['piscina', 5.4, 9.5, 0.4, [-8.6, DECK, -4.6]], ['bbq', 3.8, 1.2, 1.4, [2.1, PATIO + 0.6, 12.3]], ['carpa', 3.2, 3, 2.7, [6.4, PATIO + 1.3, 11]]].forEach(([id, w, d, h, at]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), invisible); m.position.set(...at); m.userData.room = ROOMS.find(r => r.id === id); G.site.add(m); pick.push(m) })
+    ;[['porton', 2.4, 5, 4.2, [-24.8, -5.3, -11.4]], ['parqueadero', 9, 9, 3.4, [-37.2, -13.7, 37.6]], ['piscina', 5.4, 9.5, 0.4, [-8.6, DECK, -4.6]], ['bbq', 3.8, 1.2, 1.4, [2.1, PATIO + 0.6, 12.3]], ['carpa', 3.2, 3, 2.7, [6.4, PATIO + 1.3, 11]]].forEach(([id, w, d, h, at]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), invisible); m.position.set(...at); m.userData.room = ROOMS.find(r => r.id === id); G.site.add(m); pick.push(m) })
     scene.add(G.site, G.around, G.lote, G.acceso, G.p1Full, G.p1Cut, G.p1Base, G.p2, G.roof, G.jacRoof, G.inside)
     return { G, pick, clearView, routes }
 }

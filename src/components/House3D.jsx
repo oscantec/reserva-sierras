@@ -78,9 +78,9 @@ const VIEWS = [
 const STEPS = [
     { title: 'Entra desde la vía Bogotá – Anapoima', text: 'Viniendo de Bogotá, la entrada queda a la derecha, unos 5 km antes de Anapoima. Abre Waze y te lleva hasta aquí.', link: { href: 'https://waze.com/ul/hd2g40b20f', label: 'Abrir en Waze' }, photo: fotoEntrada, alt: 'Entrada a la vía de acceso, vista desde la vía pavimentada', at: [-67, -11.5, 136], dir: [4, 7, 13], d: 36, on: ['via'], far: true },
     { title: 'Sigue la vía de acceso', text: 'Es una vía destapada, apta para cualquier carro. Sigue derecho hasta ver el portón blanco de malla.', facts: ['Unos 100 m hasta el parqueadero'], at: [-57, -12, 90], dir: [-13, 11, 7], d: 92, on: ['via'], far: true },
-    { title: 'Deja el carro en el parqueadero', text: 'Queda sobre la vía, antes de la bajada, y tiene sombra. Es la opción que recomendamos.', photo: fotoParqueadero, alt: 'Parqueadero con cubierta de polisombra', at: [-38, -14.4, 38.5], dir: [-13, 9, 3], d: 27, on: ['via'] },
-    { title: 'Sube a pie por el sendero', text: 'Desde el parqueadero, baja hasta el puente del antiguo paso de agua, sube por las losas y termina por la placa huella.', facts: ['15 m al puente', '50 m a la placa huella', '25 m a la casa'], photo: fotoSendero, alt: 'Escaleras y puente del sendero', at: [-28, -11, 14], dir: [-13, 13, 3], d: 50, on: ['pie'] },
-    { title: 'En carro hasta la casa: no lo recomendamos', text: 'La subida hasta el portón es muy pendiente y la curva para tomar la placa huella es muy cerrada. Solo para conductores con mucha experiencia.', facts: ['60 m al portón', '35 m de placa huella'], warn: true, photo: fotoPlaca, alt: 'Portón y subida por la placa huella', at: [-28, -9, 1], dir: [-13, 7, 2], d: 50, on: ['carro'] },
+    { title: 'Deja el carro en el parqueadero', text: 'Queda sobre la vía, antes de la bajada, y tiene sombra. Es la opción que recomendamos.', photo: fotoParqueadero, alt: 'Parqueadero con cubierta de polisombra', at: [-38, -14.4, 38], dir: [-13, 9, 3], d: 27, on: ['via'] },
+    { title: 'Sube a pie por el sendero', text: 'Desde el parqueadero, baja hasta el puente del antiguo paso de agua, sube por las losas y termina por la placa huella.', facts: ['10 m al puente', '50 m a la placa huella', '20 m a la casa'], photo: fotoSendero, alt: 'Escaleras y puente del sendero', at: [-29, -11, 14], dir: [-13, 13, 3], d: 50, on: ['pie'] },
+    { title: 'En carro hasta la casa: no lo recomendamos', text: 'La subida hasta el portón es muy pendiente y la curva para tomar la placa huella es muy cerrada. Solo para conductores con mucha experiencia.', facts: ['70 m al portón', '25 m de placa huella'], warn: true, photo: fotoPlaca, alt: 'Portón y subida por la placa huella', at: [-28, -9, 1], dir: [-13, 7, 2], d: 50, on: ['carro'] },
     { title: 'Llegaste a la casa', text: 'El camino termina en el patio, entre la casa y la piscina.', facts: ['A pie: unos 90 m en total', 'Subida: unos 15 m'], at: [-2.5, 0.6, 1], dir: [-13, 7.5, 5], d: 30, on: ['pie'] },
 ]
 const CAMS = {
@@ -144,6 +144,7 @@ export default function House3D({ onOpenSpace, onClose, start = 'fachadas', embe
             const eye = new THREE.Vector3(...q.slice(1, 4)), dir = new THREE.Vector3(...q.slice(4, 7)).sub(eye).normalize(), far = AIR.test(id)
             photo = { q, inside, far }; current = 'foto'
             applyView(G, lot ? 'lote' : 'fachadas'); setRange(scene, lot)
+            if (id === 'portada3') { scene.fog.near = 110; scene.fog.far = 230 } // esa foto se tomó desde lejos
             G.inside.visible = inside; scene.userData.indoor(inside); G.p2.position.y = FLOOR_H
             Object.values(routes).forEach(k => { k.visible = false })
             // de cerca se mira alrededor, parado en el mismo punto; las aéreas giran sobre la casa
