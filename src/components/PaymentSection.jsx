@@ -180,7 +180,7 @@ export default function PaymentSection() {
 
                 {/* Payment Method Selector - Grid Layout */}
                 <div className="max-w-2xl mx-auto">
-                    <p className="text-xs font-semibold uppercase tracking-[0.18em] mb-3 text-center" style={{ color: '#b93c0b' }}>Método de Pago</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.18em] mb-3 text-center" style={{ color: '#d9761f' }}>Método de Pago</p>
                     <div className="grid grid-cols-3 gap-3">
                         {paymentMethods.map((method) => (
                             <button
@@ -192,8 +192,8 @@ export default function PaymentSection() {
                                     <span className="material-symbols-outlined text-2xl">{method.icon}</span>
                                 </div>
                                 <div>
-                                    <p className="font-semibold text-sm" style={{ color: '#1b1d1c' }}>{method.label}</p>
-                                    <p className="text-xs hidden sm:block" style={{ color: '#5b605c' }}>{method.desc}</p>
+                                    <p className="font-semibold text-sm" style={{ color: '#15201a' }}>{method.label}</p>
+                                    <p className="text-xs hidden sm:block" style={{ color: '#55645a' }}>{method.desc}</p>
                                 </div>
                             </button>
                         ))}
@@ -285,7 +285,7 @@ export default function PaymentSection() {
                                     <button
                                         onClick={validateAccess}
                                         disabled={isValidating || !reservationRef.trim() || !codigoUnico.trim()}
-                                        className="w-full py-3 px-6 rounded-premium bg-premium-mango hover:bg-premium-lime text-premium-ink font-semibold shadow-premium hover:shadow-gold-glow transition-all ease-premium flex items-center justify-center gap-2 disabled:opacity-60"
+                                        className="w-full py-3 px-6 rounded-premium bg-premium-forest hover:bg-premium-pine text-premium-cream font-semibold shadow-premium hover:shadow-gold-glow transition-all ease-premium flex items-center justify-center gap-2 disabled:opacity-60"
                                     >
                                         {isValidating ? (
                                             <>

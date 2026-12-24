@@ -1,26 +1,26 @@
-.house3d { position: fixed; inset: 0; z-index: 56; display: flex; flex-direction: column; color: #1b1d1c;
-  background: radial-gradient(120% 80% at 50% 30%, #f5f6f4 0%, #dcdfda 100%); animation: galeriaFade .25s ease-out; }
-.house3d--loading { align-items: center; justify-content: center; font-size: 1rem; color: #5b605c; }
+.house3d { position: fixed; inset: 0; z-index: 56; display: flex; flex-direction: column; color: #15201a;
+  background: radial-gradient(120% 80% at 50% 30%, #f6f2ea 0%, #e6e0d2 100%); animation: galeriaFade .25s ease-out; }
+.house3d--loading { align-items: center; justify-content: center; font-size: 1rem; color: #55645a; }
 .house3d__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px 18px 6px; }
-.house3d__eyebrow { margin: 0; font-size: .8rem; font-weight: 600; color: #b93c0b; }
-.house3d__title { margin: 4px 0 0; font-size: clamp(1.4rem, 5vw, 2rem); line-height: 1.05; font-weight: 600; letter-spacing: -.02em; }
-.house3d .galeria-viewer__btn { background: #262928; color: #f1f3ee; }
+.house3d__eyebrow { margin: 0; font-size: .8rem; font-weight: 600; color: #c2661a; }
+.house3d__title { margin: 4px 0 0; font-size: clamp(1.4rem, 5vw, 2rem); line-height: 1.05; font-weight: 300; font-stretch: 125%; letter-spacing: -.02em; }
+.house3d .galeria-viewer__btn { background: #16291f; color: #efe8dc; }
 .house3d__canvas { position: relative; flex: 1; min-height: 0; touch-action: none; }
 .house3d__canvas canvas { display: block; width: 100%; height: 100%; }
 .house3d__labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-.house3d__label { position: absolute; left: 0; top: 0; pointer-events: auto; padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: #1b1d1c; font-size: .72rem; font-weight: 600; white-space: nowrap; box-shadow: 0 2px 8px rgba(27, 29, 28, .18); }
-.house3d__label.has-photos::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 6px; border-radius: 50%; background: #e8581c; vertical-align: middle; }
-.house3d__label.is-selected { background: #262928; color: #f1f3ee; }
+.house3d__label { position: absolute; left: 0; top: 0; pointer-events: auto; padding: 4px 9px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: #15201a; font-size: .72rem; font-weight: 600; white-space: nowrap; box-shadow: 0 2px 8px rgba(21, 32, 26, .18); }
+.house3d__label.has-photos::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 6px; border-radius: 50%; background: #f0913a; vertical-align: middle; }
+.house3d__label.is-selected { background: #16291f; color: #efe8dc; }
 .house3d__bottom { padding: 10px 18px calc(14px + env(safe-area-inset-bottom)); min-height: 76px; }
-.house3d__hint { margin: 12px 0 0; text-align: center; font-size: .85rem; color: #5b605c; }
-.house3d__picked { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 16px; background: #262928; color: #f1f3ee; }
+.house3d__hint { margin: 12px 0 0; text-align: center; font-size: .85rem; color: #55645a; }
+.house3d__picked { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 16px; background: #16291f; color: #efe8dc; }
 .house3d__picked-name { margin: 0; font-size: 1.1rem; font-weight: 600; color: #fff; }
-.house3d__picked-floor { margin: 2px 0 0; font-size: .8rem; color: rgba(241, 243, 238, .7); }
-.house3d__photos { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 999px; background: #afe051; color: #1b1d1c; font-weight: 600; font-size: .9rem; }
-.house3d button:focus-visible { outline: 2px solid #e8581c; outline-offset: 2px; }
+.house3d__picked-floor { margin: 2px 0 0; font-size: .8rem; color: rgba(239, 232, 220, .7); }
+.house3d__photos { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 999px; background: #f0913a; color: #15201a; font-weight: 600; font-size: .9rem; }
+.house3d button:focus-visible { outline: 2px solid #f0913a; outline-offset: 2px; }
 @media (max-width: 639px) { .house3d__label { padding: 3px 7px; font-size: .66rem; } }
-.house3d__failed { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; padding: 24px; text-align: center; color: #5b605c; }
-.house3d__step { max-width: 640px; margin: 0 auto; padding: 14px 16px; border-radius: 16px; background: #262928; color: #f1f3ee; }
+.house3d__failed { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; padding: 24px; text-align: center; color: #55645a; }
+.house3d__step { max-width: 640px; margin: 0 auto; padding: 14px 16px; border-radius: 16px; background: #16291f; color: #efe8dc; }
 .house3d__step-main { display: flex; gap: 14px; align-items: flex-start; }
 .house3d__step-text { flex: 1; min-width: 0; min-height: 96px; }
 .house3d__step .is-warn { color: #ffb38a; }
@@ -28,48 +28,48 @@
 .house3d__step-photo { position: relative; flex: 0 0 104px; height: 104px; overflow: hidden; border-radius: 12px; }
 .house3d__step-photo img { width: 100%; height: 100%; object-fit: cover; }
 .house3d__step-photo span { position: absolute; inset: auto 0 0; padding: 14px 4px 5px; background: linear-gradient(transparent, rgba(0, 0, 0, .75)); color: #fff; font-size: .74rem; font-weight: 600; text-align: center; }
-.house3d__zoom { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 16px; background: rgba(18, 20, 19, .94); }
+.house3d__zoom { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 16px; background: rgba(10, 18, 13, .94); }
 .house3d__zoom img { max-width: 100%; max-height: 100%; border-radius: 12px; object-fit: contain; }
 .house3d__zoom .galeria-viewer__btn { position: absolute; top: 16px; right: 18px; }
-.house3d__step-count { margin: 0 0 2px; font-size: .8rem; font-weight: 600; color: #afe051; }
-.house3d__step-body { margin: 6px 0 0; font-size: .92rem; line-height: 1.45; color: rgba(241, 243, 238, .86); }
+.house3d__step-count { margin: 0 0 2px; font-size: .8rem; font-weight: 600; color: #f0a45c; }
+.house3d__step-body { margin: 6px 0 0; font-size: .92rem; line-height: 1.45; color: rgba(239, 232, 220, .86); }
 .house3d__step-nav { display: flex; gap: 10px; margin-top: 12px; }
-.house3d__step-nav button { flex: 1; min-height: 44px; border-radius: 999px; border: 1px solid rgba(241, 243, 238, .35); font-weight: 600; font-size: .92rem; color: #f1f3ee; }
+.house3d__step-nav button { flex: 1; min-height: 44px; border-radius: 999px; border: 1px solid rgba(239, 232, 220, .35); font-weight: 600; font-size: .92rem; color: #efe8dc; }
 .house3d__step-nav button:disabled { opacity: .35; }
-.house3d__step-nav .is-main { border-color: #afe051; background: #afe051; color: #1b1d1c; }
+.house3d__step-nav .is-main { border-color: #f0913a; background: #f0913a; color: #15201a; }
 .house3d__step-facts { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
-.house3d__step-facts li { padding: 4px 10px; border-radius: 999px; background: rgba(175, 224, 81, .18); color: #d3f09b; font-size: .8rem; font-weight: 600; }
-.house3d__step-link { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin-top: 12px; border-radius: 999px; background: #f1f3ee; color: #262928; font-weight: 600; font-size: .95rem; }
-.house3d__step-link:focus-visible { outline: 2px solid #e8581c; outline-offset: 2px; }
+.house3d__step-facts li { padding: 4px 10px; border-radius: 999px; background: rgba(240, 145, 58, .18); color: #ffd3a8; font-size: .8rem; font-weight: 600; }
+.house3d__step-link { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin-top: 12px; border-radius: 999px; background: #efe8dc; color: #16291f; font-weight: 600; font-size: .95rem; }
+.house3d__step-link:focus-visible { outline: 2px solid #f0913a; outline-offset: 2px; }
 .house3d__zoombtns { position: absolute; right: 12px; bottom: 12px; display: grid; gap: 8px; }
-.house3d__zoombtns button { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: rgba(255, 255, 255, .92); color: #1b1d1c; box-shadow: 0 2px 8px rgba(27, 29, 28, .2); }
+.house3d__zoombtns button { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: rgba(255, 255, 255, .92); color: #15201a; box-shadow: 0 2px 8px rgba(21, 32, 26, .2); }
 .house3d--embedded { position: relative; inset: auto; z-index: auto; height: calc(100svh - 76px); min-height: 640px; max-height: 980px; animation: none; background: transparent; }
-.house3d--embedded .house3d__eyebrow { color: #b93c0b; }
+.house3d--embedded .house3d__eyebrow { color: #d9761f; }
 .house3d--embedded .house3d__top, .house3d--embedded .house3d__floors { width: min(1280px, 100% - 12px); margin-inline: auto; }
-.guide-page .house3d--embedded .house3d__title { color: #262928; }
+.guide-page .house3d--embedded .house3d__title { color: #16291f; }
 .house3d--embedded .house3d__zoom { position: fixed; z-index: 60; }
 @media (max-width: 900px) { .house3d--embedded { height: calc(100svh - 64px); } }
 .house3d--embedded .house3d__canvas { touch-action: pan-y; }
 .house3d__icon { width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* En la portada: verde bosque, botones de vidrio y mango */
-.house3d--home { height: auto; min-height: 0; max-height: none; color: #f1f3ee; }
-.house3d--home .house3d__canvas { flex: none; height: clamp(420px, 72svh, 760px); overflow: hidden; border: 1px solid rgba(241, 243, 238, .14); border-radius: 22px; background: #d3e6ee; }
+.house3d--home { height: auto; min-height: 0; max-height: none; color: #efe8dc; }
+.house3d--home .house3d__canvas { flex: none; height: clamp(420px, 72svh, 760px); overflow: hidden; border: 1px solid rgba(239, 232, 220, .14); border-radius: 22px; background: #d3e6ee; }
 .house3d--home .house3d__bottom { min-height: 92px; padding: 16px 0 0; }
-.house3d--home .house3d__hint { text-align: left; font-size: .95rem; color: rgba(241, 243, 238, .7); }
-.house3d--home .house3d__picked { padding: 14px 20px; border: 1px solid rgba(241, 243, 238, .14); background: rgba(241, 243, 238, .07); }
+.house3d--home .house3d__hint { text-align: left; font-size: .95rem; color: rgba(239, 232, 220, .7); }
+.house3d--home .house3d__picked { padding: 14px 20px; border: 1px solid rgba(239, 232, 220, .14); background: rgba(239, 232, 220, .07); }
 @media (max-width: 720px) { .house3d--home .house3d__canvas { height: 62svh; min-height: 380px; } }
 /* Vistas: una sola barra, cada una con su dibujo */
-.house3d__floors { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; width: min(720px, 100% - 24px); margin: 6px auto 12px; padding: 5px; border-radius: 20px; background: rgba(38, 41, 40, .09); }
-.house3d__floors button { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 8px; border-radius: 15px; color: #1b1d1c; font-size: .95rem; font-weight: 500; white-space: nowrap; transition: background .2s, color .2s; }
-.house3d__floors button:hover { background: rgba(38, 41, 40, .09); }
-.house3d__floors button[aria-pressed="true"] { background: #afe051; color: #1b1d1c; font-weight: 600; }
-.house3d__floors button:focus-visible { outline: 2px solid #e8581c; outline-offset: 2px; }
+.house3d__floors { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; width: min(720px, 100% - 24px); margin: 6px auto 12px; padding: 5px; border-radius: 20px; background: rgba(22, 41, 31, .09); }
+.house3d__floors button { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 8px; border-radius: 15px; color: #15201a; font-size: .95rem; font-weight: 500; white-space: nowrap; transition: background .2s, color .2s; }
+.house3d__floors button:hover { background: rgba(22, 41, 31, .09); }
+.house3d__floors button[aria-pressed="true"] { background: #f0913a; color: #0f1d16; font-weight: 600; }
+.house3d__floors button:focus-visible { outline: 2px solid #f0913a; outline-offset: 2px; }
 .house3d__floors svg { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .house3d__floors .is-fill { fill: currentColor; }
-.house3d--home .house3d__floors { width: 100%; margin: 0 0 14px; border: 1px solid rgba(241, 243, 238, .14); background: rgba(241, 243, 238, .06); }
+.house3d--home .house3d__floors { width: 100%; margin: 0 0 14px; border: 1px solid rgba(239, 232, 220, .14); background: rgba(239, 232, 220, .06); }
 .house3d--home .house3d__floors button { min-height: 58px; font-size: 1rem; }
-.house3d--home .house3d__floors button:not([aria-pressed="true"]) { color: #f1f3ee; }
-.house3d--home .house3d__floors button:hover:not([aria-pressed="true"]) { background: rgba(241, 243, 238, .1); }
+.house3d--home .house3d__floors button:not([aria-pressed="true"]) { color: #efe8dc; }
+.house3d--home .house3d__floors button:hover:not([aria-pressed="true"]) { background: rgba(239, 232, 220, .1); }
 @media (max-width: 720px) {
   .house3d .house3d__floors button { flex-direction: column; gap: 5px; min-height: 66px; padding: 0 2px; font-size: .78rem; }
 }
@@ -77,17 +77,17 @@
 .house3d__veil { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; object-fit: cover; pointer-events: none; transition: opacity 1.2s ease; }
 .house3d__veil.is-gone { opacity: 0; }
 /* Desde la galería: el modelo llena la pantalla y los controles flotan encima */
-.house3d--full { animation: none; background: #262928; pointer-events: none; }
+.house3d--full { animation: none; background: #16291f; pointer-events: none; }
 .house3d--full > * { position: relative; z-index: 1; pointer-events: auto; }
 .house3d--full .house3d__canvas { position: absolute; inset: 0; z-index: 0; }
 .house3d--full .house3d__top { order: -2; align-items: center; pointer-events: none; }
 .house3d--full .house3d__top button { pointer-events: auto; }
-.house3d--full .house3d__top > div { padding: 10px 20px 12px; border-radius: 18px; background: rgba(241, 243, 238, .94); }
+.house3d--full .house3d__top > div { padding: 10px 20px 12px; border-radius: 18px; background: rgba(239, 232, 220, .94); }
 .house3d--full .house3d__eyebrow { display: none; }
 .house3d--full .house3d__title { margin: 0; font-size: 1.15rem; }
-.house3d--full .house3d__floors { order: -1; background: rgba(241, 243, 238, .94); box-shadow: 0 6px 24px rgba(27, 29, 28, .16); }
+.house3d--full .house3d__floors { order: -1; background: rgba(239, 232, 220, .94); box-shadow: 0 6px 24px rgba(15, 29, 22, .16); }
 .house3d--full .house3d__bottom { width: min(560px, 100%); min-height: 0; margin: auto auto 0; }
-.house3d--full .house3d__hint { margin: 0; padding: 12px 18px; border-radius: 16px; background: rgba(241, 243, 238, .94); }
+.house3d--full .house3d__hint { margin: 0; padding: 12px 18px; border-radius: 16px; background: rgba(239, 232, 220, .94); }
 .house3d--full .house3d__zoombtns { bottom: calc(104px + env(safe-area-inset-bottom)); }
 @media (min-width: 900px) { .house3d--full .house3d__floors { position: absolute; top: 10px; left: 0; right: 0; } .house3d--full .house3d__zoombtns { bottom: 24px; right: 24px; } }
 @media (prefers-reduced-motion: reduce) { .house3d__veil { transition: none; } }

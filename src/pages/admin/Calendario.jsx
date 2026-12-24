@@ -7,9 +7,9 @@ export default function Calendario() {
     const [currentDate, setCurrentDate] = useState(new Date())
     const [config, setConfig] = useState(null)
     const [siteColors, setSiteColors] = useState({
-        todayBorder: '#3d4240',
-        todayText: '#262928',
-        todayPulse: '#5c8a12',
+        todayBorder: '#2d6a4f',
+        todayText: '#1b4332',
+        todayPulse: '#40916c',
         platformAirbnb: '#2f4858',
         platformBooking: '#006076',
         platformGoogle: '#0094a8'

@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react'
-import { colorNuevo } from '../utils/paleta'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import { lookupReserva, appendHuespedData } from '../utils/googleSheets'
@@ -62,10 +61,10 @@ export default function CheckIn() {
 
     // Colores configurables
     const [siteColors, setSiteColors] = useState({
-        warningBg: '#3d4240',
+        warningBg: '#2d6a4f',
         warningText: '#ffffff',
         warningIcon: '#ffffff',
-        warningBorder: '#262928'
+        warningBorder: '#1b4332'
     })
 
     // Contenido dinámico de la página
@@ -108,10 +107,10 @@ export default function CheckIn() {
             if (config.siteColors) {
                 setSiteColors(prev => ({
                     ...prev,
-                    warningBg: colorNuevo(config.siteColors.warningBg) || prev.warningBg,
-                    warningText: colorNuevo(config.siteColors.warningText) || prev.warningText,
-                    warningIcon: colorNuevo(config.siteColors.warningIcon) || prev.warningIcon,
-                    warningBorder: colorNuevo(config.siteColors.warningBorder) || prev.warningBorder
+                    warningBg: config.siteColors.warningBg || prev.warningBg,
+                    warningText: config.siteColors.warningText || prev.warningText,
+                    warningIcon: config.siteColors.warningIcon || prev.warningIcon,
+                    warningBorder: config.siteColors.warningBorder || prev.warningBorder
                 }))
             }
             // Load page content
@@ -352,7 +351,7 @@ export default function CheckIn() {
                                 </div>
                                 <div className="flex justify-end">
                                     <button
-                                        className="w-full md:w-auto px-6 py-3 bg-premium-mango hover:bg-premium-lime text-premium-ink font-semibold rounded-premium shadow-premium hover:shadow-gold-glow transition-all ease-premium flex items-center justify-center gap-2 disabled:opacity-60"
+                                        className="w-full md:w-auto px-6 py-3 bg-premium-forest hover:bg-premium-pine text-premium-cream font-semibold rounded-premium shadow-premium hover:shadow-gold-glow transition-all ease-premium flex items-center justify-center gap-2 disabled:opacity-60"
                                         type="button"
                                         onClick={validarReserva}
                                         disabled={validando || reservaValidada !== null}
@@ -603,7 +602,7 @@ export default function CheckIn() {
                                     </label>
                                     <div className="flex gap-4 w-full md:w-auto">
                                         <button
-                                            className="flex-1 md:flex-none px-8 py-3 bg-premium-mango hover:bg-premium-lime text-premium-ink font-semibold rounded-premium shadow-premium hover:shadow-gold-glow transition-all ease-premium transform active:scale-95 disabled:opacity-50"
+                                            className="flex-1 md:flex-none px-8 py-3 bg-premium-forest hover:bg-premium-pine text-premium-cream font-semibold rounded-premium shadow-premium hover:shadow-gold-glow transition-all ease-premium transform active:scale-95 disabled:opacity-50"
                                             type="button"
                                             onClick={enviarRegistro}
                                             disabled={enviando || !aceptaTerminos}

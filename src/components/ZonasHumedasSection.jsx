@@ -112,28 +112,28 @@ export default function ZonasHumedasSection() {
                                         <span className={`material-symbols-outlined text-3xl ${zona.iconColor}`}>{zona.icon}</span>
                                     </div>
                                     <div>
-                                        <h3 className="font-premium-display text-lg" style={{ color: '#1b1d1c' }}>{zona.title}</h3>
-                                        <p className="text-sm" style={{ color: '#5b605c' }}>{zona.subtitle}</p>
+                                        <h3 className="font-premium-display text-lg" style={{ color: '#15201a' }}>{zona.title}</h3>
+                                        <p className="text-sm" style={{ color: '#55645a' }}>{zona.subtitle}</p>
                                     </div>
                                 </div>
-                                <span className={`text-xs font-semibold px-3 py-1 rounded-full ${zona.badgeColor}`} style={{ color: '#b93c0b' }}>
+                                <span className={`text-xs font-semibold px-3 py-1 rounded-full ${zona.badgeColor}`} style={{ color: '#d9761f' }}>
                                     {zona.badge}
                                 </span>
                             </div>
 
                             {/* Rules List */}
                             <div className="space-y-3">
-                                <p className="text-xs font-semibold uppercase tracking-[0.18em] mb-3" style={{ color: '#b93c0b' }}>Normas de uso</p>
+                                <p className="text-xs font-semibold uppercase tracking-[0.18em] mb-3" style={{ color: '#d9761f' }}>Normas de uso</p>
                                 {zona.rules.map((rule, index) => (
                                     <div
                                         key={index}
                                         className="flex items-start gap-3 p-3 rounded-premium hairline"
-                                        style={{ background: '#f5f6f4', borderColor: 'rgba(27,29,28,.08)' }}
+                                        style={{ background: '#f3f6f1', borderColor: 'rgba(21,32,26,.08)' }}
                                     >
-                                        <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: '#fbdccf', color: '#b93c0b' }}>
+                                        <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: '#fde6cf', color: '#d9761f' }}>
                                             <span className="material-symbols-outlined text-lg">{rule.icon}</span>
                                         </div>
-                                        <p className="text-sm leading-relaxed pt-1" style={{ color: '#1b1d1c' }}>{rule.text}</p>
+                                        <p className="text-sm leading-relaxed pt-1" style={{ color: '#15201a' }}>{rule.text}</p>
                                     </div>
                                 ))}
                             </div>
@@ -144,10 +144,10 @@ export default function ZonasHumedasSection() {
                 {/* Bottom Info - Custom color via CSS variable */}
                 <div
                     className="wellness-notice mt-6 rounded-premium p-4 flex items-start gap-3 hairline"
-                    style={{ background: '#f5f6f4', borderColor: 'rgba(27,29,28,.08)' }}
+                    style={{ background: '#f3f6f1', borderColor: 'rgba(21,32,26,.08)' }}
                 >
-                    <span className="material-symbols-outlined mt-0.5" style={{ color: '#b93c0b' }}>info</span>
-                    <p className="text-sm" style={{ color: '#1b1d1c' }}>
+                    <span className="material-symbols-outlined mt-0.5" style={{ color: '#d9761f' }}>info</span>
+                    <p className="text-sm" style={{ color: '#15201a' }}>
                         {content.bottomMessage.split('uso exclusivo').map((part, i) =>
                             i === 0 ? part : <><strong key={i}>uso exclusivo</strong>{part}</>
                         )}

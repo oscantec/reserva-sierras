@@ -87,11 +87,11 @@ function useElementWidth() {
 
 function TrendText({ delta, small = false }) {
     if (Math.abs(delta) < 0.05) {
-        return <span className={`inline-flex items-center gap-1 rounded-full bg-[#f0f1ef] text-[#5b605c] ${small ? 'px-2 py-0.5 text-xs' : 'px-3 py-1 text-sm'} font-medium`}>Sin cambios en 24 h</span>
+        return <span className={`inline-flex items-center gap-1 rounded-full bg-[#eef1ec] text-[#55645a] ${small ? 'px-2 py-0.5 text-xs' : 'px-3 py-1 text-sm'} font-medium`}>Sin cambios en 24 h</span>
     }
     const up = delta > 0
     return (
-        <span className={`inline-flex items-center gap-1 rounded-full font-medium ${small ? 'px-2 py-0.5 text-xs' : 'px-3 py-1 text-sm'} ${up ? 'bg-[#e4efe3] text-[#1f5133]' : 'bg-[#fdebe3] text-[#8f3009]'}`}>
+        <span className={`inline-flex items-center gap-1 rounded-full font-medium ${small ? 'px-2 py-0.5 text-xs' : 'px-3 py-1 text-sm'} ${up ? 'bg-[#e4efe3] text-[#1f5133]' : 'bg-[#fdf0e3] text-[#8a4511]'}`}>
             <span className="material-symbols-outlined" style={{ fontSize: small ? 14 : 18 }} aria-hidden="true">{up ? 'trending_up' : 'trending_down'}</span>
             {up ? 'Subió' : 'Bajó'} {fmtM3(Math.abs(delta))} m³ en 24 h
         </span>
@@ -103,9 +103,9 @@ function Sparkline({ values }) {
     const pts = values.map((v, i) => `${(i / (values.length - 1)) * 100},${36 - (Math.max(0, Math.min(100, v)) / 100) * 34 - 1}`).join(' ')
     return (
         <svg viewBox="0 0 100 36" preserveAspectRatio="none" className="w-full h-10" aria-hidden="true">
-            <line x1="0" y1="18" x2="100" y2="18" stroke="#ebedea" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-            <polyline points={`0,36 ${pts} 100,36`} fill="rgba(175,224,81,.16)" stroke="none" />
-            <polyline points={pts} fill="none" stroke="#3d4240" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+            <line x1="0" y1="18" x2="100" y2="18" stroke="#e6ebe3" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+            <polyline points={`0,36 ${pts} 100,36`} fill="rgba(64,145,108,.16)" stroke="none" />
+            <polyline points={pts} fill="none" stroke="#2f4a38" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
         </svg>
     )
 }
@@ -134,10 +134,10 @@ function WaterHistoryChart({ data, capacities }) {
                 <h2 className="text-lg md:text-2xl">¿Cómo ha cambiado el agua?</h2>
                 <p className="text-sm text-text-muted">Una medición por hora</p>
             </div>
-            <div className="inline-flex self-start rounded-full border border-[#cfd2cd] bg-white p-1" role="group" aria-label="Periodo">
+            <div className="inline-flex self-start rounded-full border border-[#cdd6ca] bg-white p-1" role="group" aria-label="Periodo">
                 {[['24h', 'Últimas 24 h'], ['7d', 'Últimos 7 días']].map(([id, label]) => (
                     <button key={id} type="button" onClick={() => { setRange(id); setHover(null) }} aria-pressed={range === id}
-                        className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${range === id ? 'bg-[#262928] !text-[#f1f3ee]' : 'text-[#1b1d1c] hover:bg-[#f0f1ef]'}`}>
+                        className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${range === id ? 'bg-[#16291f] !text-[#efe8dc]' : 'text-[#15201a] hover:bg-[#eef1ec]'}`}>
                         {label}
                     </button>
                 ))}
@@ -214,29 +214,29 @@ function WaterHistoryChart({ data, capacities }) {
                         onTouchMove={e => pick(e.touches[0].clientX, e.currentTarget.getBoundingClientRect())}>
                         {[0, 50, 100].map(p => (
                             <g key={p}>
-                                <line x1={padL} x2={W - padR} y1={y(p)} y2={y(p)} stroke={p === 0 ? '#cfd2cd' : '#ebedea'} strokeDasharray={p === 50 ? '4 4' : undefined} />
-                                <text x={padL - 8} y={y(p) + 4} textAnchor="end" fontSize="12" fill="#5b605c">{p === 100 ? 'Lleno' : p === 50 ? '50%' : 'Vacío'}</text>
+                                <line x1={padL} x2={W - padR} y1={y(p)} y2={y(p)} stroke={p === 0 ? '#cdd6ca' : '#e6ebe3'} strokeDasharray={p === 50 ? '4 4' : undefined} />
+                                <text x={padL - 8} y={y(p) + 4} textAnchor="end" fontSize="12" fill="#55645a">{p === 100 ? 'Lleno' : p === 50 ? '50%' : 'Vacío'}</text>
                             </g>
                         ))}
-                        <path d={area} fill="rgba(175,224,81,.16)" />
-                        <path d={line} fill="none" stroke="#3d4240" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+                        <path d={area} fill="rgba(64,145,108,.16)" />
+                        <path d={line} fill="none" stroke="#2f4a38" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
                         {ticks.map(tk => (
-                            <text key={tk.i} x={x(tk.i)} y={H - 8} textAnchor="middle" fontSize="12" fill="#5b605c">{tk.label}</text>
+                            <text key={tk.i} x={x(tk.i)} y={H - 8} textAnchor="middle" fontSize="12" fill="#55645a">{tk.label}</text>
                         ))}
-                        <circle cx={x(rows.length - 1)} cy={y(pct(last, 'total'))} r="4.5" fill="#afe051" stroke="#fff" strokeWidth="2" />
+                        <circle cx={x(rows.length - 1)} cy={y(pct(last, 'total'))} r="4.5" fill="#f0913a" stroke="#fff" strokeWidth="2" />
                         {h && (
                             <g>
-                                <line x1={x(hover)} x2={x(hover)} y1={padT} y2={y(0)} stroke="#5b605c" strokeDasharray="3 3" />
-                                <circle cx={x(hover)} cy={y(pct(h, 'total'))} r="5" fill="#fff" stroke="#3d4240" strokeWidth="2.5" />
+                                <line x1={x(hover)} x2={x(hover)} y1={padT} y2={y(0)} stroke="#55645a" strokeDasharray="3 3" />
+                                <circle cx={x(hover)} cy={y(pct(h, 'total'))} r="5" fill="#fff" stroke="#2f4a38" strokeWidth="2.5" />
                             </g>
                         )}
                     </svg>
                 )}
                 {h && (
-                    <div className="pointer-events-none absolute top-0 rounded-lg bg-[#262928] px-3 py-2 text-xs shadow-lg"
+                    <div className="pointer-events-none absolute top-0 rounded-lg bg-[#16291f] px-3 py-2 text-xs shadow-lg"
                         style={{ left: Math.min(Math.max(x(hover) - 80, 0), W - 160), width: 160 }}>
-                        <p className="!text-[#f1f3ee] opacity-75">{hLabel}</p>
-                        <p className="!text-[#f1f3ee] text-sm font-semibold">{fmtM3(h.total)} m³ · {Math.round(pct(h, 'total'))}%</p>
+                        <p className="!text-[#efe8dc] opacity-75">{hLabel}</p>
+                        <p className="!text-[#efe8dc] text-sm font-semibold">{fmtM3(h.total)} m³ · {Math.round(pct(h, 'total'))}%</p>
                     </div>
                 )}
             </div>
@@ -244,7 +244,7 @@ function WaterHistoryChart({ data, capacities }) {
             {/* Un tanque por tarjeta: sin líneas encimadas */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5">
                 {HISTORY_ZONES.map(z => (
-                    <div key={z.key} className="rounded-xl border border-[#dfe1dd] bg-[#f7f8f6] p-3">
+                    <div key={z.key} className="rounded-xl border border-[#dde3da] bg-[#f6f8f4] p-3">
                         <div className="flex items-baseline justify-between gap-2">
                             <p className="font-semibold">{z.label}</p>
                             <p className="text-lg font-semibold">{Math.round(pct(last, z.key))}%</p>
@@ -1077,7 +1077,7 @@ export default function AdminWaterStats() {
                                         <th className="py-2 md:py-3 px-3 md:px-6 text-xs font-semibold uppercase tracking-wider text-text-secondary-light whitespace-nowrap text-center">Casa<br /><span className="text-[10px] font-normal normal-case opacity-70">m³ / %</span></th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-[#f0f1ef]">
+                                <tbody className="divide-y divide-[#f0f4ef]">
                                     {(() => {
                                         // Group measurements by rounded timestamp (to nearest minute)
                                         const grouped = allMeasurements.reduce((acc, curr) => {

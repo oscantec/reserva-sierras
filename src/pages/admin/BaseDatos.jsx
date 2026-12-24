@@ -94,7 +94,7 @@ export default function BaseDatos() {
                                 ))}
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#f0f1ef] dark:divide-[#3d4240]">
+                        <tbody className="divide-y divide-[#f0f4ef] dark:divide-[#2a3825]">
                             {data.map((row, index) => (
                                 <tr key={index} className={`hover:bg-gray-100 transition-colors ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}>
                                     {headers.map((key, i) => (
@@ -107,7 +107,7 @@ export default function BaseDatos() {
                         </tbody>
                     </table>
                 </div>
-                <div className="bg-[#f5f6f4] px-6 py-3 border-t border-border-card dark:border-border-card-dark flex justify-between items-center">
+                <div className="bg-[#f3f6f1] px-6 py-3 border-t border-border-card dark:border-border-card-dark flex justify-between items-center">
                     <span className="text-xs text-text-muted">Mostrando {data.length} registros</span>
                 </div>
             </div>
