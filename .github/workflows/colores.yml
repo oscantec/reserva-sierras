@@ -1,0 +1,120 @@
+name: colores
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/colores.yml']
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Aplicar
+        run: |
+          cat > /tmp/pub.py <<'FINPY'
+          import re
+          hx={k:g[:6] for g in """1b1d1c:0f1d16,15201a,182c25,061820,081c15,111b0e 262928:16291f,1b4332,16382a,0a2429,1f3a29 3d4240:2f4a38,2d6a4f,2a3d24,2a3825 121413:0b1510 5b605c:55645a,577767 323634:214d3a,214d37,173d35 222524:0b2a2d e8581c:287452 8b918b:8a968d a9afa8:9fb3a5 f1f3ee:efe8dc,f3fbf5 ebedea:e6ebe3,e8f0ea,e4f0e8,d8e9dd dcdfda:d9e0d5,e6e0d2 dfe1dd:dde3da,e2dccf f0f1ef:eef1ec,f0f4ef f5f6f4:f3f6f1,f6f2ea,f0f6f2,f2f6f3 cfd2cd:cdd6ca,bfd3c5,b7d8c2 f7f8f6:f6f8f4 b9bdb6:c9c0ad ffffff:fffefb eef0ec:e7f0ea afe051:f0913a,74c69d,f0a45c c3ea7a:f5a457,f5a45a 9dd03c:e8822a 5c8a12:40916c d3f09b:b7e4c7,c5e5d3,ffd3a8 e9f8cc:d8f3dc b93c0b:d9761f,c2661a,b85c12,b45f17 b03a0c:a3530f fbdccf:fde6cf fdebe3:fdf0e3 f5c3ae:f3d3b0 7d2a08:7a3f0c 8f3009:8a4511""".split() for k in g[7:].split(',')}
+          rg=dict(p.split(':') for p in """239,232,220:241,243,238 15,29,22:27,29,28 21,32,26:27,29,28 22,48,43:27,29,28 27,67,50:38,41,40 240,145,58:175,224,81 64,145,108:175,224,81 45,106,79:61,66,64 4,18,26:27,29,28 22,41,31:38,41,40 31,74,62:175,224,81 28,25,23:27,29,28 243,251,245:241,243,238 230,235,227:235,237,234 183,228,199:175,224,81 10,29,22:27,29,28 10,18,13:18,20,19 239,233,220:212,216,210""".split())
+          def tr(s):
+              s=re.sub(r'(#|%23)([0-9a-fA-F]{6})\b',lambda m:m[1]+hx.get(m[2].lower(),m[2]),s)
+              def r(m):
+                  v=rg.get(','.join(m.groups()[1:]))
+                  return m[0] if not v else m[1]+v.replace(',',', ' if ', ' in m[0] else ',')
+              return re.sub(r'(rgba?\()(\d+), ?(\d+), ?(\d+)',r,s)
+          def orange(s):
+              out=[]
+              for l in s.split('\n'):
+                  l=re.sub(r'(outline: ?\dpx solid )#afe051',r'\1#e8581c',l)
+                  if 'accent-color' in l or 'focus' in l: l=re.sub(r'(accent-color: ?|border-color: )#afe051(?= !important; \}|; \})',r'\1#e8581c',l)
+                  if 'has-photos::after' in l or '[aria-current]::after' in l or 'page-heading__line > div' in l: l=l.replace('#afe051','#e8581c')
+                  out.append(l)
+              return '\n'.join(out)
+          def rd(f): return open(f,newline='').read()
+          def wr(f,s): open(f,'w',newline='').write(s)
+          C,A='src/components/','src/pages/admin/'
+          W='weather-dashboard.html'
+          for f in ['src/index.css','src/house3d.css',W,'tailwind.config.js',C+'PageHeader.jsx',C+'PaymentSection.jsx',C+'ZonasHumedasSection.jsx',C+'WaterConservationSection.jsx','src/pages/Reservas.jsx','src/pages/Registro.jsx','src/pages/Inicio.jsx',A+'Dashboard.jsx',A+'Calendario.jsx',A+'Login.jsx',A+'BaseDatos.jsx',A+'AdminWaterStats.jsx']:
+              t=orange(tr(rd(f))).replace('"Archivo"','"Figtree"')
+              if f[-4:] in ('.css','html'):
+                  t=re.sub(r' ?font-stretch: ?(125|100)%;?','',t)
+                  t=re.sub(r'font-weight:( ?)(200|300)\b',r'font-weight:\g<1>600',t)
+              wr(f,t)
+          def ed(f,*q):
+              s=rd(f)
+              for a,b in q:
+                  assert a in s,(f,a); s=s.replace(a,b)
+              wr(f,s)
+          for f in ['index.html','app.html','como-llegar.html',W]: ed(f,('family=Archivo:wdth,wght@62..125,300..700','family=Figtree:wght@300..800'))
+          P="""1b4332262928 2d6a4f3d4240 214d3a323634 182c251b1d1c 5777675b605c 111b0e1b1d1c e7f0eaeef0ec bfd3c5cfd2cd f0f6f2f5f6f4 b7d8c2cfd2cd 40916c5c8a12 74c69dafe051 95d5b2c3ea7a b7e4c7d3f09b d8f3dce9f8cc f8fcf6f0f1ef f8fbf9f8f9f7 eef4f0f0f1ef 3a624c3d4240""".split()
+          wr('src/utils/paleta.js',"""// Paleta de la página: gris oscuro #262928, verde #afe051 y naranja #e8581c. Letra: Figtree.
+          // El panel todavía guarda los verdes y la letra anteriores; aquí se cambian por los nuevos al mostrarlos.
+          export const LETRA = 'Figtree'
+          const NUEVO = {
+          """+''.join("    '#%s': '#%s',\n"%(p[:6],p[6:]) for p in P)+"""}
+          export const colorNuevo = (c) => (c && NUEVO[String(c).toLowerCase()]) || c
+          export const coloresNuevos = (colores) => Object.fromEntries(Object.entries(colores).map(([k, v]) => [k, colorNuevo(v)]))
+          export const letraNueva = (f) => (f === 'Inter' ? LETRA : f)
+          """)
+          ed('src/App.jsx',("import PageLoader from './components/PageLoader'","import PageLoader from './components/PageLoader'\nimport { coloresNuevos, letraNueva } from './utils/paleta'"),('= config.siteColors\n','= coloresNuevos(config.siteColors)\n'),('{f.fontGlobal}','{letraNueva(f.fontGlobal)}'))
+          ed('tailwind.config.js',('mango: "#afe051",','mango: "#afe051",\n                    lime: "#c3ea7a",'))
+          b=('bg-premium-forest hover:bg-premium-pine text-premium-cream font-semibold','bg-premium-mango hover:bg-premium-lime text-premium-ink font-semibold')
+          ed(C+'PaymentSection.jsx',b)
+          ed('src/pages/Reservas.jsx',b,('const cGreen = "#16302B" // premium-forest','const cGreen = "#afe051" // verde de la paleta'),('rgba(175, 224, 81, 0.15)" // premium-pine/15','rgba(175, 224, 81, 0.35)" // verde suave'),('textClass = "text-white font-bold"','textClass = "text-premium-ink font-bold"'),('size-3 rounded-full bg-premium-forest"','size-3 rounded-full bg-premium-mango"'))
+          ed('src/pages/Registro.jsx',b)
+          s=re.sub(r'config\.siteColors\.(warning\w+) \|\|',r'colorNuevo(config.siteColors.\1) ||',rd('src/pages/Registro.jsx')); i=s.index('\nimport ')
+          wr('src/pages/Registro.jsx',s[:i]+"\nimport { colorNuevo } from '../utils/paleta'"+s[i:])
+          ed(A+'Login.jsx',('linear-gradient(to bottom right, #5c8a12, #262928)','#3d4240'))
+          s=rd(W).replace('--mango-d:','--naranja:#e8581c;--mango-d:',1).replace('--mango:','--verde-c:#c3ea7a;--mango:',1)
+          wr(W,s)
+          ed(W,(':focus-visible{outline:2px solid var(--mango)',':focus-visible{outline:2px solid var(--naranja)'),('border-radius:50%;background:var(--mango)}\n    .site-admin','border-radius:50%;background:var(--naranja)}\n    .site-admin'),
+          ('    .forecast{position:relative}','    .rail{color:var(--ink);background:var(--mango);border:0;backdrop-filter:none;-webkit-backdrop-filter:none}\n    .rail .place,.rail .metrics,.rail .bogota{color:rgba(27,29,28,.86)}.rail .bogota strong,.rail .metric .icon{color:var(--ink)}.rail .big-temp i{color:#b93c0b}\n    .forecast{position:relative}'),
+          ('    @media (max-width:560px){.home-schedule-item{','    .home-schedule{gap:16px;border-top:0}\n    .home-schedule .home-schedule-item,.home-schedule .home-schedule-item+.home-schedule-item{padding:clamp(22px,3vw,40px);border:0;border-radius:22px;background:var(--mango);color:var(--ink)}\n    .home-schedule .home-schedule-item+.home-schedule-item{background:var(--naranja)}\n    .home-schedule-item>.icon,.home-schedule-item .home-schedule-label{color:var(--ink)}\n    .home-below>.home-schedule{padding-bottom:clamp(40px,5vw,72px)}\n    @media (max-width:560px){.home-schedule-item{'),
+          ('Verde bosque nocturno con acento naranja mango','Gris oscuro, verde y naranja'))
+          ed('src/index.css',('--font-display: "Inter", sans-serif','--font-display: "Figtree", sans-serif'),('bosque nocturno, mango, niebla\n   y Archivo ancho para títulos.','gris oscuro, verde y naranja,\n   con títulos en Figtree semigruesa.'),('Verde profundo: #262928 · Verde principal: #3d4240 · Verde claro: #5c8a12','Gris oscuro: #262928 · Verde: #afe051 · Naranja: #e8581c'),('.reservas-page h3, .guide-page h3 { font-weight: 500; }','.reservas-page h3, .guide-page h3 { font-weight: 600; }'))
+          s=rd('src/index.css')
+          for k in ['.reservas-page h1, .reservas-page h2','.admin-shell h1, .admin-shell h2, .admin-login h1']:
+              i=s.index(k); j=s.index('}',i); s=s[:i]+s[i:j].replace('font-weight: 400','font-weight: 600')+s[j:]
+          wr('src/index.css',s)
+          FINPY
+          echo "58c48624e9bbad30422054a43fb5e94b1483dcc48fd5720feaac94d078b4272c  /tmp/pub.py" | sha256sum -c
+          python3 /tmp/pub.py
+          git add -A
+          echo "HUELLA $(git ls-files -s -- . ':!src/images' ':!.github' | sha256sum)"
+          npm install --no-audit --no-fund --no-package-lock
+          npx vite build
+          git config user.name oscantec
+          git config user.email "oscantec@users.noreply.github.com"
+          git commit -qm "Nueva base de diseno: letra Figtree y paleta gris oscuro, verde y naranja"
+          git pull -q --rebase origin main
+          git push origin HEAD:main
+      - name: Miniaturas
+        run: |
+          for i in $(seq 40); do curl -sL https://reservadelassierras.com/ | grep -q Figtree && break; sleep 10; done
+          mkdir /tmp/m && cd /tmp/m && npm init -y >/dev/null && npm i playwright-core >/dev/null && pip install -q pillow
+          cat > a.cjs <<'FINJS'
+          const { chromium } = require('playwright-core');
+          (async () => {
+            const b = await chromium.launch({ channel: 'chrome' });
+            const p = await b.newPage({ viewport: { width: 390, height: 624 }, deviceScaleFactor: 2 });
+            for (const n of ['reservas', 'registro', 'galeria', 'guia']) {
+              await p.goto('https://reservadelassierras.com/' + n);
+              await p.waitForTimeout(9000);
+              await p.screenshot({ path: n + '.png', clip: { x: 0, y: 64, width: 390, height: 560 } });
+            }
+            await b.close();
+          })();
+          FINJS
+          node a.cjs
+          python3 -c "
+          from PIL import Image
+          import os
+          for n in ['reservas','registro','galeria','guia']: Image.open(n+'.png').convert('RGB').save(os.environ['GITHUB_WORKSPACE']+'/src/images/imagesinicio/'+n+'-movil.webp',quality=80,method=6)"
+          cd "$GITHUB_WORKSPACE"
+          git add src/images/imagesinicio
+          git commit -qm "Miniaturas de la portada con el nuevo diseno"
+          git pull -q --rebase origin main
+          git push origin HEAD:main
