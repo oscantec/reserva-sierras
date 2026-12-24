@@ -238,8 +238,9 @@ export function buildAccess(group, b, random) {
 // Rutas del recorrido "Cómo llegar": cinta con flechas, en el sentido en que se camina o se maneja
 export function buildRoutes(group) {
     const flip = (axis) => [...axis].reverse().map(p => [p[0], p[1]]), drive = PLACA.map(p => [p[0], p[1]])
+    // por la vía pavimentada se viene de Bogotá por el carril derecho, el mismo lado de la entrada
     const via = flip(VIA).filter(p => edge(p[0], p[1]) < -1.5)
-    const toPark = [[-40, 146.6], [-52, 146], [-61.5, 144.6]].concat(flip(VIA).filter(p => p[1] > 42 && p[1] < 141)).concat([[-43.4, 40.6], [-41.6, 39.6], [-39.6, 39.1]]), toGate = via.filter(p => p[1] < 45 && p[1] > -13).concat([[-36, -15]])
+    const toPark = [[-40, 143], [-50, 142.5], [-57, 142.1], [-60.5, 141.5], [-63.2, 140]].concat(flip(VIA).filter(p => p[1] > 42 && p[1] < 137.5)).concat([[-43.4, 40.6], [-41.6, 39.6], [-39.6, 39.1]]), toGate = via.filter(p => p[1] < 45 && p[1] > -13).concat([[-36, -15]])
     const routes = {
         via: [toPark, '#f0791f'], carro: [toGate.concat(flip(drive).slice(1), [[-3.2, 3.4]]), '#d63a2a'],
         pie: [[[-37.4, 36]].concat(flip(SENDERO).slice(1), drive.filter(p => p[0] > -22).reverse(), [[-3, 3]]), '#f0791f'],
