@@ -18,7 +18,7 @@ jobs:
         with:
           node-version: 22
       - run: |
-          pip install -q numpy==2.5.3 opencv-python-headless==5.0.0.93 pillow==13.0.0.post1
+          pip install -q numpy==2.5.3 opencv-python-headless==5.0.0.93 pillow==13.0.0
           cat > /tmp/foto.py <<'FINPY'
           import cv2,numpy as np
           from PIL import Image
