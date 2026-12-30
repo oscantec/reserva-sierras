@@ -62,6 +62,7 @@ export default function AdminLayout() {
         { path: '/admin/base-datos', label: 'Base de Datos', icon: 'database' },
         { path: '/admin/tarifas', label: 'Tarifas', icon: 'sell' },
         { path: '/admin/contenido', label: 'Contenido', icon: 'edit_note' },
+        { path: '/admin/diseno-nuevo', label: 'Diseño Nuevo', icon: 'view_in_ar' },
         { path: '/admin/seguridad', label: 'Seguridad', icon: 'shield' },
         { path: '/admin/agua/stats', label: 'Agua', icon: 'water_drop' }
     ]
@@ -76,6 +77,7 @@ export default function AdminLayout() {
         { path: '/admin/base-datos', label: 'Base Datos', icon: 'database' },
         { path: '/admin/tarifas', label: 'Tarifas', icon: 'sell' },
         { path: '/admin/contenido', label: 'Contenido', icon: 'edit_note' },
+        { path: '/admin/diseno-nuevo', label: 'Diseño Nuevo', icon: 'view_in_ar' },
         { path: '/admin/seguridad', label: 'Seguridad', icon: 'shield' },
     ]
 

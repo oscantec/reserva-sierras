@@ -27,6 +27,7 @@ const AdminContenido = lazy(() => import('./pages/admin/AdminContenido'))
 const Login = lazy(() => import('./pages/admin/Login'))
 const Seguridad = lazy(() => import('./pages/admin/Seguridad'))
 const AdminWaterConfig = lazy(() => import('./pages/admin/AdminWaterConfig'))
+const DisenoNuevo = lazy(() => import('./pages/admin/DisenoNuevo'))
 const AdminWaterStats = lazy(() => import('./pages/admin/AdminWaterStats'))
 
 // Scroll to top on every page change
@@ -210,6 +211,7 @@ function App() {
                         <Route path="calendario" element={<Calendario />} />
                         <Route path="tarifas" element={<Tarifas />} />
                         <Route path="contenido" element={<AdminContenido />} />
+                        <Route path="diseno-nuevo" element={<DisenoNuevo />} />
                         <Route path="seguridad" element={<Seguridad />} />
                         <Route path="agua/config" element={<AdminWaterConfig />} />
                         <Route path="agua/stats" element={<AdminWaterStats />} />

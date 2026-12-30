@@ -1,0 +1,428 @@
+import { createPortal } from 'react-dom'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import * as THREE from 'three'
+import Modelo3D from './modelo/Modelo3D'
+import { Bin, ROOMS, FLOOR_H } from './modelo/houseModel'
+import { LADERA, LADERA_L, caida, groundY } from './modelo/terrain'
+import { CAMBIOS } from './cambios3d'
+import Presupuestos from './Presupuestos'
+import { REF, terraza } from './terraza'
+import { MEDIDAS, VISTA, estructura } from './pergola'
+import { MEDIDAS_P, VISTA_P } from './piscina'
+import Portada from './Portada'
+import { VISTA_PO, VISTA_PO2, estructuraP, quitarPorton } from './portada'
+import { VISTA_K, VISTA_P as VISTA_E0, VISTA_T, VISTA_V, rebajeVia } from './via'
+import Lindero, { Alzado } from './Lindero'
+import { VISTA_L, VISTA_L3, estructuraL } from './lindero'
+import Traslado from './Traslado'
+import { VISTA_Q, VISTA_Q2, quitarCubierta } from './traslado'
+import Via from './Via'
+import Empalme from './Empalme'
+import Ficha, { useEmpalmes, Tabla } from './Ficha'
+import { VISTA_E, VISTA_H, VISTA_TB, rebaje } from './empalme'
+const VISTA_S = { p: new THREE.Vector3(-11.5, -1.9, 12.8), t: new THREE.Vector3(-5.6, -1.4, 9.2) }
+const VISTAS = { pergola: VISTA, piscina: VISTA_P, via: VISTA_V, portada: VISTA_PO, empalme: VISTA_E, huella: VISTA_H, lindero: VISTA_L, traslado: VISTA_Q }
+import './diseno.css'
+
+// Trabaja sobre una copia propia del 3D (carpeta modelo): lo que cambie aquí no toca la página pública
+const TOOLS = {
+    punto: ['Punto', 'Toca el 3D donde va.', 1],
+    linea: ['Línea', 'Toca donde empieza y donde termina. Puedes seguir tocando para doblar.', 2],
+    area: ['Área', 'Toca cada esquina, en orden. Se cierra sola.', 3],
+    mano: ['A mano', 'Arrastra sobre el 3D para dibujar. Puedes hacer varios trazos. Al terminar, toca Listo para guardarlo.', 2],
+}
+const num = (v) => v.toLocaleString('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+// marcas hechas antes de poder ajustar la pendiente: estaban en el terreno si coinciden con el original
+const seen = new WeakMap()
+const onGround = (q) => { if (q.suelo) return true; if (q.aire) return false; if (!seen.has(q)) { const e = LADERA.extra; LADERA.extra = 0; seen.set(q, Math.abs(groundY(q.x, q.z) - q.y) < 0.2); LADERA.extra = e } return seen.get(q) }
+const vec = (q) => new THREE.Vector3(q.x, onGround(q) ? groundY(q.x, q.z) + 0.03 : q.y, q.z) // lo marcado en el terreno sigue la pendiente
+const EXTRA0 = LADERA.extra, BASE_CAIDA = caida(), GRADOS0 = Math.round(Math.atan(BASE_CAIDA / LADERA_L) * 180 / Math.PI)
+const fall = (g) => Math.tan((g * Math.PI) / 180) * LADERA_L
+const DRAFT = 'reserva_diseno_borrador', readDraft = () => { try { return JSON.parse(localStorage.getItem(DRAFT)) } catch (e) { return null } }
+const edges = (m) => { const P = m.pts, out = []; for (let i = 1; i < P.length; i++) if (!P[i].nuevo) out.push([P[i - 1], P[i]]); if (m.tipo === 'area' && P.length > 2) out.push([P[P.length - 1], P[0]]); return out }
+const length = (m) => edges(m).reduce((s, [a, b]) => s + vec(a).distanceTo(vec(b)), 0)
+const surface = (m) => { const o = vec(m.pts[0]), n = new THREE.Vector3(); for (let i = 2; i < m.pts.length; i++) n.add(vec(m.pts[i - 1]).sub(o).cross(vec(m.pts[i]).sub(o))); return n.length() / 2 }
+const center = (m) => m.pts.reduce((s, q) => s.add(vec(q)), new THREE.Vector3()).divideScalar(m.pts.length)
+const size = (m) => m.tipo === 'area' ? `${num(surface(m))} m², borde de ${num(length(m))} m` : m.tipo === 'punto' ? 'Punto' : `${num(length(m))} m de largo`
+// Nombre del espacio donde cae la marca
+function place(m) {
+    const c = center(m), up = m.piso2 ? 1 : 0
+    const room = ROOMS.find(r => r.r && r.name && r.floor === up && c.x > r.r[0] && c.x < r.r[1] && c.z > r.r[2] && c.z < r.r[3] && c.y < 3.2)
+    if (room) return `${room.name}, piso ${up + 1}`
+    if (up) return 'Piso 2'
+    const near = ROOMS.filter(r => r.name && !['pavimento', 'acceso'].includes(r.id) && (r.site || r.id === 'jacuzzi')).map(r => [r, Math.hypot(r.at[0] - c.x, r.at[1] - c.z)]).sort((a, b) => a[1] - b[1])[0]
+    return `Afuera, cerca de: ${near[0].name.toLowerCase()}`
+}
+
+export default function DisenoNuevo({ store, ajustes, proyectos }) {
+    const empalmes = useEmpalmes(proyectos)
+    const cam = useRef(null), nivel = useRef(null), onRef = useRef(true), [aire, setAire] = useState(null), [obra, setObra] = useState('empalme'), [opcion, setOpcion] = useState('geo'), cual = useRef({ obra: 'empalme', opcion: 'geo', rampa: 'empalme' }), [vista, setVista] = useState('fachadas'), [grados, setGrados] = useState(null)
+    const model = useRef(null), overlay = useRef(null), tap = useRef(null), frame = useRef(null), live = useRef([]), draftRef = useRef(readDraft()), timers = useRef({}), borrador = useRef(0)
+    const [list, setList] = useState([]), [ready, setReady] = useState(false), [status, setStatus] = useState('ok')
+    const [draft, setDraft] = useState(draftRef.current), [open, setOpen] = useState(null), [asking, setAsking] = useState(null), [on, setOn] = useState(true), [msg, setMsg] = useState('')
+
+    // ---- dibujo de las marcas sobre el modelo ----
+    const paint = () => {
+        const m = model.current; if (!m) return
+        m.malla.visible = nivel.current != null && !!draftRef.current; m.malla.position.y = REF + (nivel.current ?? 0)
+        ;[m.down, m.up].forEach(g => { g.traverse(o => o.geometry?.dispose()); g.clear() })
+        overlay.current.textContent = ''; m.tags = []
+        const tag = (el, at, piso2, dy) => { overlay.current.appendChild(el); m.tags.push({ el, at, piso2, dy }) }
+        const all = draftRef.current ? [...live.current, draftRef.current] : live.current
+        all.forEach((d, i) => {
+            if (!d.pts.length) return
+            const g = d.piso2 ? m.up : m.down, now = d === draftRef.current
+            edges(d).forEach(([a, b]) => {
+                const A = vec(a), B = vec(b), L = A.distanceTo(B); if (L < 0.005) return
+                const t = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, L, 6), m.line); t.position.copy(A).lerp(B, 0.5); t.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize()); t.renderOrder = 8; g.add(t)
+                if (d.tipo !== 'mano' && L > 0.15) { const el = document.createElement('span'); el.className = 'dns-cota'; el.textContent = num(L) + ' m'; tag(el, t.position.clone(), d.piso2, 0) }
+            })
+            if (d.tipo === 'area' && d.pts.length > 2) { const c = center(d), v = []; edges(d).forEach(([a, b]) => v.push(c.x, c.y, c.z, a.x, a.y, a.z, b.x, b.y, b.z)); const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); const f = new THREE.Mesh(q, m.fill); f.renderOrder = 7; g.add(f) }
+            if (d.tipo !== 'mano') d.pts.forEach(p => { const s = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 8), m.line); s.position.copy(vec(p)); s.renderOrder = 8; g.add(s) })
+            if (!now) { const el = document.createElement('button'); el.type = 'button'; el.className = 'dns-pin'; el.textContent = i + 1; el.setAttribute('aria-label', `Sitio ${i + 1}`); el.onclick = () => { setOpen(d.id); document.getElementById('dns-' + d.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' }) }; tag(el, vec(d.pts[0]), d.piso2, -26) }
+        })
+        m.redraw()
+    }
+    frame.current = () => {
+        const m = model.current; if (!m?.tags) return
+        const W = m.dom.clientWidth, H = m.dom.clientHeight, p = new THREE.Vector3()
+        m.tags.forEach(t => {
+            p.copy(t.at); if (t.piso2) p.y += m.G.p2.position.y; p.project(m.camera)
+            const see = (!t.piso2 || m.G.p2.visible) && p.z < 1 && Math.abs(p.x) < 1 && Math.abs(p.y) < 1
+            t.el.style.visibility = see ? 'visible' : 'hidden'
+            t.el.style.transform = `translate(${(p.x * 0.5 + 0.5) * W}px, ${(-p.y * 0.5 + 0.5) * H + t.dy}px) translate(-50%, -50%)`
+        })
+    }
+    // Dos vistas: "Hoy" y "Todo implementado", con todas las obras a la vez. El empalme y la rampa en huellas son la misma obra: se ve la última que se abrió
+    const RAMPA = ['empalme', 'huella'], vive = (o) => onRef.current && (!RAMPA.includes(o) || o === cual.current.rampa)
+    const seVe = (c) => vive(c.obra) && (!c.opcion || c.opcion === (c.obra === cual.current.obra ? cual.current.opcion : c.obra === 'empalme' ? 'geo' : 'completa')), tapa = (q) => vive(q.userData.obra)
+    const onScene = useCallback((api) => {
+        const { scene, G, mats, controls, dom, camera } = api
+        const groups = CAMBIOS.map(c => { const b = new Bin({ ...mats, caja: new THREE.MeshStandardMaterial({ color: '#7a6244', roughness: 1 }), celda: new THREE.MeshStandardMaterial({ color: '#15181a', roughness: 0.7 }), galva: new THREE.MeshStandardMaterial({ color: '#b3b9ba', roughness: 0.45, metalness: 0.4 }), acero: new THREE.MeshStandardMaterial({ color: '#33383a', roughness: 0.5, metalness: 0.3 }), placa: new THREE.MeshStandardMaterial({ color: '#c4c1b8', roughness: 0.9 }), cuneta: new THREE.MeshStandardMaterial({ color: '#a9adab', roughness: 0.95 }), raya: new THREE.MeshStandardMaterial({ color: '#8f8c84', roughness: 1 }), marco: new THREE.MeshStandardMaterial({ color: '#43494c', roughness: 0.7 }), glassGris: new THREE.MeshStandardMaterial({ color: '#4a5055', roughness: 0.25, transparent: true, opacity: 0.66, depthWrite: false, side: THREE.DoubleSide }), verde: new THREE.MeshStandardMaterial({ color: '#4c9a62', roughness: 0.6 }), tabla: new THREE.MeshStandardMaterial({ color: '#9a6a43', roughness: 0.8 }) }); c.hacer().dibujar(b); const g = b.build(new THREE.Group()); g.visible = seVe(c); (c.piso2 ? G.p2 : scene).add(g); return g })
+        api.quitar.forEach(q => { q.visible = !tapa(q) })
+        const ie = groups.filter((x, i) => ['empalme', 'huella'].includes(CAMBIOS[i].obra)), rebaja = rebaje(scene, mats, ie); rebaja(onRef.current, cual.current.rampa === 'huella')
+        const rebajaV = rebajeVia(scene, mats, groups); rebajaV(onRef.current)
+        const quitaP = quitarPorton(scene, mats, groups); quitaP(onRef.current)
+        const quitaC = quitarCubierta(scene, mats, groups); quitaC(onRef.current)
+        const malla = new THREE.GridHelper(14, 14, '#ff7a1a', '#ffffff'); malla.material.transparent = true; malla.material.opacity = 0.55; malla.position.set(-8, 0, 8.5); malla.rotation.y = -1.231; malla.visible = false; scene.add(malla)
+        const down = new THREE.Group(), up = new THREE.Group(); scene.add(down); G.p2.add(up)
+        const look = { color: '#ff7a1a', depthTest: false, transparent: true, toneMapped: false }
+        model.current = { ...api, rebaja, rebajaV, quitaP, quitaC, malla, groups, down, up, line: new THREE.MeshBasicMaterial(look), fill: new THREE.MeshBasicMaterial({ ...look, opacity: 0.35, side: THREE.DoubleSide }) }
+        // Punto del modelo que queda debajo del dedo o del mouse
+        const ray = new THREE.Raycaster(), ptr = new THREE.Vector2()
+        const hit = (e) => {
+            const b = dom.getBoundingClientRect(); ptr.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); ray.setFromCamera(ptr, camera); ray.far = 260
+            if (nivel.current != null) { // en el aire: el punto cae en un plano horizontal
+                const o = ray.ray.origin, v = ray.ray.direction, y = REF + nivel.current, k = (y - o.y) / v.y, r = (q) => Math.round(q * 100) / 100
+                return k > 0 && k < 90 ? { piso2: false, p: { x: r(o.x + v.x * k), y: r(y), z: r(o.z + v.z * k), aire: true } } : null
+            }
+            const meshes = []; scene.traverseVisible(o => { if (o.isMesh && !o.isInstancedMesh && o.material.visible !== false && o.parent !== down && o.parent !== up && !o.material.isMeshBasicMaterial) meshes.push(o) })
+            const h = ray.intersectObjects(meshes, false)[0]; if (!h) return null
+            let piso2 = false; for (let o = h.object; o; o = o.parent) if (o === G.p2) piso2 = true
+            const r = (v) => Math.round(v * 100) / 100, suelo = !!h.object.material.vertexColors
+            return { piso2, p: { x: r(h.point.x), y: r(h.point.y - (piso2 ? G.p2.position.y : 0)), z: r(h.point.z), ...(suelo && { suelo }) } }
+        }
+        const addPoint = (h, nuevo) => {
+            const d = draftRef.current; if (!d || !h) return false
+            if (d.pts.length && d.piso2 !== h.piso2) { setMsg('Ese punto queda en otro piso. Marca cada piso por separado.'); return false }
+            setMsg(''); change({ ...d, piso2: h.piso2, pts: [...(d.tipo === 'punto' ? [] : d.pts), nuevo ? { ...h.p, nuevo: true } : h.p] }); return true
+        }
+        tap.current = (e) => { const d = draftRef.current; if (!d) return false; if (d.tipo !== 'mano') { const h = hit(e); if (h) addPoint(h); else setMsg('Ahí no hay nada. Toca el piso, un muro o el terreno.') } return true }
+        dom.addEventListener('dblclick', (e) => { if (draftRef.current) return; const h = hit(e); if (h) api.look(new THREE.Vector3(h.p.x, h.p.y + (h.piso2 ? G.p2.position.y : 0), h.p.z), Math.max(7, camera.position.distanceTo(controls.target) * 0.6)) })
+        // trazo a mano: mientras se dibuja, la cámara se queda quieta
+        let stroke = null, busy = false
+        const start = (e) => { if (draftRef.current?.tipo !== 'mano' || !e.isPrimary || e.button) return; controls.enabled = false; dom.setPointerCapture?.(e.pointerId); stroke = [e.clientX, e.clientY]; addPoint(hit(e), true) }
+        const move = (e) => { if (!stroke || busy || !e.isPrimary || Math.hypot(e.clientX - stroke[0], e.clientY - stroke[1]) < 7) return; busy = true; stroke = [e.clientX, e.clientY]; requestAnimationFrame(() => { busy = false; if (draftRef.current?.pts.length < 600) addPoint(hit(e)) }) }
+        const end = () => { if (stroke) { stroke = null; controls.enabled = true } }
+        dom.addEventListener('pointerdown', start, true); dom.addEventListener('pointermove', move); window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end)
+        model.current.stop = () => { window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end) }
+        if (!cam.current && VISTAS[cual.current.obra]) { const v = VISTAS[cual.current.obra]; cam.current = { p: v.p.clone(), t: v.t.clone() } }
+        if (cam.current) { camera.position.copy(cam.current.p); controls.target.copy(cam.current.t); controls.update() }
+        paint()
+    }, [])
+    useEffect(() => () => model.current?.stop?.(), [])
+
+    // el dibujo sin terminar también se guarda, para no perderlo si no se toca Listo
+    const guardaBorrador = (d) => { clearTimeout(borrador.current); borrador.current = setTimeout(() => ajustes.save({ id: 'borrador', dibujo: d ? JSON.stringify(d) : '' }).catch(() => {}), 700) }
+    useEffect(() => { if (draftRef.current?.pts?.length) guardaBorrador(draftRef.current) }, [])
+    const change = (d) => { guardaBorrador(d); draftRef.current = d; setDraft(d); paint(); try { d ? localStorage.setItem(DRAFT, JSON.stringify(d)) : localStorage.removeItem(DRAFT) } catch (e) { /* sin borrador */ } }
+    const put = (l) => { live.current = l; setList(l); paint() }
+
+    // ---- guardado ----
+    const track = (job) => { setStatus('saving'); job.then(() => { if (!Object.keys(timers.current).length) setStatus('ok') }, () => setStatus('error')) }
+    const flush = (id) => { if (!timers.current[id]) return; clearTimeout(timers.current[id]); delete timers.current[id]; const m = live.current.find(q => q.id === id); if (m) track(store.save(m)) }
+    useEffect(() => {
+        const stop = store.watch(rows => {
+            const mine = live.current.filter(m => timers.current[m.id])
+            put([...rows.filter(m => m.pts?.length && !mine.some(q => q.id === m.id)), ...mine].sort((a, b) => (a.orden || 0) - (b.orden || 0))); setReady(true)
+        }, () => setStatus('error'))
+        return () => { Object.keys(timers.current).forEach(flush); stop?.() }
+    }, [store])
+    const note = (id, nota) => { live.current = live.current.map(m => (m.id === id ? { ...m, nota } : m)); setList(live.current); setStatus('saving'); clearTimeout(timers.current[id]); timers.current[id] = setTimeout(() => flush(id), 600) }
+
+    const begin = (tipo) => { setMsg(''); setOpen(null); change({ tipo, pts: [], piso2: false }) }
+    const level = (v) => {
+        const m = model.current; if (v != null && aire == null && m) { m.controls.target.set(-7.5, REF + v, 8.5); m.camera.position.set(-15, 14, 13); m.controls.update() } // desde arriba, para ver la cuadrícula
+        nivel.current = v; setAire(v); paint()
+    }
+    const cancel = () => { setMsg(''); change(null) }
+    const back = () => { const P = draft.pts; let n = P.length - 1; if (draft.tipo === 'mano') while (n > 0 && !P[n].nuevo) n--; change({ ...draft, pts: P.slice(0, Math.max(0, n)) }) }
+    const finish = () => {
+        const m = { ...draft, id: 's' + Date.now().toString(36), nota: '', orden: Date.now() }; m.lugar = place(m); m.medida = size(m)
+        change(null); setMsg(''); put([...live.current, m]); setOpen(m.id); track(store.save(m))
+        setTimeout(() => document.getElementById('dns-nota-' + m.id)?.focus(), 60)
+    }
+    const drop = (id) => { clearTimeout(timers.current[id]); delete timers.current[id]; put(live.current.filter(m => m.id !== id)); setAsking(null); track(store.remove(id)) }
+    const see = (m) => { const at = center(m); if (m.piso2) at.y += model.current.G.p2.visible ? model.current.G.p2.position.y : FLOOR_H; setOpen(m.id); model.current?.look(at, Math.max(9, length(m) * 1.6)); document.querySelector('.diseno')?.scrollIntoView({ behavior: 'smooth' }) }
+    // ---- pendiente de la ladera: se rehace el modelo y la cámara queda donde estaba ----
+    const slope = (g) => {
+        const extra = EXTRA0 + (g === GRADOS0 ? 0 : fall(g) - BASE_CAIDA)
+        if (Math.abs(LADERA.extra - extra) > 0.001) { const m = model.current; if (m) { cam.current = { p: m.camera.position.clone(), t: m.controls.target.clone() }; m.stop() } LADERA.extra = extra }
+        setGrados(g)
+    }
+    useEffect(() => ajustes.watch(rows => slope(rows.find(r => r.id === 'ladera')?.grados ?? GRADOS0), () => slope(GRADOS0)), [ajustes])
+    const g = grados
+    const deLado = () => { const m = model.current; if (!m) return; m.controls.target.set(-8.5, -2.4, 8.5); m.camera.position.set(-10.5, 0.6, 24); m.controls.update(); m.redraw() }
+
+    const vista3d = () => { const m = model.current; if (!m) return; m.groups.forEach((x, i) => { x.visible = seVe(CAMBIOS[i]) }); m.rebajaV(onRef.current); m.rebaja(onRef.current, cual.current.rampa === 'huella'); m.quitaP(onRef.current); m.quitaC(onRef.current); m.quitar.forEach(q => { q.visible = !tapa(q) }); m.redraw() }
+    const show = (v) => { setOn(v); onRef.current = v; vista3d() }
+    const elegir = (o, v) => { cual.current = { obra: o, opcion: v, rampa: RAMPA.includes(o) ? o : cual.current.rampa }; setObra(o); setOpcion(v); show(true) }
+    const abrir = (o) => { elegir(o, o === 'empalme' ? 'geo' : 'completa'); if (o === 'terraza') return deLado(); const m = model.current, v = VISTAS[o]; if (m) { m.controls.target.copy(v.t); m.camera.position.copy(v.p); m.controls.update(); m.redraw() } }
+
+    const mirar = (v) => { const m = model.current; if (!m) return; m.controls.target.copy(v.t); m.camera.position.copy(v.p); m.controls.update(); m.redraw(); document.querySelector('.diseno')?.scrollIntoView({ behavior: 'smooth' }) }
+
+    return (
+        <div className={`diseno${draft ? ' is-drawing' : ''}`}>
+            <div className="dn-grupos" role="group" aria-label="Qué obra ver">{[['Entrada', [['via', 'Vía y parqueo'], ['traslado', 'Cubierta del parqueo'], ['portada', 'Portada']]], ['Rampa pública, opciones', [['empalme', 'Empalme'], ['huella', 'Rampa en huellas']]], ['Casa', [['piscina', 'Piscina'], ['pergola', 'Pérgola'], ['terraza', 'Terraza']]], ['Lote', [['lindero', 'Lindero']]]].map(([gr, l]) => <div key={gr}><span>{gr}</span><div className="diseno-compara dn-obras">{l.map(([id, t]) => <button key={id} type="button" aria-pressed={obra === id} onClick={() => abrir(id)}>{t}</button>)}</div></div>)}</div>
+            {CAMBIOS.length > 0 && <div className="diseno-compara" role="group" aria-label="Comparar"><button type="button" aria-pressed={!on} onClick={() => show(false)}>Hoy</button><button type="button" aria-pressed={on} onClick={() => show(true)}>Todo implementado</button></div>}
+            {grados == null ? <p className="dnp-empty">Abriendo el 3D…</p> : <Lienzo key={grados} vista={vista} onView={setVista} onScene={onScene} onTap={tap} onFrame={frame} overlay={overlay} />}
+            <div className="dns-bar" role="toolbar" aria-label="Marcar en el 3D">
+                {Object.entries(TOOLS).map(([id, [t]]) => <button key={id} type="button" disabled={!ready} aria-pressed={draft?.tipo === id} onClick={() => begin(id)}>{t}</button>)}
+                <p role="status">{msg || (draft ? TOOLS[draft.tipo][1] : 'Elige una herramienta y señala en el 3D dónde quieres algo.')}{draft && draft.tipo !== 'punto' && draft.pts.length > 1 && !msg ? ` Van ${size(draft)}.` : ''}</p>
+                {draft && <><button type="button" disabled={!draft.pts.length} onClick={back}>Deshacer</button><button type="button" onClick={cancel}>Cancelar</button><button type="button" className="is-main" disabled={draft.pts.length < TOOLS[draft.tipo][2]} onClick={finish}>Listo</button></>}
+            </div>
+            <div className="dns-slope">
+                <div><b>Dibujar sobre</b><span>{aire == null ? 'Las líneas se pegan al terreno, los muros o los pisos.' : 'Las líneas quedan planas en el aire, sobre la cuadrícula. Cada cuadro mide 1 m.'}</span></div>
+                <div className="dns-nivel"><button type="button" aria-pressed={aire == null} onClick={() => level(null)}>Terreno</button><button type="button" aria-pressed={aire != null} onClick={() => level(aire ?? 0.7)}>En el aire</button>
+                    {aire != null && <label>a <input id="dns-alto" type="number" step="0.05" min="-6" max="8" value={aire} onChange={e => { if (e.target.value !== '') level(+e.target.value) }} /> m sobre la placa huella del patio</label>}</div>
+            </div>
+            {g != null && obra === 'terraza' && <div className="dns-slope">
+                <div><b>Ladera entre el patio y la placa huella</b><span>Terreno fijo en {g}°: baja {num(fall(g))} m en {LADERA_L} m</span></div>
+                <button type="button" onClick={deLado}>Ver de lado</button>
+            </div>}
+            {g != null && obra === 'empalme' && <section className="dnp dnt" aria-label="Empalme de la placa huella">
+                <div className="dnp-head"><h2>Empalme en geocelda: curva y 5 m de rampa</h2><span className="dnt-tag">Prediseño</span></div>
+                <div className="dns-nivel" style={{ margin: '12px 0' }}><button type="button" onClick={() => mirar(VISTA_E)}>Ver empalme</button><button type="button" onClick={() => mirar(VISTA_TB)}>Ver tubo de paso</button></div>
+                <p className="dnp-status">En el modelo 3D de arriba, los pedazos de celdas negras están sin fundir para que se vea la geocelda. En la obra, todo va lleno de concreto.</p>
+                <Ficha k={0} empalmes={empalmes} />
+                <h3 className="dnp-h3">Tránsito y cantidades</h3>
+                <table className="dnt-tabla dnt-dos"><tbody>
+                    <tr><td>Tránsito</td><td>6 livianos y 15 motos al día, y un camión de 2 ejes al mes</td></tr>
+                    <tr><td>Carga que manda</td><td>Camión de 11 t en el eje trasero, unas 240 pasadas en 20 años</td></tr>
+                    <tr><td>Trabaja al</td><td>75 % en la curva y cerca de 100 % en las huellas, con el camión</td></tr>
+                    <tr><td>Concreto</td><td>4,2 m³, con la cuneta: 29 bultos de cemento y unos 6 m³ de arena y triturado</td></tr>
+                    <tr><td>Tiempo</td><td>Unos 5,5 días con un maestro y dos ayudantes. Aparte, 28 días de curado antes de que pase el camión</td></tr>
+                    <tr><td>Cuidado</td><td>Si se mueve la base, se hunde o fisura por partes. La tierra del centro de la recta se lava con la lluvia y toca repararla</td></tr>
+                </tbody></table>
+                <p className="dnp-status">La geocelda se revisó con AASHTO 93: 1,05 de número estructural requerido y 1,40 disponible, con CBR de 4 % supuesto. Al deslizamiento, con el camión frenando, da un factor de 1,2 con fricción de 30° y 0,5 kN por estaca, supuestos. El fabricante da de 20 a 40 t/m² de carga vertical y la llanta de un camión aprieta unas 70: por eso va llena de concreto, no de gravilla. No lleva geotextil debajo, porque sobre 31 % de pendiente ayuda a que la placa resbale. La cuneta recibe unos 9 L/s con un aguacero de 150 mm/h y le caben unos 60; al tubo de 6 pulgadas, unos 30. Las motos no cuentan para el espesor, pero las juntas y la piedra deben quedar a ras.</p>
+                <h3 className="dnp-h3">Costo según el largo</h3>
+                <table className="dnt-tabla dnt-emp dnt-dos3"><thead><tr><th></th><th>Materiales y transporte</th><th>Mano de obra</th></tr></thead><tbody>
+                    <tr><td>Solo la curva</td><td>$3,2 millones</td><td>$0,9 millones</td></tr>
+                    <tr><td>Curva y 5 m</td><td>$3,9 millones</td><td>$1,1 millones</td></tr>
+                    <tr><td>Curva y 10 m</td><td>$4,7 millones</td><td>$1,3 millones</td></tr>
+                    <tr><td>Hasta abajo, 19,5 m</td><td>$6,1 millones</td><td>$1,8 millones</td></tr>
+                </tbody></table>
+                <p className="dnp-status">Los largos distintos de 5 m son una proporción del presupuesto, no un cálculo aparte.</p>
+                <h3 className="dnp-h3">Trazado</h3>
+                <table className="dnt-tabla dnt-dos"><tbody>
+                    <tr><td>Curva</td><td>Radio de 7,2 m en el eje trasero, contra 4,2 m de hoy. Una camioneta de 4,70 m entra de una vez, con holgura</td></tr>
+                    <tr><td>Borde de afuera</td><td>No se sale de la vía: la llanta pasa a 19 cm del borde y la huella termina 8 cm antes</td></tr>
+                    <tr><td>Lado de adentro</td><td>Cuña nueva entre la piedra y la cerca, con cuneta y borde. La cerca se corre unos 4,5 m de su largo. Se toman unos 5 m² del lote</td></tr>
+                    <tr><td>Pendiente</td><td>31 a 36 % por el eje y 38 % en lo más parado, por la llanta de adentro. La piedra actual manda los niveles</td></tr>
+                    <tr><td>Nivelación</td><td>La piedra no se toca. El borde de adentro de la vía sube hasta 50 cm, en recebo compactado, y la cuña baja hasta 60 cm</td></tr>
+                    <tr><td>Largo en la vía</td><td>La curva ocupa 9 m de vía. Con los 5 m rectos son 14 m. De ahí hasta abajo quedan 14,5 m</td></tr>
+                </tbody></table>
+                <Empalme />
+            </section>}
+            {g != null && obra === 'huella' && <section className="dnp dnt" aria-label="Rampa completa en huellas de geocelda">
+                <div className="dnp-head"><h2>Rampa completa, solo huellas de geocelda</h2><span className="dnt-tag">Prediseño</span></div>
+                <p className="dnp-status">Dos huellas desde la piedra actual hasta abajo, con recebo al centro y a los lados. Geocelda de 7 cm y cuneta de concreto por el lado de adentro. No lleva placa ancha en la curva. En el 3D, el pedazo de celdas negras está sin fundir para que se vea la geocelda.</p>
+                <div className="dns-nivel" style={{ margin: '12px 0' }}><button type="button" onClick={() => mirar(VISTA_H)}>Ver toda la rampa</button><button type="button" onClick={() => mirar(VISTA_TB)}>Ver tubo de paso</button></div>
+                <Ficha k={1} empalmes={empalmes} />
+                <h3 className="dnp-h3">Frente al empalme llevado hasta abajo</h3>
+                <table className="dnt-tabla dnt-emp dnt-dos3"><thead><tr><th></th><th>Solo huellas</th><th>Empalme, hasta abajo</th></tr></thead><tbody>
+                    <tr><td>Curva</td><td>Dos huellas y recebo</td><td>Placa continua, para maniobrar</td></tr>
+                    <tr><td>Centro y lados</td><td>Recebo de 5 cm</td><td>Tierra apisonada</td></tr>
+                    <tr><td>Agua</td><td>Cuneta y tubo de paso</td><td>Lo mismo</td></tr>
+                    <tr><td>Materiales y transporte</td><td>$4,6 millones</td><td>$6,1 millones</td></tr>
+                    <tr><td>Mano de obra</td><td>$1,6 millones</td><td>$1,8 millones</td></tr>
+                </tbody></table>
+                <p className="dnp-status">El recebo suelto en 30 % de pendiente se lava con los aguaceros: hay que reponerlo. Con 6 % de cemento aguanta más. El empalme hasta abajo es una proporción, no un cálculo aparte.</p>
+            </section>}
+            {g != null && obra === 'via' && <section className="dnp dnt" aria-label="Vía y zona de parqueo">
+                <div className="dnp-head"><h2>Vía desde el parqueadero hasta la nueva zona de parqueo</h2><span className="dnt-tag">Prediseño</span></div>
+                <p className="dnp-status">Sigue la línea que usted dibujó el 29 de diciembre. No empalma con la otra placa huella. Está pensada para carros particulares, no para el camión. La curva queda corrida hacia adentro, porque el dibujo tocaba el lindero.</p>
+                <div className="dns-nivel" style={{ margin: '12px 0' }}><button type="button" onClick={() => mirar(VISTA_V)}>Ver todo</button><button type="button" onClick={() => mirar(VISTA_E0)}>Ver portón</button><button type="button" onClick={() => mirar(VISTA_K)}>Ver parqueo</button><button type="button" onClick={() => mirar(VISTA_T)}>Ver tubo</button></div>
+                <Tabla p={empalmes[2]} />
+                <p className="dnp-status">No incluye el trámite ante la CAR, si lo exigen.</p>
+                <h3 className="dnp-h3">Diseño</h3>
+                <table className="dnt-tabla dnt-dos"><tbody>
+                    <tr><td>Vía</td><td>35 m desde el portón del parqueadero: 11 m planos por el parqueadero y 24 m de subida. 2,60 m de ancho. Radio de 7,2 m en la curva</td></tr>
+                    <tr><td>Pendiente</td><td>Máximo 30 %, como la rampa pública</td></tr>
+                    <tr><td>Huellas</td><td>Dos de 80 cm, completas, desde el portón: 34,7 m la de adentro y 36,7 m la de afuera. Caja excavada a mano, geocelda de 7 cm y 7 cm de concreto, directo sobre el piso apisonado. Son 4 rollos y medio de 0,80 × 16 m. Dentro del parqueadero hay que dejar libre ese paso. Al centro y a los lados, tierra apisonada</td></tr>
+                    <tr><td>Zona de parqueo</td><td>9 × 5 m en recebo de 5 cm, con 8 % de caída para mover menos tierra</td></tr>
+                    <tr><td>Reversa</td><td>Bahía de 3,6 × 2 m a la entrada. Una camioneta de 4,70 m da la vuelta con cuatro cambios de sentido, con la zona vacía. Con otro carro parqueado hay que salir en reversa</td></tr>
+                    <tr><td>Paso de agua</td><td>Un tubo de 8 pulgadas y 6 m por el fondo del cauce, tierra compactada, recebo y la huella encima. La vía queda 1,9 m sobre el fondo. Piedra de la finca, acomodada a la salida, para que el relleno no caiga sobre el puente</td></tr>
+                    <tr><td>Agua que pasa</td><td>Unos 80 L/s antes de que se llene. Alcanza para media hectárea de ladera con un aguacero fuerte. Falta saber cuánta finca le cae al cauce</td></tr>
+                    <tr><td>Tierra</td><td>Una pajarita de la zona, unas 9 horas; la caja de las huellas y los remates, a mano. Corte de 67 m³ y relleno de 55 m³: casi toda la tierra que sale se usa en el relleno. Corte máximo de 2,2 m, arriba de la zona de parqueo</td></tr>
+                    <tr><td>Qué tan cerca queda</td><td>Entre 7 y 8 m más abajo que el patio. Hoy, desde el parqueadero, son 14 m. Quedan unos 14 m de sendero hasta la placa huella de la casa, en vez de 66</td></tr>
+                    <tr><td>Sendero</td><td>La obra ocupa 26 m. La vía hace de paso y se rehacen unos 10 m para volver a unirlo</td></tr>
+                </tbody></table>
+                <Via />
+                <p className="dnp-status">Taludes supuestos: corte 0,5H:1V, en suelo firme, y relleno 1,5H:1V. Las alturas salen de fotos: hay que confirmarlas con nivel antes de empezar. El fondo del cauce es supuesto. Junto al cauce, el corte llega hasta el lindero.</p>
+            </section>}
+            {g != null && obra === 'traslado' && <section className="dnp dnt" aria-label="Traslado de la cubierta del parqueadero">
+                <div className="dnp-head"><h2>Traslado de la cubierta del parqueadero</h2><span className="dnt-tag">Prediseño</span></div>
+                <p className="dnp-status">La estructura metálica del parqueadero de hoy se levanta, se sube a la nueva zona de parqueo y se vuelve a soldar, con polisombra nueva. Va junto con la vía: hoy la estructura queda sobre su recorrido. No se compra tubo.</p>
+                <div className="dns-nivel" style={{ margin: '12px 0' }}><button type="button" onClick={() => mirar(VISTA_Q)}>Ver desde afuera</button><button type="button" onClick={() => mirar(VISTA_Q2)}>Ver la entrada</button></div>
+                <Tabla p={empalmes[8]} />
+                <h3 className="dnp-h3">Diseño</h3>
+                <table className="dnt-tabla dnt-dos"><tbody>
+                    <tr><td>Estructura</td><td>La de hoy. En la foto se ven tres marcos de dos postes con su viga, de unos 5 m, y un paral suelto. Medidas por confirmar</td></tr>
+                    <tr><td>Desmonte</td><td>Se corta a ras de piso y se separan vigas y postes, para subirlos a mano</td></tr>
+                    <tr><td>Pies</td><td>El paral suelto, de unos 2,70 m, se corta en seis pedazos de 45 cm. Reemplazan lo que queda enterrado, y la soldadura queda dentro del concreto</td></tr>
+                    <tr><td>Sitio</td><td>Zona de parqueo de 9 × 5 m. Marcos cada 3,95 m, con los postes en el borde, sin tapar la bahía de reversa</td></tr>
+                    <tr><td>Dados</td><td>Seis, redondos, de 30 cm × 60 cm: 50 enterrados y 10 por encima del piso. Concreto con 40 % de piedra de la finca</td></tr>
+                    <tr><td>Polisombra</td><td>Negra del 80 %, rollo de 4 × 10 m: dos tiras de 5 m, que se unen sobre el marco del centro. Cubre 8 × 5 m, sin sobrantes. Para quedar a la sombra, los carros se parquean 1 m antes del fondo. Se amarra con alambre</td></tr>
+                    <tr><td>Entrada</td><td>Un carro pasa a unos 30 cm del poste de abajo</td></tr>
+                </tbody></table>
+                <h3 className="dnp-h3">Planta y marco</h3>
+                <Traslado />
+                <p className="dnp-status">Hay que hacerlo antes de fundir las huellas del parqueadero de hoy, y poner los dados cuando la zona de parqueo ya esté nivelada. Falta medir postes y vigas, y ver si el óxido deja reutilizarlos. En el lado del relleno, el dado debe llegar a suelo firme. El valor supone que el maestro suelda con su equipo, que hay corriente en el sitio y que se trabaja un día completo. No incluye pintura para retocar las soldaduras de arriba.</p>
+            </section>}
+            {g != null && obra === 'portada' && <section className="dnp dnt" aria-label="Portada del parqueadero">
+                <div className="dnp-head"><h2>Portada en la entrada del parqueadero</h2><span className="dnt-tag">Prediseño</span></div>
+                <p className="dnp-status">El portón de hoy y sus postes se quedan, pintados de gris oscuro. Lo nuevo es un pórtico liviano con el nombre de la reserva. Las huellas de la vía nueva arrancan justo aquí; se ven en el 3D, pero su costo va aparte, en Vía y parqueo.</p>
+                <div className="dns-nivel" style={{ margin: '12px 0' }}><button type="button" onClick={() => mirar(VISTA_PO)}>Ver de frente</button><button type="button" onClick={() => mirar(VISTA_PO2)}>Ver de lado</button></div>
+                <Tabla p={empalmes[3]} />
+                <h3 className="dnp-h3">Diseño</h3>
+                <table className="dnt-tabla dnt-dos"><tbody>
+                    <tr><td>Portón</td><td>Se reutiliza completo: hojas, bisagras y postes. Solo se lija y se pinta</td></tr>
+                    <tr><td>Parales</td><td>Dos de 3 m en tubo de 100 × 100 mm, que salen de un solo tubo de 6 m. Van por fuera de los postes de hoy, sobre dados de concreto de 30 cm</td></tr>
+                    <tr><td>Aviso</td><td>4,88 × 0,45 m, en placa de fibrocemento pintada, entre dos tubos enteros de 6 m. El nombre va pintado con plantilla, en letras de 24 cm</td></tr>
+                    <tr><td>Altura</td><td>3,30 m libres por debajo del aviso. Pasan camionetas; un camión o una volqueta, no siempre. Si se hace la vía, la pajarita debe entrar antes de montarla</td></tr>
+                    <tr><td>Cimientos</td><td>Uno por paral, de 0,80 × 0,70 × 0,90 m, en concreto con 40 % de piedra</td></tr>
+                </tbody></table>
+                <h3 className="dnp-h3">Vista de frente</h3>
+                <Portada />
+                <h3 className="dnp-h3">Piezas</h3>
+                <Piezas k={estructuraP()} />
+                <p className="dnp-status">Predimensionamiento con viento supuesto de 0,80 kN/m². "Trabaja al" es la demanda sobre la resistencia de la pieza. Falta medir en el sitio el ancho del portón y revisar que sus postes estén firmes.</p>
+            </section>}
+            {g != null && obra === 'lindero' && <section className="dnp dnt" aria-label="Lindero en teja verde">
+                <div className="dnp-head"><h2>Lindero en teja verde, 14,4 m</h2><span className="dnt-tag">Prediseño</span></div>
+                <p className="dnp-status">Teja plástica verde, parada, sobre dos tubos livianos amarrados con alambre a los postes de concreto de hoy. Sin soldadura, sin perforar los postes y sin cimientos nuevos.</p>
+                <div className="dns-nivel" style={{ margin: '12px 0' }}><button type="button" onClick={() => mirar(VISTA_L)}>Ver todo</button><button type="button" onClick={() => mirar(VISTA_L3)}>Junto a la carpa</button></div>
+                <Tabla p={empalmes[7]} />
+                <h3 className="dnp-h3">Diseño</h3>
+                <table className="dnt-tabla dnt-dos"><tbody>
+                    <tr><td>Tramo</td><td>De la parte de arriba, junto a la carpa y el asador, hasta el poste que queda al frente de donde empieza la terraza: 14,4 m en planta y 17,2 m por el terreno. Pasa por fuera del patio, del asador y del murete</td></tr>
+                    <tr><td>Teja</td><td>Ruralita Perfil 3 verde, de Tus Techos, de 2,11 × 0,80 m. Montando una onda quedan 72 cm útiles: 20 tejas, enteras en lo plano y con el pie cortado al sesgo en la pendiente</td></tr>
+                    <tr><td>Rieles</td><td>Dos hileras de tubo de 50 × 25 × 1,1 mm, a 70 y 150 cm del piso, con los 50 mm contra el viento. Tubos enteros de 6 m, traslapados 20 cm y amarrados con alambre, sin soldar</td></tr>
+                    <tr><td>Amarre</td><td>Doble vuelta de alambre galvanizado calibre 12 en cada cruce</td></tr>
+                    <tr><td>Postes</td><td>Los de hoy, sin alargues. Se supone uno cada 2,40 m y 1,55 m por encima del piso</td></tr>
+                    <tr><td>Tornillos</td><td>En cada riel, uno por traslapo, que coge las dos tejas, y uno al centro. Las puntas se amarran con alambre</td></tr>
+                    <tr><td>Altura</td><td>2,16 m desde el piso en lo plano: tapa a una persona de pie. En la pendiente, la esquina más baja queda en 1,57 m, y menos en los últimos 2 m, junto al talud</td></tr>
+                </tbody></table>
+                <h3 className="dnp-h3">Alzado desde la casa</h3>
+                <Alzado />
+                <h3 className="dnp-h3">Cómo se corta y se amarra</h3>
+                <Lindero />
+                <h3 className="dnp-h3">Piezas</h3>
+                <Piezas k={estructuraL()} />
+                <p className="dnp-status">El peso no manda, manda el viento. Con 0,40 kN/m² supuestos, cerca de 80 km/h, los rieles trabajan al 95 % y no admiten postes más separados y cada poste recibe 2,2 kN·m en la base. Los postes son lo crítico y falta comprobarlos: cada uno debe aguantar 150 kg halados de lado desde arriba, sin moverse ni fisurarse. El que no aguante necesita un pie de amigo, que no está en el presupuesto. Los 66 cm de arriba quedan libres: con viento fuerte la punta se mueve cerca de 15 cm, calculado con teja de 1,8 mm. Falta medir la separación y el alto reales de los postes, y los últimos 2 m junto al talud.</p>
+            </section>}
+            {g != null && obra === 'piscina' && <section className="dnp dnt" aria-label="Cubierta de la piscina">
+                <div className="dnp-head"><h2>Cubierta de la piscina, 2,95 × 6,30 m</h2><span className="dnt-tag">Prediseño</span></div>
+                <div className="dns-nivel" style={{ margin: '12px 0' }}><button type="button" aria-pressed={opcion === 'completa'} onClick={() => elegir('piscina', 'completa')}>Completa</button><button type="button" aria-pressed={opcion !== 'completa'} onClick={() => elegir('piscina', 'estructura')}>Solo estructura</button></div>
+                <Tabla p={empalmes[4]} />
+                <h3 className="dnp-h3">Diseño</h3>
+                <table className="dnt-tabla dnt-dos"><tbody>
+                    <tr><td>Tamaño</td><td>2,95 m de ancho × 6,30 m a lo largo de la piscina: {num(MEDIDAS_P.area)} m²</td></tr>
+                    <tr><td>Voladizos</td><td>2,20 m hacia la piscina y solo 75 cm hacia el valle, contados desde las columnas. Cubre toda la franja de las sillas y 80 cm de agua</td></tr>
+                    <tr><td>Cubierta</td><td>Policarbonato gris de 6 mm: una lámina de 2,10 × 5,90 m partida en dos y otra de 2,10 × 2,95 m. Sin sobrantes</td></tr>
+                    <tr><td>Agua</td><td>Cae 5 % hacia el valle y sale por fuera de la baranda. No lleva canal ni bajante</td></tr>
+                    <tr><td>Altura libre</td><td>{num(MEDIDAS_P.libre)} m bajo el marco y 2,40 m bajo los brazos, en el lado de la baranda</td></tr>
+                    <tr><td>Apoyos</td><td>Tres, sobre la placa de la piscina: dos junto a la baranda y el tercero en la esquina del lindero, entre la piscina y el muro blanco</td></tr>
+                    <tr><td>Columnas</td><td>Tubo 100 × 100 × 2,5 mm: cuatro piezas de 3 m, exactas en dos tubos. Solo la del lado libre es doble</td></tr>
+                    <tr><td>Brazos</td><td>Dos brazos dobles C 150 × 50 × 1,5 mm: cuatro piezas de 2,95 m, exactas en dos perfiles</td></tr>
+                    <tr><td>Correas</td><td>Seis tubos 50 × 50 × 1,5 mm de 6 m, enteros, cada 58 cm</td></tr>
+                    <tr><td>Marco</td><td>Horizontal, de 30 cm, gris oscuro, por los cuatro lados: ocho tiras, exactas en dos placas</td></tr>
+                </tbody></table>
+                <p className="dnp-status">Las medidas salen del modelo: hay que confirmarlas en el sitio. Perfiles tentativos; el cálculo va en la etapa de estructura.</p>
+            </section>}
+            {g != null && obra === 'pergola' && <section className="dnp dnt" aria-label="Pérgola">
+                <div className="dnp-head"><h2>Pérgola pegada a la casa, 4,20 × 5 m</h2><span className="dnt-tag">Prediseño</span></div>
+                <div className="dns-nivel" style={{ margin: '12px 0' }}><button type="button" aria-pressed={opcion === 'completa'} onClick={() => elegir('pergola', 'completa')}>Completa</button><button type="button" aria-pressed={opcion !== 'completa'} onClick={() => elegir('pergola', 'estructura')}>Solo estructura</button></div>
+                <Tabla p={empalmes[5]} />
+                <h3 className="dnp-h3">Diseño</h3>
+                <table className="dnt-tabla dnt-dos"><tbody>
+                    <tr><td>Tamaño</td><td>Un solo rectángulo de 4,20 m de ancho × 5,00 m hacia afuera: {num(MEDIDAS.area)} m²</td></tr>
+                    <tr><td>Apoyos</td><td>En la casa, debajo del balcón. Afuera, solo dos columnas a {num(MEDIDAS.columna)} m del muro, casi en el borde del techo</td></tr>
+                    <tr><td>Altura libre</td><td>{num(MEDIDAS.frente)} m sobre el patio y {num(MEDIDAS.atras)} m sobre el andén, medida bajo el marco</td></tr>
+                    <tr><td>Marco</td><td>Horizontal, de 40 cm de alto, por los tres lados que se ven. Tapa la caída del 5 %. En fibrocemento de 8 mm: seis tiras de 2,44 m salen de dos placas</td></tr>
+                    <tr><td>Agua</td><td>Cae 5 % hacia afuera y sale por debajo del marco, al borde del patio. No lleva canal ni bajante, igual que la piscina</td></tr>
+                </tbody></table>
+                <h3 className="dnp-h3">Piezas</h3>
+                <Piezas k={estructura()} />
+                <p className="dnp-status">Predimensionamiento: muerta 0,12 kN/m², viva 0,50 kN/m² y succión de viento 0,80 kN/m² supuesta. "Trabaja al" es la demanda sobre la resistencia de la pieza más exigida. La viga del medio es doble y el cabezal lleva un refuerzo de 1,95 m en el centro. Se supone viga de concreto en el muro. Faltan las uniones y las medidas tomadas en el sitio.</p>
+            </section>}
+            {g != null && obra === 'terraza' && (() => { const k = terraza(); return <section className="dnp dnt" aria-label="Terraza">
+                <div className="dnp-head"><h2>Terraza de 6,10 × 2,44 m</h2><span className="dnt-tag">Prediseño</span></div>
+                <div className="dns-nivel" style={{ margin: '12px 0' }}><button type="button" aria-pressed={opcion === 'completa'} onClick={() => elegir('terraza', 'completa')}>Completa</button><button type="button" aria-pressed={opcion !== 'completa'} onClick={() => elegir('terraza', 'estructura')}>Solo estructura</button><button type="button" onClick={() => { elegir('terraza', 'estructura'); mirar(VISTA_S) }}>Ver soporte de cerca</button></div>
+                <Tabla p={empalmes[6]} />
+                <h3 className="dnp-h3">Diseño</h3>
+                <table className="dnt-tabla dnt-dos"><tbody><tr><td>Tamaño</td><td>6,10 × 2,44 m: 14,9 m², a 70 cm sobre la placa huella del patio</td></tr><tr><td>Piso</td><td>Cinco placas de fibrocemento de 20 mm, trabadas, solo una partida en dos. Sin sobrantes</td></tr><tr><td>Pilotes</td><td>Cuatro de 30 cm × 2,50 m, excavados a mano, sin vigas de amarre</td></tr><tr><td>Columnas</td><td>Cuatro de 100 × 100 × 2 mm, con platina abajo y otra arriba, donde se asienta la viga. Las de arriba van atornilladas a la viga, sin empotrar</td></tr><tr><td>Tornapuntas</td><td>Dos a 45° en cada columna de abajo, de 1,20 m. Acortan la luz de la viga y traban la terraza a lo largo</td></tr><tr><td>Riostras</td><td>Una diagonal por pórtico, del pie de la columna de abajo a la cabeza de la de arriba</td></tr><tr><td>Vigas</td><td>Dos vigas de 6 m, enteras. C 150 × 50 × 1,5 mm: doble, soldada en cajón, la de arriba, y sencilla la de abajo, que lleva tornapuntas</td></tr><tr><td>Correas</td><td>Diez C 100 × 50 × 1,5 mm galvanizadas y una hecha con el sobrante del tubo de las columnas, cada 61 cm. Diez travesaños en la junta larga</td></tr><tr><td>Baranda</td><td>En los tres lados que dan a la ladera: postes cada 1,22 m, pasamanos de 40 × 40 mm y 81 barrotes, con 10 cm libres</td></tr></tbody></table>
+                <h3 className="dnp-h3">Piezas</h3>
+                <Piezas k={k} />
+                <p className="dnp-status">Predimensionamiento de la estructura: viva 3,5 kN/m², muerta 0,8 kN/m², combinación 1,2D + 1,6L. La placa de piso con apoyos cada 61 cm llega a 200 kg/m² según la tabla de Eterboard: unas 3 toneladas repartidas. Baranda con empuje supuesto de 0,75 kN/m. "Trabaja al" es la demanda sobre la resistencia de la pieza más exigida. El pórtico de abajo se revisó con la carga en distintas partes y 10 kN de empuje horizontal supuesto. Cada pilote recibe unos 18 kN; a 2,50 m aguanta con suelo supuesto de 40 kPa. Faltan el cálculo de viento y sismo, el empuje de la ladera sobre los pilotes y uniones. No incluye los dos escalones de piedra.</p>
+            </section> })()}
+            <div id="presupuesto" style={{ marginTop: 26 }}><Presupuestos store={proyectos} /></div>
+            <section className="dnp" style={{ marginTop: 22 }} aria-label="Sitios marcados">
+                <div className="dnp-head"><h2>Sitios marcados</h2></div>
+                <p className={`dnp-status is-${status}`} role="status">{status === 'error' ? 'No se pudo guardar. Revisa la conexión y vuelve a intentarlo.' : !ready ? 'Abriendo…' : status === 'saving' ? 'Guardando…' : `Guardado ${store.where}. Las medidas salen del modelo y son aproximadas.`}</p>
+                {ready && !list.length && <p className="dnp-empty">Todavía no has marcado nada.</p>}
+                <ul className="dns-list">{list.map((m, i) => <li key={m.id} id={'dns-' + m.id} className={open === m.id ? 'is-open' : ''}>
+                    <div className="dns-top"><span>{i + 1}</span><div><b>{m.lugar || place(m)}</b><small>{size(m)}</small></div></div>
+                    <label className="dnp-field">Qué quieres aquí<textarea id={'dns-nota-' + m.id} rows={3} maxLength={1500} value={m.nota || ''} onChange={e => note(m.id, e.target.value)} /></label>
+                    {asking === m.id ? <div className="dnp-ask"><span>¿Quitar este sitio?</span><button type="button" onClick={() => drop(m.id)}>Sí, quitar</button><button type="button" onClick={() => setAsking(null)}>Cancelar</button></div>
+                        : <div className="dns-acts"><button type="button" onClick={() => see(m)}>Ver en el 3D</button><button type="button" className="is-danger" onClick={() => setAsking(m.id)}>Quitar</button></div>}
+                </li>)}</ul>
+            </section>
+        </div>
+    )
+}
+
+// Las etiquetas van dentro del marco del 3D, encima del dibujo
+function Lienzo({ vista, onView, onScene, onTap, onFrame, overlay }) {
+    const box = useRef(null), ctl = useRef(null), [modo, setModo] = useState('mover'), [marco, setMarco] = useState(null)
+    // un dedo o el botón izquierdo hacen lo del botón escogido; dos dedos o el botón derecho, lo otro
+    const poner = (m) => { const c = ctl.current, mv = m === 'mover'; setModo(m); if (c) { c.mouseButtons = { LEFT: mv ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: mv ? THREE.MOUSE.ROTATE : THREE.MOUSE.PAN }; c.touches = { ONE: mv ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE, TWO: mv ? THREE.TOUCH.DOLLY_ROTATE : THREE.TOUCH.DOLLY_PAN } } }
+    const ready = useCallback((api) => { const d = document.createElement('div'); d.className = 'dns-pins'; box.current.querySelector('.dn3d__canvas').appendChild(d); overlay.current = d; ctl.current = api.controls; poner('mover'); setMarco(d.parentNode); onScene(api) }, [])
+    return <div className="diseno-lienzo" ref={box}><Modelo3D embedded start={vista} onView={onView} onScene={ready} onTap={onTap} onFrame={onFrame} />{marco && createPortal(<div className="dns-modo" role="group" aria-label="Al arrastrar">{[['mover', 'Mover'], ['girar', 'Girar']].map(([m, t]) => <button key={m} type="button" aria-pressed={modo === m} onClick={() => poner(m)}>{t}</button>)}</div>, marco)}</div>
+}
+
+// Productos con su código y cómo se corta cada tubo
+function Piezas({ k }) {
+    const m = k.num, enlace = (z) => z.cod ? <><a href={`https://www.homecenter.com.co/homecenter-co/product/${z.cod}/producto/${z.cod}/`} target="_blank" rel="noopener noreferrer">{z.ref}</a><small>Código {z.cod}</small></> : <>{z.ref}<small>{z.tienda || 'En Homecenter, buscar por nombre'}</small></>
+    return <>
+                <table className="dnt-tabla"><thead><tr><th>Uso</th><th>Producto en Homecenter</th><th>Cantidad</th><th>Trabaja al</th></tr></thead><tbody>
+                    {k.grupos.map(z => <tr key={z.uso}><td>{z.uso}</td><td>{enlace(z)}</td><td>{z.tubos} {z.tubos === 1 ? 'tubo' : z.u}</td><td>{z.trabajo ? `${z.trabajo} %` : '—'}</td></tr>)}
+                    {k.otros.map(z => <tr key={z.uso}><td>{z.uso}</td><td>{enlace(z)}</td><td>{z.cant}</td><td>—</td></tr>)}
+                </tbody></table>
+                <div className="dnk"><h3>Cómo se corta cada tubo de 6 m</h3>
+                    {k.grupos.map(x => <div className="dnk-g" key={x.uso}><p><b>{x.uso}</b><span>{x.tubos} {x.tubos === 1 ? 'tubo' : x.u}</span></p>
+                        {x.tipos.map((q, i) => <div className="dnk-f" key={i}><em>{q.n} ×</em><div>{q.c.map((v, n) => <i key={n} style={{ width: `${v / 6 * 100}%` }}>{m(v)}</i>)}{q.libre > 0.01 && <i className="is-libre" style={{ width: `${q.libre / 6 * 100}%` }}>{q.libre > 0.3 ? m(q.libre) : ''}</i>}</div></div>)}</div>)}
+                    <p className="dnk-r">Total: {k.tubos} tubos o perfiles de 6 m. Se aprovecha el {Math.round(k.uso * 100)} % y sobran {m(k.sobra, 1)} m.</p></div>
+    </>
+}
