@@ -11,7 +11,7 @@ import { MEDIDAS, VISTA, estructura } from './pergola'
 import { MEDIDAS_P, VISTA_P } from './piscina'
 import Portada from './Portada'
 import { VISTA_PO, VISTA_PO2, estructuraP, quitarPorton } from './portada'
-import { VISTA_K, VISTA_P as VISTA_E0, VISTA_T, VISTA_V, rebajeVia } from './via'
+import { VISTA_K, VISTA_G, VISTA_P as VISTA_E0, VISTA_T, VISTA_V, rebajeVia } from './via'
 import Lindero, { Alzado } from './Lindero'
 import { VISTA_L, VISTA_L3, estructuraL } from './lindero'
 import Traslado from './Traslado'
@@ -262,7 +262,7 @@ export default function DisenoNuevo({ store, ajustes, proyectos }) {
             {g != null && obra === 'via' && <section className="dnp dnt" aria-label="Vía y zona de parqueo">
                 <div className="dnp-head"><h2>Vía desde el parqueadero hasta la nueva zona de parqueo</h2><span className="dnt-tag">Prediseño</span></div>
                 <p className="dnp-status">Sigue la línea que usted dibujó el 29 de diciembre. No empalma con la otra placa huella. Está pensada para carros particulares, no para el camión. La curva queda corrida hacia adentro, porque el dibujo tocaba el lindero.</p>
-                <div className="dns-nivel" style={{ margin: '12px 0' }}><button type="button" onClick={() => mirar(VISTA_V)}>Ver todo</button><button type="button" onClick={() => mirar(VISTA_E0)}>Ver portón</button><button type="button" onClick={() => mirar(VISTA_K)}>Ver parqueo</button><button type="button" onClick={() => mirar(VISTA_T)}>Ver tubo</button></div>
+                <div className="dns-nivel" style={{ margin: '12px 0' }}><button type="button" onClick={() => mirar(VISTA_V)}>Ver todo</button><button type="button" onClick={() => mirar(VISTA_E0)}>Ver portón</button><button type="button" onClick={() => mirar(VISTA_K)}>Ver parqueo</button><button type="button" onClick={() => mirar(VISTA_G)}>Ver geocelda</button><button type="button" onClick={() => mirar(VISTA_T)}>Ver tubo</button></div>
                 <Tabla p={empalmes[2]} />
                 <p className="dnp-status">No incluye el trámite ante la CAR, si lo exigen.</p>
                 <h3 className="dnp-h3">Diseño</h3>
@@ -270,7 +270,7 @@ export default function DisenoNuevo({ store, ajustes, proyectos }) {
                     <tr><td>Vía</td><td>35 m desde el portón del parqueadero: 11 m planos por el parqueadero y 24 m de subida. 2,60 m de ancho. Radio de 7,2 m en la curva</td></tr>
                     <tr><td>Pendiente</td><td>Máximo 30 %, como la rampa pública</td></tr>
                     <tr><td>Huellas</td><td>Dos de 80 cm, completas, desde el portón: 34,7 m la de adentro y 36,7 m la de afuera. Caja excavada a mano, geocelda de 7 cm y 7 cm de concreto, directo sobre el piso apisonado. Son 4 rollos y medio de 0,80 × 16 m. Dentro del parqueadero hay que dejar libre ese paso. Al centro y a los lados, tierra apisonada</td></tr>
-                    <tr><td>Zona de parqueo</td><td>9 × 5 m en recebo de 5 cm, con 8 % de caída para mover menos tierra</td></tr>
+                    <tr><td>Zona de parqueo</td><td>9 × 5 m en geocelda de 7 cm llena de triturado de 3/4, sin concreto, con 8 % de caída. Debajo va geotextil sobre el piso apisonado. Son 2 secciones de 3 × 9 m; la tira que sobra cubre la bahía. En el 3D se ven las celdas; en la obra quedan tapadas por 2 cm de triturado</td></tr>
                     <tr><td>Reversa</td><td>Bahía de 3,6 × 2 m a la entrada. Una camioneta de 4,70 m da la vuelta con cuatro cambios de sentido, con la zona vacía. Con otro carro parqueado hay que salir en reversa</td></tr>
                     <tr><td>Paso de agua</td><td>Un tubo de 8 pulgadas y 6 m por el fondo del cauce, tierra compactada, recebo y la huella encima. La vía queda 1,9 m sobre el fondo. Piedra de la finca, acomodada a la salida, para que el relleno no caiga sobre el puente</td></tr>
                     <tr><td>Agua que pasa</td><td>Unos 80 L/s antes de que se llene. Alcanza para media hectárea de ladera con un aguacero fuerte. Falta saber cuánta finca le cae al cauce</td></tr>

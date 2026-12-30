@@ -18,6 +18,7 @@ export const PEDIDA = [[-31.9, 31.4], [-30.5, 30.4], [-28.9, 28.4], [-26.5, 27.3
 export const PEDIDA_P = [[-19.9, 9.4], [-20, 7.8], [-20.7, 6.2], [-22.3, 5.5], [-24.1, 5.1], [-25.1, 5.6], [-25.8, 6.6], [-25.9, 7.6], [-25.6, 8.5], [-24.6, 10.6], [-23.5, 12.3], [-22.4, 13.4], [-21.3, 13.7], [-20.5, 12.8], [-19.1, 10.8], [-19.2, 8.9], [-19.7, 7.7]]
 export const VISTA_V = { p: new THREE.Vector3(-56, 12, 33), t: new THREE.Vector3(-28, -12, 21) }
 export const VISTA_T = { p: new THREE.Vector3(-38, -10.6, 19.5), t: new THREE.Vector3(-28, -13.7, 25.4) }, VISTA_K = { p: new THREE.Vector3(-37, 1.5, 17), t: new THREE.Vector3(-22.6, -9.2, 8.8) }
+export const VISTA_G = { p: new THREE.Vector3(-26.5, -5.4, 11.8), t: new THREE.Vector3(-21.6, -8.9, 9) }
 export const VISTA_P = { p: new THREE.Vector3(-55, -6, 48), t: new THREE.Vector3(-36.5, -15, 35) }
 export const abscisas = (() => { let s = 0; return EJE.map((p, i) => (s += i ? Math.hypot(p[0] - EJE[i - 1][0], p[1] - EJE[i - 1][1]) : 0)) })()
 const normalEn = (i) => { const a = EJE[Math.max(0, i - 1)], b = EJE[Math.min(EJE.length - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]); return [-(b[1] - a[1]) / L, (b[0] - a[0]) / L] }
@@ -54,6 +55,13 @@ const zona = () => { const s = superficie(); if (s.z) return s; const T = new Ui
     for (let k = 0; k < NX * NZ; k++) C[k] = s.y[k] - s.g[k] < -0.04 ? 1 : 0
     s.t = T; s.baja = crece(C, 3); s.z = crece(s.baja, 4).map((v, k) => v || T[k]); return s }
 
+// zona de parqueo y bahía: u0, u1, w0, w1
+const ZONA_G = () => { const l = PLAT.l / 2, a = PLAT.a / 2, [h0, h1, h] = PLAT.bahia; return [[-l, l, -a, a], [-l + h0, -l + h1, a, a + h]] }
+// paredes de la geocelda, 18 × 24 cm: cada tira va y viene, y toca a la de al lado cada 24 cm
+function celdas() { const v = [], A = 0.045, e = 0.008
+    for (const [u0, u1, w0, w1] of ZONA_G()) for (let k = 1; k < (w1 - w0) / 0.09 - 0.5; k++) { const q = (u, s) => { const w = w0 + k * 0.09 + (k % 2 ? 1 : -1) * A * Math.cos((u - u0) * 2 * Math.PI / 0.24), p = plat(u, w + s * e); return [p[0], yPlat(u, w) + 0.072, p[1]] }
+        for (let u = u0; u < u1 - 0.01; u += 0.06) { const z = Math.min(u + 0.06, u1), a = q(u, -1), b = q(u, 1), c = q(z, -1), d = q(z, 1); for (const [r, s, t] of [[a, b, c], [c, b, d]]) { const n = (s[2] - r[2]) * (t[0] - r[0]) - (s[0] - r[0]) * (t[2] - r[2]); v.push(...r, ...(n > 0 ? [...s, ...t] : [...t, ...s])) } } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.computeVertexNormals(); return g }
 const VIA_C = new THREE.Color('#d9bd86'), CORTE = new THREE.Color('#bf8a58'), RELLENO = new THREE.Color('#a8905c')
 let piel = null
 export const via = () => ({ dibujar(b) { trazo(b); const armar = b.build.bind(b); b.build = (g) => { const r = armar(g); piel = red(); g.add(piel); return r } } })
@@ -61,10 +69,11 @@ function red() { const s = zona(), v = [], c = [], nat = []
     for (let j = 0; j < NZ - 1; j++) for (let i = 0; i < NX - 1; i++) { const q = [j * NX + i, j * NX + i + 1, (j + 1) * NX + i, (j + 1) * NX + i + 1]; if (!q.every(k => s.z[k])) continue
         for (const k of [q[0], q[2], q[1], q[1], q[2], q[3]]) { const e = s.y[k] - s.g[k], m = e < -0.04 ? CORTE : e > 0.04 || s.d[k] < 0.05 ? RELLENO : null; v.push(X0 + (k % NX) * S, s.y[k] + 0.03, Z0 + Math.floor(k / NX) * S); if (!m) nat.push(c.length); const w = m || RELLENO; c.push(w.r, w.g, w.b) } }
     // vía y zona de parqueo con su borde exacto
-    const cara = (P) => { for (const [A, B, C] of [[P[0], P[1], P[2]], [P[0], P[2], P[3]]]) { const n = (B[2] - A[2]) * (C[0] - A[0]) - (B[0] - A[0]) * (C[2] - A[2]); for (const q of n > 0 ? [A, B, C] : [A, C, B]) { v.push(q[0], q[1] + 0.06, q[2]); c.push(VIA_C.r, VIA_C.g, VIA_C.b) } } }
+    const cara = (P, C0 = VIA_C) => { for (const [A, B, C] of [[P[0], P[1], P[2]], [P[0], P[2], P[3]]]) { const n = (B[2] - A[2]) * (C[0] - A[0]) - (B[0] - A[0]) * (C[2] - A[2]); for (const q of n > 0 ? [A, B, C] : [A, C, B]) { v.push(q[0], q[1] + 0.06, q[2]); c.push(C0.r, C0.g, C0.b) } } }
     const B0 = borde(-ANCHO / 2), B1 = borde(ANCHO / 2), pp = (u, w) => { const p = plat(u, w); return [p[0], yPlat(u, w), p[1]] }, l = PLAT.l / 2, a = PLAT.a / 2, [h0, h1, h] = PLAT.bahia
     for (let i = 1; i < B0.length; i++) { const y0 = EJE[I0 + i - 1][2], y1 = EJE[I0 + i][2]; cara([[B0[i - 1][0], y0, B0[i - 1][1]], [B1[i - 1][0], y0, B1[i - 1][1]], [B1[i][0], y1, B1[i][1]], [B0[i][0], y1, B0[i][1]]]) }
-    cara([pp(-l, -a), pp(l, -a), pp(l, a), pp(-l, a)]); cara([pp(-l + h0, a), pp(-l + h1, a), pp(-l + h1, a + h), pp(-l + h0, a + h)])
+    // zona de parqueo: triturado gris, en granos de 15 cm
+    for (const [u0, u1, w0, w1] of ZONA_G()) { const n = Math.round((u1 - u0) / 0.15), m = Math.round((w1 - w0) / 0.15); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const U = (k) => u0 + (u1 - u0) * k / n, W = (k) => w0 + (w1 - w0) * k / m, t = Math.abs(Math.sin(i * 12.9898 + j * 78.233 + u0) * 43758.5453) % 1; cara([pp(U(i), W(j)), pp(U(i + 1), W(j)), pp(U(i + 1), W(j + 1)), pp(U(i), W(j + 1))], new THREE.Color('#a5a7a3').multiplyScalar(0.84 + t * 0.3)) } }
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); geo.computeVertexNormals()
     const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 })); m.receiveShadow = true; m.userData.nat = nat; return m }
 // el terreno de hoy se baja donde hay corte, mientras se ve esta obra; con "Hoy" vuelve a su sitio
@@ -83,6 +92,7 @@ function trazo(b) { const R = (x, z) => enRed(superficie().y, x, z)
     const con = (o) => { const P = borde(o, I_H); P.i0 = I_H; return P }
     for (const s of [-1, 1]) { const a = s * (EJE_H - HUELLA / 2), c = s * (EJE_H + HUELLA / 2); cinta('placa', con(a), con(c), 0.09)
         for (let i = I_H; i < EJE.length - 1; i++) for (let f = 0.05; f < 1; f += 0.166) { const m = (o, t) => { const p = lado(i, o), q = lado(i + 1, o); return [p[0] + (q[0] - p[0]) * t, EJE[i][2] + (EJE[i + 1][2] - EJE[i][2]) * t + 0.1, p[1] + (q[1] - p[1]) * t] }, w = [m(a + s * 0.08, f), m(c - s * 0.08, f), m(a + s * 0.08, f + 0.045), m(c - s * 0.08, f + 0.045)], g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([...(s > 0 ? [w[0], w[1], w[2], w[2], w[1], w[3]] : [w[1], w[0], w[3], w[3], w[0], w[2]])].flat(), 3)); g.computeVertexNormals(); b.add('raya', g) } }
+    b.add('celda', celdas())
     // tubo solo, por el fondo del cauce, y piedra acomodada en la salida
     const T = tubo(), P0 = new THREE.Vector3(T[0][0], groundY(...T[0]) + 0.12, T[0][1]), P1 = new THREE.Vector3(T[1][0], groundY(...T[1]) + 0.12, T[1][1]), d = P1.clone().sub(P0), M = new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize()))
     b.add('galva', new THREE.CylinderGeometry(0.1, 0.1, d.length(), 18), M.clone().setPosition(P0.clone().add(P1).multiplyScalar(0.5)))

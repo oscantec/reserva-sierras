@@ -18,7 +18,7 @@ export default function Via() {
             {niveles.map(([k, d]) => <path key={k} d={d} fill="none" stroke="#8a7a5f" strokeWidth={k % 5 ? .05 : .12} opacity={k % 5 ? .7 : 1} />)}
             <path d={L(LOTE) + 'Z'} fill="none" stroke="#c4661f" strokeWidth=".2" strokeDasharray="1.2 .6" /><path d={L(CANADA)} fill="none" stroke="#7d6b4c" strokeWidth=".3" strokeDasharray="1.4 .7" />
             <path d={L(VIA)} fill="none" stroke="#a9987c" strokeWidth="3" opacity=".4" /><path d={L(PLACA)} fill="none" stroke="#9aa0a3" strokeWidth="2.4" opacity=".6" /><path d={L(SENDERO)} fill="none" stroke="#8b6f47" strokeWidth=".28" strokeDasharray=".5 .4" /><path d={L(PARQUEADERO) + 'Z'} fill="#9aa0a3" opacity=".5" />
-            <path d={L(pista) + 'Z'} fill="#e3cf9f" stroke="#6b5a36" strokeWidth=".08" /><path d={L(CONTORNO) + 'Z'} fill="#e3cf9f" stroke="#6b5a36" strokeWidth=".08" />
+            <path d={L(pista) + 'Z'} fill="#e3cf9f" stroke="#6b5a36" strokeWidth=".08" /><path d={L(CONTORNO) + 'Z'} fill="#c3c5c1" stroke="#6b5a36" strokeWidth=".08" />
             {huellas().map(([A, B], i) => <path key={i} d={L([...A, ...[...B].reverse()]) + 'Z'} fill="#fff" stroke="#4d5559" strokeWidth=".07" />)}
             <path d={L(CARRO) + 'Z'} fill="#2b5d8a" opacity=".8" /><path d={L(PUENTE)} stroke="#8b5e34" strokeWidth="1.2" /><path d={L(T)} stroke="#c97b12" strokeWidth=".35" />
             <path d={L(PEDIDA)} fill="none" stroke="#e0481f" strokeWidth=".16" strokeDasharray=".6 .35" /><path d={L(PEDIDA_P) + 'Z'} fill="none" stroke="#e0481f" strokeWidth=".16" strokeDasharray=".6 .35" />
