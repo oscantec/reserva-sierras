@@ -15,7 +15,7 @@ export async function imagenReservas(reservas) {
     const pon = (t, x, y, f, color, a = 'left') => { g.font = f; g.fillStyle = color; g.textAlign = a; g.fillText(t, x, y) }
     pon('Próximas reservas', M, 56, F(600, 46), '#15201a')
     pon(`Actualizado: ${fecha(ya)}, ${ya.toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' })}`, M, 106, F(400, 27), '#55645a')
-    g.fillStyle = '#16291f'; g.beginPath(); g.roundRect(M, T, A - 2 * M, H, [22, 22, 0, 0]); g.fill()
+    g.fillStyle = window.Tema?.color('tv') || '#16291f'; g.beginPath(); g.roundRect(M, T, A - 2 * M, H, [22, 22, 0, 0]); g.fill()
     COLS.forEach(([t, x, a]) => pon(t, x, T + H / 2 + 1, F(600, 27), '#efe8dc', a))
     reservas.forEach((r, i) => {
         const y = T + H + i * FILA, m = y + FILA / 2

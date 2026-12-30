@@ -104,6 +104,7 @@ export default function CheckIn() {
         }
 
         const applyConfig = (config) => {
+            if (window.Tema) config.siteColors = window.Tema.adaptar(config.siteColors, config.siteTheme)
             if (config.siteColors) {
                 setSiteColors(prev => ({
                     ...prev,

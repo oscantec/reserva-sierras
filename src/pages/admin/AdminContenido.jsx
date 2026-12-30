@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import EditorColores from './EditorColores'
 import { authFetch } from '../../utils/authFetch'
 
 const CONFIG_KEY = 'casacampestre_config'
@@ -532,6 +533,7 @@ export default function AdminContenido() {
     const [guiaContent, setGuiaContent] = useState(getDefaultGuiaContent())
     const [galeriaLabels, setGaleriaLabels] = useState({})
     const [siteColors, setSiteColors] = useState(DEFAULT_COLORS)
+    const [siteTheme, setSiteTheme] = useState(null) // Los tres colores del sitio
     const [siteFonts, setSiteFonts] = useState({
         fontTitle: 'Outfit',
         fontBody: 'Inter',
@@ -703,9 +705,10 @@ export default function AdminContenido() {
                 if (parsed.guiaContent) {
                     setGuiaContent(prev => ({ ...prev, ...parsed.guiaContent }))
                 }
+                if (parsed.siteTheme) setSiteTheme(parsed.siteTheme)
                 if (parsed.siteColors) {
                     setSiteColors(prev => ({ ...prev, ...parsed.siteColors }))
-                    applyColors({ ...DEFAULT_COLORS, ...parsed.siteColors })
+                    applyColors(window.Tema.adaptar({ ...DEFAULT_COLORS, ...parsed.siteColors }, parsed.siteTheme))
                 }
                 // Load general config
                 if (parsed.checkInTime || parsed.checkOutTime || parsed.whatsappNumber || parsed.hostName) {
@@ -772,6 +775,7 @@ export default function AdminContenido() {
                     ...(currentDbConfig.siteColors || {}),
                     ...siteColors
                 }
+                if (siteTheme) updated.siteTheme = window.Tema.limpio(siteTheme)
                 console.log('💾 Guardando colores actualizados')
             } else {
                 console.log('⏭️  Saltando actualización de colores (no estamos en tab Colores)')
@@ -873,7 +877,8 @@ export default function AdminContenido() {
                 console.log('📊 Campos guardados:', Object.keys(updated).length)
                 localStorage.setItem(CONFIG_KEY, JSON.stringify(updated))
                 setConfig(updated)
-                applyColors(updated.siteColors || siteColors)
+                window.Tema.aplicar(updated.siteTheme)
+                applyColors(window.Tema.adaptar(updated.siteColors || siteColors, updated.siteTheme))
                 setSaved(true)
                 setTimeout(() => setSaved(false), 2000)
             } else {
@@ -896,6 +901,7 @@ export default function AdminContenido() {
             inicioContent: content,
             galeriaLabels,
             siteColors,
+            ...(siteTheme ? { siteTheme } : {}),
             checkInTime: generalConfig.checkInTime,
             checkOutTime: generalConfig.checkOutTime,
             whatsappNumber: generalConfig.whatsappNumber,
@@ -926,6 +932,7 @@ export default function AdminContenido() {
                 if (imported.galeriaLabels) {
                     setGaleriaLabels(imported.galeriaLabels)
                 }
+                if (imported.siteTheme) setSiteTheme(imported.siteTheme)
                 if (imported.siteColors) {
                     setSiteColors(imported.siteColors)
                     applyColors(imported.siteColors)
@@ -2690,6 +2697,11 @@ export default function AdminContenido() {
 
         return (
             <div className="space-y-6">
+                <EditorColores tema={siteTheme} onChange={setSiteTheme} />
+
+                <details className="bg-white rounded-xl border border-border-card">
+                <summary className="p-5 font-bold text-lg cursor-pointer">Ajustes por elemento (avanzado)</summary>
+                <div className="space-y-6 p-5 pt-0">
                 {/* Info Banner */}
                 <div className="bg-gray-50 border border-gray-200 rounded-xl p-5">
                     <div className="flex items-start gap-4">
@@ -2818,6 +2830,8 @@ export default function AdminContenido() {
                         </div>
                     </div>
                 </div>
+                </div>
+                </details>
             </div>
         )
     }
@@ -3280,7 +3294,7 @@ export default function AdminContenido() {
                         <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider px-2">Contenido</span>
                         {CONTENT_TABS.map(tab => (
                             <button key={tab.id} onClick={() => { setActivePageTab(tab.id); if (tab.id === 'inicio') setActiveSubTab('general'); if (tab.id === 'guia') setActiveSubTab('encabezado'); }}
-                                className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-bold transition-all whitespace-nowrap ${activePageTab === tab.id ? 'bg-primary text-white shadow-md' : 'text-text-muted hover:bg-[#e6ebe3]'}`}>
+                                className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-bold transition-all whitespace-nowrap ${activePageTab === tab.id ? 'bg-primary text-white shadow-md' : 'text-text-muted hover:bg-[rgb(var(--tg))]'}`}>
                                 <span className="material-symbols-outlined text-lg">{tab.icon}</span>
                                 <span>{tab.label}</span>
                             </button>
@@ -3291,7 +3305,7 @@ export default function AdminContenido() {
                         <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider px-2">Edición</span>
                         {EDITING_TABS.map(tab => (
                             <button key={tab.id} onClick={() => { setActivePageTab(tab.id); }}
-                                className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-bold transition-all whitespace-nowrap ${activePageTab === tab.id ? 'bg-primary text-white shadow-md' : 'text-text-muted hover:bg-[#e6ebe3]'}`}>
+                                className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-bold transition-all whitespace-nowrap ${activePageTab === tab.id ? 'bg-primary text-white shadow-md' : 'text-text-muted hover:bg-[rgb(var(--tg))]'}`}>
                                 <span className="material-symbols-outlined text-lg">{tab.icon}</span>
                                 <span>{tab.label}</span>
                             </button>
@@ -3305,7 +3319,7 @@ export default function AdminContenido() {
                         <div className="flex gap-1 min-w-max py-2">
                             {INICIO_SUBTABS.map(subtab => (
                                 <button key={subtab.id} onClick={() => setActiveSubTab(subtab.id)}
-                                    className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap ${activeSubTab === subtab.id ? 'bg-icon-bg-primary text-icon-color' : 'text-text-muted hover:bg-[#e6ebe3]'}`}>
+                                    className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap ${activeSubTab === subtab.id ? 'bg-icon-bg-primary text-icon-color' : 'text-text-muted hover:bg-[rgb(var(--tg))]'}`}>
                                     <span className="material-symbols-outlined text-base">{subtab.icon}</span>
                                     <span>{subtab.label}</span>
                                 </button>
@@ -3320,7 +3334,7 @@ export default function AdminContenido() {
                         <div className="flex gap-1 min-w-max py-2">
                             {GUIA_SUBTABS.map(subtab => (
                                 <button key={subtab.id} onClick={() => setActiveSubTab(subtab.id)}
-                                    className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap ${activeSubTab === subtab.id ? 'bg-icon-bg-primary text-icon-color' : 'text-text-muted hover:bg-[#e6ebe3]'}`}>
+                                    className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap ${activeSubTab === subtab.id ? 'bg-icon-bg-primary text-icon-color' : 'text-text-muted hover:bg-[rgb(var(--tg))]'}`}>
                                     <span className="material-symbols-outlined text-base">{subtab.icon}</span>
                                     <span>{subtab.label}</span>
                                 </button>

@@ -49,6 +49,8 @@ function App() {
         const applyColorsFromConfig = (config) => {
             if (!config) return
             const root = document.documentElement
+            window.Tema?.aplicar(config.siteTheme)
+            config = { ...config, siteColors: window.Tema ? window.Tema.adaptar(config.siteColors, config.siteTheme) : config.siteColors }
 
             // Apply legacy siteColors for backwards compatibility
             if (config.siteColors) {

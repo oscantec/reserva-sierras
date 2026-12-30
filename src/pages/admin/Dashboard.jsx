@@ -8,7 +8,7 @@ import './dashboard.css'
 
 const Icono = ({ children }) => <span className="material-symbols-outlined" aria-hidden="true">{children}</span>
 const MEDIDAS = { ingresos: ['Ingresos', pesos], noches: ['Noches', n => `${n} ${n === 1 ? 'noche' : 'noches'}`], reservas: ['Reservas', n => `${n} ${n === 1 ? 'reserva' : 'reservas'}`] }
-const TONOS = { booking: '#2f4a38', directa: '#f0913a', airbnb: '#8fae94' }
+const TONOS = { booking: 'rgb(var(--tm))', directa: 'rgb(var(--ta))', airbnb: '#8fae94' }
 const tono = (p) => TONOS[Object.keys(TONOS).find(k => p.toLowerCase().includes(k))] || '#c3cdbf'
 const iniciales = (n) => n.split(/\s+/).map(x => x[0]).slice(0, 2).join('').toUpperCase()
 const dec = (n) => n.toLocaleString('es-CO', { maximumFractionDigits: 1 })
@@ -32,10 +32,10 @@ function Calendario({ mapa, reservas }) {
                 {Array.from({ length: total }, (_, i) => {
                     const d = new Date(anio, mes, i + 1), r = mapa.get(claveDia(d)), k = (dias(d, h) === 0 ? ' es-hoy' : '') + (r && r.noches && claveDia(r.entra) === claveDia(d) ? ' es-inicio' : '')
                     const oscuro = r && tono(r.plataforma) === TONOS.booking
-                    return <span key={i} className={'tb-cal__n' + k} style={r && { background: tono(r.plataforma), color: oscuro ? '#fff' : '#15201a' }} title={r ? `${r.nombre}, ${r.plataforma}` : 'Libre'}>{i + 1}</span>
+                    return <span key={i} className={'tb-cal__n' + k} style={r && { background: tono(r.plataforma), color: oscuro ? '#fff' : 'rgb(var(--ti))' }} title={r ? `${r.nombre}, ${r.plataforma}` : 'Libre'}>{i + 1}</span>
                 })}
             </div>
-            <p className="tb-leyenda">{[['Booking', '#2f4a38'], ['Directa', '#f0913a'], ['Airbnb', '#8fae94']].map(([n, c]) => <span key={n}><i style={{ background: c }} />{n}</span>)}</p>
+            <p className="tb-leyenda">{[['Booking', 'rgb(var(--tm))'], ['Directa', 'rgb(var(--ta))'], ['Airbnb', '#8fae94']].map(([n, c]) => <span key={n}><i style={{ background: c }} />{n}</span>)}</p>
         </section>
     )
 }
@@ -74,7 +74,7 @@ export default function Dashboard() {
     const periodo = sel ? `${MESES[mes]} de ${verAnio}` : anio === 'todo' ? 'Desde marzo de 2025' : `Todo ${anio}`
     const mejor = tramo.reduce((m, p) => (p.x.ingresos > (m?.x.ingresos || 0) ? p : m), null)
     const r = vienen[Math.min(cual, vienen.length - 1)], lista = d[corte], base = lista.reduce((s, x) => s + (corte === 'estados' ? x.reservas : x.ingresos), 0) || 1
-    const tonoLista = (x, i) => (corte === 'estados' ? ['#2f4a38', '#f0913a', '#8fae94', '#c3cdbf', '#55645a'][i % 5] : tono(x.nombre))
+    const tonoLista = (x, i) => (corte === 'estados' ? ['rgb(var(--tm))', 'rgb(var(--ta))', '#8fae94', '#c3cdbf', 'rgb(var(--tl))'][i % 5] : tono(x.nombre))
     const saldoTotal = porCobrar.reduce((s, x) => s + x.saldo, 0), maxMes = Math.max(1, ...anios.flatMap(a => tabla[a].map(x => x.ingresos)))
     const frase = !vienen.length ? 'No hay llegadas pendientes.' : `${momento(vienen[0])}: ${vienen[0].nombre}. ${vienen.length === 1 ? 'Es la única reserva' : `Hay ${vienen.length} reservas`} por atender.`
 
@@ -103,7 +103,7 @@ export default function Dashboard() {
                     </dl>
                 </section>
 
-                <section className="tb-estadia" style={{ backgroundImage: `linear-gradient(180deg, rgba(15,29,22,.12) 20%, rgba(15,29,22,.93) 66%), url("${fotoCasa}")` }}>
+                <section className="tb-estadia" style={{ backgroundImage: `linear-gradient(180deg, rgb(var(--tn) / .12) 20%, rgb(var(--tn) / .93) 66%), url("${fotoCasa}")` }}>
                     {r ? <>
                         <div className="tb-estadia__top"><span>{momento(r)}</span>{vienen.length > 1 && <div className="tb-nav"><button type="button" aria-label="Reserva anterior" disabled={cual <= 0} onClick={() => setCual(cual - 1)}><Icono>chevron_left</Icono></button><b>{Math.min(cual, vienen.length - 1) + 1} de {vienen.length}</b><button type="button" aria-label="Reserva siguiente" disabled={cual >= vienen.length - 1} onClick={() => setCual(cual + 1)}><Icono>chevron_right</Icono></button></div>}</div>
                         <h2>{r.nombre}</h2>
@@ -152,8 +152,8 @@ export default function Dashboard() {
             </section>
 
             <section className="tb-card tb-historia">
-                <header><h2>Ingresos por mes</h2><p className="tb-leyenda">{anios.map((a, i) => <span key={a}><i style={{ background: ['#8fae94', '#2f4a38', '#f0913a'][i % 3] }} />{a}</span>)}</p></header>
-                <div className="tb-anios">{MESES.map((m, i) => { const hay = anios.filter(a => tabla[a][i].reservas); return <div key={m}><b>{m}</b><div>{hay.map(a => <button key={a} type="button" onClick={() => { setAnio(a); setSel({ a, i }) }} aria-label={`${m} ${a}: ${$(tabla[a][i].ingresos)}, ${tabla[a][i].reservas} reservas`}><span><i style={{ width: `${Math.max(2, (tabla[a][i].ingresos / maxMes) * 100)}%`, background: ['#8fae94', '#2f4a38', '#f0913a'][anios.indexOf(a) % 3] }} /></span><em>{$(tabla[a][i].ingresos)}</em></button>)}{!hay.length && <small>Sin reservas</small>}</div></div> })}</div>
+                <header><h2>Ingresos por mes</h2><p className="tb-leyenda">{anios.map((a, i) => <span key={a}><i style={{ background: ['#8fae94', 'rgb(var(--tm))', 'rgb(var(--ta))'][i % 3] }} />{a}</span>)}</p></header>
+                <div className="tb-anios">{MESES.map((m, i) => { const hay = anios.filter(a => tabla[a][i].reservas); return <div key={m}><b>{m}</b><div>{hay.map(a => <button key={a} type="button" onClick={() => { setAnio(a); setSel({ a, i }) }} aria-label={`${m} ${a}: ${$(tabla[a][i].ingresos)}, ${tabla[a][i].reservas} reservas`}><span><i style={{ width: `${Math.max(2, (tabla[a][i].ingresos / maxMes) * 100)}%`, background: ['#8fae94', 'rgb(var(--tm))', 'rgb(var(--ta))'][anios.indexOf(a) % 3] }} /></span><em>{$(tabla[a][i].ingresos)}</em></button>)}{!hay.length && <small>Sin reservas</small>}</div></div> })}</div>
             </section>
         </div>
     )

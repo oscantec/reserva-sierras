@@ -85,6 +85,7 @@ export default function Booking() {
             if (config.pricing) {
                 setPricing(prev => ({ ...DEFAULT_CONFIG.pricing, ...config.pricing }))
             }
+            if (window.Tema) config.siteColors = window.Tema.adaptar(config.siteColors, config.siteTheme)
             if (config.siteColors?.discountText) {
                 setSiteColors(prev => ({
                     ...prev,
