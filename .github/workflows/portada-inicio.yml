@@ -1,0 +1,126 @@
+name: Portada
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/portada-inicio.yml']
+permissions:
+  contents: write
+jobs:
+  portada:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          pip install -q numpy==2.5.3 opencv-python-headless==5.0.0.93 pillow==13.0.0.post1
+          cat > /tmp/foto.py <<'FINPY'
+          import cv2,numpy as np
+          from PIL import Image
+          a=cv2.cvtColor(np.array(Image.open('src/images/Portada 3.webp').convert('RGB')),cv2.COLOR_RGB2BGR)
+          b=cv2.copyMakeBorder(a,0,0,0,60,cv2.BORDER_REFLECT);H,W=b.shape[:2]
+          def clona(b,p,sx,sy,flip):
+              p=np.array(p,np.int32);x,y,w,h=cv2.boundingRect(p);src=b[sy:sy+h,sx:sx+w].copy()
+              if flip:src=src[:,::-1].copy()
+              m=np.zeros((h,w),np.uint8);cv2.fillPoly(m,[p-[x,y]],255)
+              n=cv2.GaussianBlur(np.random.default_rng(3).random((h,w)).astype(np.float32),(0,0),5);n=(n-n.mean())/n.std()
+              d=cv2.GaussianBlur(m.astype(np.float32)/255,(0,0),5)+n*.12
+              s=b.copy();s[y:y+h,x:x+w]=src;M=np.zeros((H,W),np.float32);M[y:y+h,x:x+w]=(d>.45)
+              M=cv2.GaussianBlur(M,(0,0),2.2)[...,None]
+              return (s*M+b*(1-M)).astype(np.uint8)
+          b=clona(b,[(1283,338),(1300,322),(1345,318),(1400,326),(1425,345),(1440,372),(1490,380),(1579,382),(1579,512),(1500,512),(1440,500),(1390,496),(1360,470),(1352,425),(1318,408),(1290,385)],850,300,True)
+          b=clona(b,[(1470,520),(1579,518),(1579,578),(1495,578),(1474,560)],1400,590,False)
+          b=clona(b,[(1496,355),(1579,350),(1579,392),(1500,392)],1420,280,False)
+          c=cv2.cvtColor(b[:,:1520],cv2.COLOR_BGR2RGB)
+          import os;os.makedirs('src/images/inicio',exist_ok=True)
+          Image.fromarray(c).save('src/images/inicio/casa-aire-entera.webp',quality=88)
+          FINPY
+          python3 /tmp/foto.py
+          cat > /tmp/cambio.patch <<'FINPATCH'
+          diff --git a/vite.config.js b/vite.config.js
+          index 01e6fff..dddfccb 100644
+          --- a/vite.config.js
+          +++ b/vite.config.js
+          @@ -28,2 +28,3 @@ const WEATHER_DASHBOARD_ASSETS = [
+             'src/images/imagesinicio/guia-movil.webp',
+          +  'src/images/inicio/casa-aire-entera.webp',
+           ]
+          diff --git a/weather-dashboard.html b/weather-dashboard.html
+          index 6d70f19..733c3b7 100644
+          --- a/weather-dashboard.html
+          +++ b/weather-dashboard.html
+          @@ -313,3 +313,3 @@
+                 <div class="home-video-frame">
+          -        <img class="home-video-poster" src="/src/images/Portada%203.webp" alt="" aria-hidden="true" />
+          +        <img class="home-video-poster" src="/src/images/inicio/casa-aire-entera.webp" alt="" aria-hidden="true" />
+                   <iframe title="Video de Reserva de las Sierras" src="https://www.youtube.com/embed/yzjFNEuWwFI?autoplay=1&mute=1&loop=1&playlist=yzjFNEuWwFI&controls=0&disablekb=1&fs=0&showinfo=0&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&vq=default&enablejsapi=1" loading="eager" allow="autoplay; encrypted-media; accelerometer; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+          @@ -415,2 +415,54 @@
+           
+          +  <style>
+          +    /* Foto de fondo: la casa desde el aire, entera a lo ancho y desde el borde de arriba.
+          +       Alto de la foto: 66,1vw. Casa y piscina hasta 41vw; parqueadero de 51 a 63vw */
+          +    .hero-wrap{background:var(--forest) url("/src/images/inicio/casa-aire-entera.webp") 0 var(--n)/100% auto no-repeat;--n:72px;padding-top:var(--n);z-index:10}
+          +    .hero-wrap::before{top:var(--n)}
+          +    .hero-wrap{--verde:linear-gradient(rgba(16,62,40,.4) 0,rgba(16,62,40,.34) 58vw,rgba(16,62,40,0) 66vw)}
+          +    /* Menú: franja verde sólida, como en las otras páginas, y fija al bajar */
+          +    .site-header{position:fixed;z-index:30;inset:0 0 auto;height:var(--n);padding-inline:max(24px,(100vw - 1280px)/2);background:var(--forest);box-shadow:0 1px 0 rgba(239,232,220,.12),0 8px 24px rgba(9,20,14,.28)}
+          +    .site-nav{font-size:16px;font-weight:500}
+          +    .site-nav a{color:#fff}
+          +    .site-nav a:hover,.site-nav a[aria-current]{color:#ffb066}
+          +    .site-admin,.site-menu-toggle{border-color:rgba(239,232,220,.55);color:#fff}
+          +    html{scroll-padding-top:96px}
+          +    @media (max-width:1000px) and (min-width:861px){.site-nav{gap:20px;font-size:15px}}
+          +    @media (max-width:860px){.site-nav{top:calc(var(--n) + 6px);left:12px;right:12px;background:var(--forest);font-weight:400}}
+          +    @media (max-width:720px){.hero-wrap{--n:62px}.site-header{padding-inline:16px}}
+          +    .hero-wrap::after{display:none}
+          +    .hero-wrap .stage{min-height:0}
+          +    .hero-wrap .week{background:rgba(15,29,22,.66)}.hero-wrap .hours,.hero-wrap .rail{background:rgba(15,29,22,.5)}
+          +    .hero-wrap .hero p{color:#fff;font-weight:500;text-shadow:0 0 14px rgba(9,20,14,.95),0 1px 3px rgba(9,20,14,.8)}
+          +    @media (min-width:1181px){
+          +      .hero-wrap::before{background:var(--verde),linear-gradient(180deg,rgba(15,29,22,.42) 0,rgba(15,29,22,.36) 14vw,rgba(15,29,22,0) 25vw,rgba(15,29,22,0) 62.5vw,var(--forest) 66vw)}
+          +      .hero-wrap .stage{height:44.5vw}
+          +      .hero-wrap .hero-row{position:relative;padding-top:3.4vw}
+          +      .hero-wrap .hero h1{font-size:min(6.4vw,124px);line-height:.92}
+          +      .hero-wrap .hero p{margin-top:.7vw}
+          +      /* a la derecha, sobre los árboles: libres la casa, la piscina, el sendero y el parqueadero */
+          +      .hero-wrap .hours{position:absolute;right:0;bottom:0;display:flex;flex-wrap:nowrap;justify-content:space-between;gap:10px;width:min(47vw,740px);margin:0;padding:clamp(6px,.75vw,12px) 20px;border-radius:18px}
+          +      .hero-wrap .rail .place{margin-bottom:4px}.hero-wrap .big-temp{font-size:min(7.6vw,120px)}.hero-wrap .rail{padding-block:1vw}.hero-wrap .metrics{margin-top:.8vw}.hero-wrap .bogota{margin-top:.5vw}
+          +      .hero-wrap .week{width:min(47vw,740px);margin:8px 0 0 auto}
+          +      .hero-wrap .week .bar-item{padding-block:clamp(6px,.8vw,14px)}
+          +      .hero-wrap .week .bar-temp{line-height:1.25}
+          +      .hero-wrap .sidebar{top:auto;bottom:3vw;transform:none}
+          +      .hero-wrap .home-hero{padding-top:calc(21.6vw + 20px)}
+          +    }
+          +    @media (max-width:1180px){
+          +      .hero-wrap::before{background:var(--verde),radial-gradient(34vw 17vw at 61vw 30vw,rgba(11,24,17,.62),rgba(11,24,17,.36) 60%,transparent),linear-gradient(180deg,rgba(15,29,22,.2) 0,rgba(15,29,22,0) 12vw,rgba(15,29,22,0) 62.5vw,var(--forest) 66vw)}
+          +      .hero-wrap .sidebar{display:none}
+          +      .hero-wrap .hero-row{display:block;flex:none;padding:calc(66vw + 12px) 0 0}
+          +      .hero-wrap .hero h1,.hero-wrap .hero p{position:absolute;left:36vw;margin:0}
+          +      .hero-wrap .hero h1{top:21vw;font-size:8.2vw;line-height:.94;max-width:none;width:52vw;text-shadow:0 0 3vw rgba(9,20,14,.6)}
+          +      .hero-wrap .hero p{top:38vw;font-size:clamp(12.5px,2vw,21px)}
+          +      .hero-wrap .hours{display:flex;justify-content:space-between;margin:0;flex-wrap:nowrap;overflow-x:auto;background:rgba(239,232,220,.06)}
+          +      .hero-wrap .rail{margin-top:12px;background:rgba(239,232,220,.06)}
+          +      .hero-wrap .week{margin-top:12px;background:rgba(239,232,220,.06)}
+          +    }
+          +    @media (min-width:721px) and (max-width:1180px){
+          +      .hero-wrap .rail{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 24px;text-align:left}
+          +      .hero-wrap .rail>*{margin:0}.hero-wrap .big-temp{font-size:64px}
+          +    }
+          +  </style>
+          +
+             <svg aria-hidden="true" width="0" height="0" style="position:absolute">
+          FINPATCH
+          git apply --unidiff-zero --recount /tmp/cambio.patch
+          printf '%s\n' '7f6e4d555b5b9670c690b852cb4b3f92080b1d48d14cb77e9702e58822c1186f  weather-dashboard.html' 'd18ca07bb878cc3a99f7d478cccededd925ec66c2602f41d7fd475270cf98c0f  vite.config.js' '6107aea284bab6ad60e1682a02dfa6c8805037ab32bf305e0a3b84b1ed951957  src/images/inicio/casa-aire-entera.webp' | sha256sum -c -
+          npm ci --silent
+          VITE_SUPABASE_URL=https://example.supabase.co VITE_SUPABASE_ANON_KEY=x npx vite build
+          git config user.name "Reserva de las Sierras"
+          git config user.email "actions@users.noreply.github.com"
+          git add weather-dashboard.html vite.config.js src/images/inicio/casa-aire-entera.webp
+          git commit -m "Portada: foto de la casa desde el aire y menu fijo"
+          git push
