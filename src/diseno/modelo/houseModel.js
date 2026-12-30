@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { enVia } from '../via'
+import { enCabana } from '../cabana'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { patioY, BASE, LOTE, SENDERO, PARQUEADERO, PLACA, VIA, groundY, sdPoly, nearAxis, clamp01, edge, isForest, CANADA, CERCA_VIVA, PAVIMENTO, accessEdge } from './terrain'
 import { along, buildLot, buildRoutes, buildAccess, lotDetails, groundColor } from './lotModel'
@@ -495,7 +496,7 @@ function site(group, mats, around, lote, acceso) {
     T1.push([0.5, 16.2, 2.9], [5.2, 17, 3.2], [10.8, 15.6, 2.7], [13.5, 14.8, 2.4])
     const enCamino = [] // lo que queda sobre la vía propuesta se esconde al verla
     // mangos dentro del lote: junto a la placa huella y entre el sendero y el parqueadero, como en la foto aérea
-    for (const t of [[-12.5, 10.8, 1.9], [-16.8, 12.6, 2.1], [-35, 14.6, 2.6], [-25.4, 17.4, 2.5], [-27.6, 22.6, 2.4], [-17.6, 16.8, 2], [-31.8, 27.4, 2.3], [-36.9, 21.2, 1.7], [-16.2, 8, 1.9], [-13.2, 13.6, 1.8], [-42.5, 48.2, 1.7], [-44.5, 53, 1.5], [-24, -9.6, 1.5, true], [-29, -13.6, 1.4, true], [-31.5, -3.5, 1.1, true], [15, 4.2, 1.7], [19.5, -0.8, 1.9], [24.5, 1.6, 2.6], [31, 1.2, 2.3], [38.5, 2.4, 2.2], [51.5, 6.6, 2.1]]) if (enVia(t[0], t[1])) enCamino.push(t); else if (free(t[0], t[1], t[2], 0.6)) T1.push(t)
+    for (const t of [[-12.5, 10.8, 1.9], [-16.8, 12.6, 2.1], [-35, 14.6, 2.6], [-25.4, 17.4, 2.5], [-27.6, 22.6, 2.4], [-17.6, 16.8, 2], [-31.8, 27.4, 2.3], [-36.9, 21.2, 1.7], [-16.2, 8, 1.9], [-13.2, 13.6, 1.8], [-42.5, 48.2, 1.7], [-44.5, 53, 1.5], [-24, -9.6, 1.5, true], [-29, -13.6, 1.4, true], [-31.5, -3.5, 1.1, true], [15, 4.2, 1.7], [19.5, -0.8, 1.9], [24.5, 1.6, 2.6], [31, 1.2, 2.3], [38.5, 2.4, 2.2], [51.5, 6.6, 2.1]]) if (enVia(t[0], t[1]) || enCabana(t[0], t[1])) enCamino.push(t); else if (free(t[0], t[1], t[2], 0.6)) T1.push(t)
     // el costado derecho es bosque cerrado: primero los árboles grandes pegados al lindero y luego matas entre ellos
     for (let i = 0; i < 9000; i++) {
         const x = -46 + r() * 112, z = 9 + r() * 62, sd = sdPoly(LOTE, x, z), e = edge(x, z)
@@ -564,7 +565,7 @@ function site(group, mats, around, lote, acceso) {
     quitar.forEach(q => { q.userData.obra = 'terraza' }); quitar.push(carpa, parasol)
     const tallo = new THREE.CylinderGeometry(0.1, 0.17, 1.1, 7).translate(0, 0.52, 0), hoja = mats.leaf.clone(); hoja.color.set('#5f8f3e')
     BP0.filter(q => enVia(q[0], q[1])).forEach(([x, z, s], i) => { const g = new THREE.Group(); g.add(new THREE.Mesh(plant, mats.banana), new THREE.Mesh(tallo, mats.trunk)); g.position.set(x, groundY(x, z) - 0.05, z); g.rotation.y = i * 1.3; g.scale.setScalar(s); g.userData.obra = 'via'; group.add(g); quitar.push(g) })
-    enCamino.forEach(([x, z, s]) => { const g = new THREE.Group(), y = groundY(x, z), copa = new THREE.Mesh(near, hoja), tr = new THREE.Mesh(trunk, mats.trunk); copa.position.y = s * 1.35; copa.scale.setScalar(s); tr.position.y = -0.2; tr.scale.set(s, s * 1.35 + 0.2, s); copa.castShadow = true; g.add(copa, tr); g.position.set(x, y, z); g.userData.obra = 'via'; group.add(g); quitar.push(g) })
+    enCamino.forEach(([x, z, s]) => { const g = new THREE.Group(), y = groundY(x, z), copa = new THREE.Mesh(near, hoja), tr = new THREE.Mesh(trunk, mats.trunk); copa.position.y = s * 1.35; copa.scale.setScalar(s); tr.position.y = -0.2; tr.scale.set(s, s * 1.35 + 0.2, s); copa.castShadow = true; g.add(copa, tr); g.position.set(x, y, z); g.userData.obra = enVia(x, z) ? 'via' : 'cabana'; group.add(g); quitar.push(g) })
     return { clearView, routes, quitar }
 }
 

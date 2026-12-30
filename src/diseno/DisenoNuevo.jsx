@@ -18,12 +18,14 @@ import Traslado from './Traslado'
 import { VISTA_Q, VISTA_Q2, quitarCubierta } from './traslado'
 import Via from './Via'
 import Publica from './Publica'
+import Cabana from './Cabana'
+import { VISTA_C, VISTA_C2, VISTA_C3, VISTA_C4, cabana } from './cabana'
 import { VISTA_PU, VISTA_PU1, VISTA_PU2, VISTA_PU3, VISTA_PU4 } from './publica'
 import Empalme from './Empalme'
 import Ficha, { useEmpalmes, Tabla } from './Ficha'
 import { VISTA_E, VISTA_H, VISTA_TB, rebaje } from './empalme'
 const VISTA_S = { p: new THREE.Vector3(-11.5, -1.9, 12.8), t: new THREE.Vector3(-5.6, -1.4, 9.2) }
-const VISTAS = { pergola: VISTA, piscina: VISTA_P, via: VISTA_V, portada: VISTA_PO, empalme: VISTA_E, huella: VISTA_H, lindero: VISTA_L, traslado: VISTA_Q, publica: VISTA_PU }
+const VISTAS = { pergola: VISTA, piscina: VISTA_P, via: VISTA_V, portada: VISTA_PO, empalme: VISTA_E, huella: VISTA_H, lindero: VISTA_L, traslado: VISTA_Q, publica: VISTA_PU, cabana: VISTA_C }
 import './diseno.css'
 
 // Trabaja sobre una copia propia del 3D (carpeta modelo): lo que cambie aquí no toca la página pública
@@ -196,7 +198,7 @@ export default function DisenoNuevo({ store, ajustes, proyectos }) {
 
     return (
         <div className={`diseno${draft ? ' is-drawing' : ''}`}>
-            <div className="dn-grupos" role="group" aria-label="Qué obra ver">{[['Entrada', [['via', 'Vía y parqueo'], ['traslado', 'Cubierta del parqueo'], ['portada', 'Portada']]], ['Vía pública, opciones', [['empalme', 'Empalme'], ['huella', 'Rampa en huellas'], ['publica', 'Vía completa']]], ['Casa', [['piscina', 'Piscina'], ['pergola', 'Pérgola'], ['terraza', 'Terraza']]], ['Lote', [['lindero', 'Lindero']]]].map(([gr, l]) => <div key={gr}><span>{gr}</span><div className="diseno-compara dn-obras">{l.map(([id, t]) => <button key={id} type="button" aria-pressed={obra === id} onClick={() => abrir(id)}>{t}</button>)}</div></div>)}</div>
+            <div className="dn-grupos" role="group" aria-label="Qué obra ver">{[['Entrada', [['via', 'Vía y parqueo'], ['traslado', 'Cubierta del parqueo'], ['portada', 'Portada']]], ['Vía pública, opciones', [['empalme', 'Empalme'], ['huella', 'Rampa en huellas'], ['publica', 'Vía completa']]], ['Casa', [['piscina', 'Piscina'], ['pergola', 'Pérgola'], ['terraza', 'Terraza']]], ['Lote', [['lindero', 'Lindero'], ['cabana', 'Cabaña']]]].map(([gr, l]) => <div key={gr}><span>{gr}</span><div className="diseno-compara dn-obras">{l.map(([id, t]) => <button key={id} type="button" aria-pressed={obra === id} onClick={() => abrir(id)}>{t}</button>)}</div></div>)}</div>
             {CAMBIOS.length > 0 && <div className="diseno-compara" role="group" aria-label="Comparar"><button type="button" aria-pressed={!on} onClick={() => show(false)}>Hoy</button><button type="button" aria-pressed={on} onClick={() => show(true)}>Todo implementado</button></div>}
             {grados == null ? <p className="dnp-empty">Abriendo el 3D…</p> : <Lienzo key={grados} vista={vista} onView={setVista} onScene={onScene} onTap={tap} onFrame={frame} overlay={overlay} />}
             <div className="dns-bar" role="toolbar" aria-label="Marcar en el 3D">
@@ -339,6 +341,33 @@ export default function DisenoNuevo({ store, ajustes, proyectos }) {
                 <h3 className="dnp-h3">Piezas</h3>
                 <Piezas k={estructuraP()} />
                 <p className="dnp-status">Predimensionamiento con viento supuesto de 0,80 kN/m². "Trabaja al" es la demanda sobre la resistencia de la pieza. Falta medir en el sitio el ancho del portón y revisar que sus postes estén firmes.</p>
+            </section>}
+            {g != null && obra === 'cabana' && <section className="dnp dnt" aria-label="Cabaña del cuidador">
+                <div className="dnp-head"><h2>Cabaña del cuidador, 4,88 × 3,66 m</h2><span className="dnt-tag">Prediseño</span></div>
+                <p className="dnp-status">Con la forma de la foto: la A con frente de vidrio, la caja con mirador, la escalera por fuera y el deck. Adentro caben tres personas, en 17,9 m². Queda en la marca nueva, en la parte casi plana, sobre columnas cortas y sin aplanar. Se corrió 80 cm para no tocar el corte de la zona de parqueo.</p>
+                <div className="dns-nivel" style={{ margin: '12px 0' }}><button type="button" onClick={() => { elegir('cabana', 'completa'); mirar(VISTA_C) }}>Ver frente</button><button type="button" onClick={() => { elegir('cabana', 'abierta'); mirar(VISTA_C2) }}>Ver adentro</button><button type="button" onClick={() => { elegir('cabana', 'completa'); mirar(VISTA_C3) }}>Ver por atrás</button><button type="button" onClick={() => { elegir('cabana', 'completa'); mirar(VISTA_C4) }}>Ver estructura</button></div>
+                <Tabla p={empalmes[10]} />
+                <Cabana />
+                <h3 className="dnp-h3">Diseño</h3>
+                <table className="dnt-tabla dnt-dos"><tbody>
+                    <tr><td>Dormitorios</td><td>Cama de 1,40 m para la pareja y de 80 cm para el hijo, separadas por una división. Las camas y el clóset van donde baja el techo, que es donde no se necesita estar de pie</td></tr>
+                    <tr><td>Baño</td><td>1,22 × 1,83 m, con ducha, sanitario, lavamanos, ventana alta y puerta corrediza, para que no choque con la de entrada</td></tr>
+                    <tr><td>Cocina y mesa</td><td>Mesón de 1,75 m con lavaplatos y estufa, pegado al baño para que toda el agua quede en un solo muro. Mesa para tres</td></tr>
+                    <tr><td>Deck</td><td>4,88 × 1,22 m, a todo lo ancho, con el marco metálico adelante y baranda de barrotes cada 12 cm, por el niño</td></tr>
+                    <tr><td>Mirador</td><td>2,44 × 3,66 m sobre la caja, con baranda. Se sube por fuera: 11 pasos de 22,5 cm y 75 cm de ancho</td></tr>
+                    <tr><td>Entrada</td><td>Por atrás, por el lado alto, con un solo escalón. El sendero pasa a menos de 2 m</td></tr>
+                    <tr><td>Módulo</td><td>De la placa de 1,22 × 2,44 m salen el piso (6), el deck (2) y el mirador (3), sin cortar. Otra da los 10 peldaños y el descanso</td></tr>
+                    <tr><td>Techo</td><td>Teja verde Ruralita en la A, que sale 60 cm sobre el deck, y entre la A y el mirador. El mirador es el techo de la caja: lleva 2 % de caída y las juntas selladas</td></tr>
+                    <tr><td>Muros</td><td>Dobles, en Superboard o Eterboard: 8 mm por fuera y 6 mm por dentro, sobre bastidor de tubo de 50 mm. Quedan de 6,4 cm, con cámara de aire. Las divisiones llevan 6 mm por las dos caras y la pared inclinada, teja por fuera y 6 mm por dentro</td></tr>
+                    <tr><td>Placas</td><td>Piso, deck, mirador y peldaños en Superboard o Eterboard de 20 mm, con apoyo cada 61 cm</td></tr>
+                    <tr><td>Fachadas</td><td>En el crema de la casa, con la estructura gris oscuro. El frente de la A, las ventanas y la corrediza van en policarbonato gris: deja pasar luz, pero no se ve a través</td></tr>
+                    <tr><td>Estructura</td><td>La A y la caja en tubo de 70 × 70 mm: de cada tubo salen dos patas de la A. Viguetas cada 61 cm. Calculada con 200 kg/m² adentro y 250 en deck y mirador</td></tr>
+                    <tr><td>Cimientos</td><td>Seis pilotes de 30 cm y 1,50 m, hechos a mano y sin vigas de amarre. Son más cortos que antes porque el terreno es casi plano</td></tr>
+                    <tr><td>Vecino</td><td>La A queda del lado del lindero, a unos 2,40 m y sin ventana hacia allá, y el mirador a más de 4,50 m. Por eso está al revés de la foto</td></tr>
+                </tbody></table>
+                <h3 className="dnp-h3">Piezas</h3>
+                <Piezas k={cabana()} />
+                <p className="dnp-status">Es un predimensionamiento. Falta medir en sitio la pendiente y la distancia al lindero, definir a dónde van las aguas negras y de dónde llegan el agua y la luz, y revisar viento, sismo, uniones y el empuje de la ladera.</p>
             </section>}
             {g != null && obra === 'lindero' && <section className="dnp dnt" aria-label="Lindero en teja verde">
                 <div className="dnp-head"><h2>Lindero en teja verde, 14,4 m</h2><span className="dnt-tag">Prediseño</span></div>

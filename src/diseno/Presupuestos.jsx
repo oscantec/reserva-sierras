@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 // Todos los presupuestos llevan los mismos capítulos, en este orden
-const CAPS = ['Tierra y base', 'Cimientos y anclajes', 'Estructura', 'Cubierta y acabados', 'Transporte'], UNIDADES = ['un.', 'm', 'm²', 'm³', 'kg', 'bulto', 'galón', 'hora', 'día', 'viaje', 'global']
+const CAPS = ['Tierra y base', 'Cimientos y anclajes', 'Estructura', 'Cubierta y acabados', 'Baño, cocina y redes', 'Transporte'], UNIDADES = ['un.', 'm', 'm²', 'm³', 'kg', 'bulto', 'galón', 'hora', 'día', 'viaje', 'juego', 'global']
 const cash = (v) => '$' + Math.round(v).toLocaleString('es-CO')
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
 const val = (v) => (v === '' || v == null ? 0 : +v)

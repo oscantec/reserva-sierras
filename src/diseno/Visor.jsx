@@ -3,9 +3,9 @@ import { Link } from 'react-router-dom'
 import './visor.css'
 
 // Visor del presupuesto: solo lee. Las cantidades y los precios se cambian en Diseño Nuevo
-const GRUPOS = [['Entrada', ['via-parqueo', 'traslado-cubierta', 'portada-parqueadero']], ['Casa', ['piscina-295x630', 'pergola-420x500', 'terraza-610x244']], ['Lote', ['lindero-teja']]]
+const GRUPOS = [['Entrada', ['via-parqueo', 'traslado-cubierta', 'portada-parqueadero']], ['Casa', ['piscina-295x630', 'pergola-420x500', 'terraza-610x244']], ['Lote', ['lindero-teja', 'cabana-488x366']]]
 const RAMPA = ['empalme-3-geocelda', 'empalme-4-huella', 'via-publica-182m'] // tres opciones de la misma obra: se cuenta una o ninguna
-const CAPS = ['Tierra y base', 'Cimientos y anclajes', 'Estructura', 'Cubierta y acabados', 'Transporte']
+const CAPS = ['Tierra y base', 'Cimientos y anclajes', 'Estructura', 'Cubierta y acabados', 'Baño, cocina y redes', 'Transporte']
 const cash = (v) => '$' + Math.round(v).toLocaleString('es-CO'), num = (v) => (+v || 0).toLocaleString('es-CO', { maximumFractionDigits: 2 })
 const valor = (r) => (+r.cantidad || 0) * (+r.precio || 0), suma = (l, f = valor) => l.reduce((s, r) => s + f(r), 0)
 const cuentas = (p) => { const mat = p.filas.filter(r => r.tipo !== 'Mano de obra'), mo = p.filas.filter(r => r.tipo === 'Mano de obra'), sub = suma(mat), imp = sub * (+p.imprevistos || 0) / 100; return { mat, mo, sub, imp, material: sub + imp, mano: suma(mo), total: sub + imp + suma(mo) } }
