@@ -11,11 +11,16 @@ const valor = (r) => (+r.cantidad || 0) * (+r.precio || 0), suma = (l, f = valor
 const cuentas = (p) => { const mat = p.filas.filter(r => r.tipo !== 'Mano de obra'), mo = p.filas.filter(r => r.tipo === 'Mano de obra'), sub = suma(mat), imp = sub * (+p.imprevistos || 0) / 100; return { mat, mo, sub, imp, material: sub + imp, mano: suma(mo), total: sub + imp + suma(mo) } }
 const dias = (l, quien) => suma(l.flatMap(x => x.c.mo).filter(r => r.concepto === quien), r => +r.cantidad || 0)
 
+const COLS = [['material', 'Materiales'], ['mano', 'Mano de obra'], ['total', 'Total']]
+// las tres cifras, siempre en el mismo orden y alineadas en toda la página
+const Cifras = ({ de }) => COLS.map(([k, t]) => <span key={k} className={`vp-cifra is-${k}`}><small>{t}</small><b>{cash(de(k))}</b></span>)
+
 function Lista({ titulo, filas, children }) {
     return <div className="vp-lista"><h4>{titulo}</h4>
+        <p className="vp-colsd" aria-hidden="true"><span>Concepto</span><span>Cantidad</span><span>Valor unitario</span><span>Valor</span></p>
         {[...CAPS, null].map(cap => { const l = filas.filter(r => cap ? r.cap === cap : !CAPS.includes(r.cap)); return l.length > 0 && <div key={cap || 'otros'}>
             <p className="vp-cap"><span>{cap || 'Otros'}</span><b>{cash(suma(l))}</b></p>
-            <ul>{l.map(r => <li key={r.id}><div><span>{r.concepto}</span>{(r.detalle || r.origen) && <small>{[r.detalle, r.origen].filter(Boolean).join('. ')}</small>}</div><span className="vp-cant">{num(r.cantidad)} {r.unidad} × {cash(+r.precio || 0)}</span><b>{cash(valor(r))}</b></li>)}</ul></div> })}
+            <ul>{l.map(r => <li key={r.id}><div><span>{r.concepto}</span>{(r.detalle || r.origen) && <small>{[r.detalle, r.origen].filter(Boolean).join('. ')}</small>}</div><span className="vp-cant">{num(r.cantidad)} {r.unidad}</span><span className="vp-unit"><i>a </i>{cash(+r.precio || 0)}</span><b>{cash(valor(r))}</b></li>)}</ul></div> })}
         {children}</div>
 }
 function Detalle({ p, c }) {
@@ -48,17 +53,20 @@ export default function Visor({ proyectos, ajustes }) {
     return <div className="vp">
         <section className="vp-total" aria-live="polite">
             <p>Total de {dentro.length} {dentro.length === 1 ? 'proyecto' : 'proyectos'}</p><strong>{cash(T('total'))}</strong>
-            <dl><div><dt>Materiales y transporte</dt><dd>{cash(T('material'))}</dd></div><div><dt>Mano de obra</dt><dd>{cash(T('mano'))}</dd></div><div><dt>Jornales</dt><dd>{num(dias(dentro, 'Maestro'))} de maestro, {num(dias(dentro, 'Ayudante'))} de ayudante</dd></div></dl>
+            <dl><div><dt>Materiales</dt><dd>{cash(T('material'))}</dd></div><div><dt>Mano de obra</dt><dd>{cash(T('mano'))}</dd></div><div><dt>Días de trabajo</dt><dd>{num(dias(dentro, 'Maestro'))} de maestro y {num(dias(dentro, 'Ayudante'))} de ayudante</dd></div></dl>
         </section>
-        <div className="vp-barra"><p>Marca los proyectos que quieres sumar. Toca un nombre para ver el detalle.</p>
+        <div className="vp-barra"><p>Marca lo que quieres sumar. Toca un proyecto para ver sus cantidades y precios.</p>
             <button type="button" onClick={() => setAbiertos(todosAbiertos ? [] : todos.map(x => x.p.id))}>{todosAbiertos ? 'Cerrar todo' : 'Abrir todo'}</button><button type="button" onClick={() => window.print()}>Imprimir o PDF</button></div>
-        {grupos.map(([t, l]) => { const si = l.filter(cuenta); return <section key={t} className="vp-grupo" aria-label={t}>
-            <header><h2>{t}</h2>{t === 'Vía pública' && <small>Tres opciones de la misma obra: se suma una sola</small>}<b>{cash(suma(si, x => x.c.total))}</b></header>
-            {l.map(x => { const id = x.p.id, on = cuenta(x), ver = abiertos.includes(id), m = x.p.metrica; return <article key={id} className={on ? '' : 'is-fuera'}>
+        {grupos.map(([t, l]) => { const si = l.filter(cuenta), via = t === 'Vía pública'; return <section key={t} className="vp-grupo" aria-label={t}>
+            <header><h2>{t}{via && <small>Son tres opciones de la misma obra: se suma una sola</small>}</h2>{COLS.map(([k, c]) => <span key={k} aria-hidden="true">{c}</span>)}</header>
+            <div className="vp-tabla">{l.map(x => { const id = x.p.id, on = cuenta(x), ver = abiertos.includes(id), m = x.p.metrica; return <article key={id} className={on ? '' : 'is-fuera'}>
                 <div className="vp-fila"><label><input type="checkbox" checked={on} onChange={() => marcar(id)} aria-label={`Sumar ${x.p.nombre}`} /></label>
-                    <button type="button" aria-expanded={ver} onClick={() => abrir(id)}><span className="vp-nombre">{x.p.nombre}<small>Materiales {cash(x.c.material)}, mano de obra {cash(x.c.mano)}{m && +m[0] > 1 ? `. A ${cash(Math.round(x.c.total / m[0] / 1000) * 1000)} por ${m[1]}` : ''}</small></span><b>{cash(x.c.total)}</b><i aria-hidden="true" /></button></div>
+                    <button type="button" aria-expanded={ver} onClick={() => abrir(id)}><span className="vp-nombre">{x.p.nombre}<small>{!on ? 'No se está sumando' : m && +m[0] > 1 ? `${cash(Math.round(x.c.total / m[0] / 1000) * 1000)} por ${m[1]}` : ''}</small></span><Cifras de={k => x.c[k]} /><i aria-hidden="true" /></button></div>
                 {ver && <Detalle {...x} />}</article> })}
+                <div className="vp-sub"><span className="vp-nombre">Total {t.toLowerCase()}</span><Cifras de={k => suma(si, x => x.c[k])} /></div></div>
         </section> })}
+        <div className="vp-sub is-general"><span className="vp-nombre">Total general</span><Cifras de={T} /></div>
+        <p className="vp-fin">Materiales incluye el transporte y los imprevistos.</p>
         <p className="vp-fin">Para cambiar cantidades o precios, entra a <Link to="/admin/diseno-nuevo">Diseño Nuevo</Link>, abajo, en Presupuestos.</p>
     </div>
 }
