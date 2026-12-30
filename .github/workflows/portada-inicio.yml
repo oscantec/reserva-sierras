@@ -117,10 +117,11 @@ jobs:
           FINPATCH
           git apply --unidiff-zero --recount /tmp/cambio.patch
           printf '%s\n' '7f6e4d555b5b9670c690b852cb4b3f92080b1d48d14cb77e9702e58822c1186f  weather-dashboard.html' 'd18ca07bb878cc3a99f7d478cccededd925ec66c2602f41d7fd475270cf98c0f  vite.config.js' '6107aea284bab6ad60e1682a02dfa6c8805037ab32bf305e0a3b84b1ed951957  src/images/inicio/casa-aire-entera.webp' | sha256sum -c -
-          npm ci --silent
+          npm install --no-package-lock --no-audit --no-fund
           VITE_SUPABASE_URL=https://example.supabase.co VITE_SUPABASE_ANON_KEY=x npx vite build
           git config user.name "Reserva de las Sierras"
           git config user.email "actions@users.noreply.github.com"
           git add weather-dashboard.html vite.config.js src/images/inicio/casa-aire-entera.webp
           git commit -m "Portada: foto de la casa desde el aire y menu fijo"
+          git pull --rebase
           git push
