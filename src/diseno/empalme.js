@@ -83,14 +83,14 @@ export const HUELLAS_H = [ADENTRO, AFUERA].map(H => [linea(H[0]), linea(H[1])]),
 // tubo de 6 pulgadas y 6 m, solo: pasa por debajo el agua que baja de vez en cuando de la finca de arriba. Sin caja ni rejilla
 export const S_TUBO = 7, TUBO = [punto(S_TUBO, 2.15), punto(S_TUBO, -3.85)]
 // el piso de hoy se baja debajo de la placa nueva mientras se ve esta obra; con "Hoy" vuelve a su sitio
-const LOMO_G = cierra(banda([(s) => 1, (s) => FILO(s) + 0.1], S0, 15.2)), ZONA_G = [PLACA_G, ...HUELLAS_G, MEDIO_G, LOMO_G], ZONA_H = [...HUELLAS_H, CENTRO_H, ...LADOS_H].map(cierra)
+const LOMO_G = cierra(banda([(s) => 1, (s) => FILO(s) + 0.1], S0, 15.2)), ZONA_G = [PLACA_G, ...HUELLAS_G, MEDIO_G, LOMO_G], ZONA_H = [...HUELLAS_H, CENTRO_H, ...LADOS_H].map(cierra), ZONA_P = [PLACA_G, LOMO_G, tira(-17.5, -0.5, -1.6, 1.6)]
 const cercaG = (Z, x, z, m) => !dentro(PIEDRA, x, z) && Z.some(P => dentro(P, x, z) || P.some((a, i) => { const b = P[(i + 1) % P.length], e = [b[0] - a[0], b[1] - a[1]], t = Math.min(1, Math.max(0, ((x - a[0]) * e[0] + (z - a[1]) * e[1]) / (e[0] ** 2 + e[1] ** 2))); return Math.hypot(x - a[0] - e[0] * t, z - a[1] - e[1] * t) < m }))
 export function rebaje(scene, mats, propio) {
-    const suelo = ['curb', 'dirt', 'verge'].map(k => mats[k]), L = [[], []], v = new THREE.Vector3()
+    const suelo = ['curb', 'dirt', 'verge'].map(k => mats[k]), L = [[], [], []], v = new THREE.Vector3()
     scene.updateMatrixWorld(true)
     scene.traverse(o => { if (!o.isMesh || o.isInstancedMesh || propio.includes(o.parent) || !(suelo.includes(o.material) || (o.material.vertexColors && !o.material.isMeshBasicMaterial))) return
         const p = o.geometry.attributes.position, tierra = o.material.vertexColors
-        ;[ZONA_G, ZONA_H].forEach((Z, k) => { const ed = []; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); if (v.x > -29.35 || v.x < -44 || v.z < -18 || v.z > (k ? 14 : 0) || !cercaG(Z, v.x, v.z, tierra ? 0.6 : 0.05)) continue; const y = rasanteG(v.x, v.z) - (tierra ? 0.24 : 0.12); if (v.y > y && v.y < y + 1.6) ed.push([i, p.getY(i), p.getY(i) - (v.y - y)]) }
+        ;[ZONA_G, ZONA_H, ZONA_P].forEach((Z, k) => { const ed = []; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); if (v.x > -29.35 || v.x < -44 || v.z < -18 || v.z > (k === 1 ? 14 : 0) || !cercaG(Z, v.x, v.z, tierra ? 0.6 : 0.05)) continue; const y = rasanteG(v.x, v.z) - (tierra ? 0.24 : 0.12); if (v.y > y && v.y < y + 1.6) ed.push([i, p.getY(i), p.getY(i) - (v.y - y)]) }
             if (ed.length) L[k].push([p, ed]) }) })
     // la cerca del lindero se corre por detrás del bordillo nuevo
     const M = []
@@ -98,7 +98,7 @@ export function rebaje(scene, mats, propio) {
         const p = o.geometry.attributes.position, ed = []
         for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); if (v.x > -32 || v.x < -37 || v.z < -13 || v.z > -3) continue; const m = correr(v.x, v.z); if (m > 0) ed.push([i, [p.getX(i), p.getY(i), p.getZ(i)], [p.getX(i) + 0.6 * m, p.getY(i) + groundY(v.x + 0.6 * m, v.z + 0.8 * m) - groundY(v.x, v.z), p.getZ(i) + 0.8 * m]]) }
         if (ed.length) M.push([p, ed]) })
-    return (on, rampa) => { for (const [X, si] of [[L[0], false], [L[1], false], [L[rampa ? 1 : 0], on]]) X.forEach(([p, ed]) => { ed.forEach(([i, a, b]) => p.setY(i, si ? b : a)); p.needsUpdate = true }); M.forEach(([p, ed]) => { ed.forEach(([i, a, b]) => p.setXYZ(i, ...(on ? b : a))); p.needsUpdate = true }) }
+    return (on, rampa) => { for (const [X, si] of [[L[0], false], [L[1], false], [L[2], false], [L[rampa], on]]) X.forEach(([p, ed]) => { ed.forEach(([i, a, b]) => p.setY(i, si ? b : a)); p.needsUpdate = true }); M.forEach(([p, ed]) => { ed.forEach(([i, a, b]) => p.setXYZ(i, ...(on ? b : a))); p.needsUpdate = true }) }
 }
 
 // 0 reforzada, 1 ajustada, 2 geocelda: el mismo empalme con distinta placa. 3: rampa completa, solo huellas de geocelda

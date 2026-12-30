@@ -134,7 +134,7 @@ export default function Modelo3D({ onOpenSpace, onClose, start = 'fachadas', emb
         const pegar = () => {
             const t = controls.target, c = camera.position, d = antes ? Math.hypot(t.x - antes.x, t.z - antes.z) : 0
             if (antes && !tween && d > 1e-5 && d < 30) {
-                const x = Math.min(LIM[1], Math.max(LIM[0], t.x)), z = Math.min(LIM[3], Math.max(LIM[2], t.z)), y = groundY(x, z) - antes.g
+                const x = Math.min(LIM[1], Math.max(G.acceso.visible ? -88 : LIM[0], t.x)), z = Math.min(G.acceso.visible ? 150 : LIM[3], Math.max(LIM[2], t.z)), y = groundY(x, z) - antes.g
                 c.x += x - t.x; c.z += z - t.z; c.y += y; t.set(x, t.y + y, z)
             }
             const piso = groundY(c.x, c.z) + 0.6; if (!tween && c.y < piso) c.y = piso
@@ -334,7 +334,9 @@ export default function Modelo3D({ onOpenSpace, onClose, start = 'fachadas', emb
         }
         api.current = { go, select, goStep, zoomBy }
         const look = (at, d = 12) => { tween = { t0: performance.now(), p0: camera.position.clone(), a0: controls.target.clone(), y0: G.p2.position.y, to: { at, pos: at.clone().addScaledVector(camera.position.clone().sub(controls.target).normalize(), d), y: G.p2.position.y } }; wake() }
-        onScene?.({ scene, G, mats, quitar, camera, controls, look, dom: renderer.domElement, redraw: () => { antes = null; renderer.shadowMap.needsUpdate = true; wake() } })
+        // la vía completa se sale del lote: se ve con el terreno grande, hasta la pavimentada, y sin neblina
+        const lejos = (on) => { if (current !== 'fachadas' && current !== 'lote') return; if (G.acceso.visible === on) return; applyView(G, on ? 'llegar' : current); setRange(scene, on || isLot(current)); renderer.shadowMap.needsUpdate = true; wake() }
+        onScene?.({ lejos, scene, G, mats, quitar, camera, controls, look, dom: renderer.domElement, redraw: () => { antes = null; renderer.shadowMap.needsUpdate = true; wake() } })
         // rueda del mouse: parado en un punto, acerca con el lente
         const onZoom = (e) => { if (photo && !photo.far && !embedded) { e.preventDefault(); tween = null; setLens(camera.near, THREE.MathUtils.clamp(camera.fov * (1 + e.deltaY * 0.001), 18, 85)); wake() } }
         renderer.domElement.addEventListener('wheel', onZoom, { passive: false })

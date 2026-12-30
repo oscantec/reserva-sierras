@@ -4,7 +4,7 @@ import './visor.css'
 
 // Visor del presupuesto: solo lee. Las cantidades y los precios se cambian en Diseño Nuevo
 const GRUPOS = [['Entrada', ['via-parqueo', 'traslado-cubierta', 'portada-parqueadero']], ['Casa', ['piscina-295x630', 'pergola-420x500', 'terraza-610x244']], ['Lote', ['lindero-teja']]]
-const RAMPA = ['empalme-3-geocelda', 'empalme-4-huella'] // dos opciones de la misma obra: se cuenta una o ninguna
+const RAMPA = ['empalme-3-geocelda', 'empalme-4-huella', 'via-publica-182m'] // tres opciones de la misma obra: se cuenta una o ninguna
 const CAPS = ['Tierra y base', 'Cimientos y anclajes', 'Estructura', 'Cubierta y acabados', 'Transporte']
 const cash = (v) => '$' + Math.round(v).toLocaleString('es-CO'), num = (v) => (+v || 0).toLocaleString('es-CO', { maximumFractionDigits: 2 })
 const valor = (r) => (+r.cantidad || 0) * (+r.precio || 0), suma = (l, f = valor) => l.reduce((s, r) => s + f(r), 0)
@@ -37,7 +37,7 @@ export default function Visor({ proyectos, ajustes }) {
 
     const grupos = useMemo(() => { if (!lista) return []; const ya = new Set([...GRUPOS.flatMap(g => g[1]), ...RAMPA]), ver = (id) => { const p = lista.find(q => q.id === id); return p && { p, c: cuentas(p) } }
         const otros = lista.filter(p => !ya.has(p.id)).sort((a, b) => (a.orden || 0) - (b.orden || 0)).map(p => p.id)
-        return [...GRUPOS, ['Otros', otros]].map(([t, ids]) => [t, ids.map(ver).filter(Boolean)]).filter(g => g[1].length).concat([['Rampa pública', RAMPA.map(ver).filter(Boolean)]]) }, [lista])
+        return [...GRUPOS, ['Otros', otros]].map(([t, ids]) => [t, ids.map(ver).filter(Boolean)]).filter(g => g[1].length).concat([['Vía pública', RAMPA.map(ver).filter(Boolean)]]) }, [lista])
 
     if (error) return <div className="vp"><p className="vp-aviso">No se pudo abrir el presupuesto. Revisa la conexión y vuelve a cargar la página.</p></div>
     if (!lista) return <div className="vp"><p className="vp-aviso">Abriendo el presupuesto…</p></div>
@@ -53,7 +53,7 @@ export default function Visor({ proyectos, ajustes }) {
         <div className="vp-barra"><p>Marca los proyectos que quieres sumar. Toca un nombre para ver el detalle.</p>
             <button type="button" onClick={() => setAbiertos(todosAbiertos ? [] : todos.map(x => x.p.id))}>{todosAbiertos ? 'Cerrar todo' : 'Abrir todo'}</button><button type="button" onClick={() => window.print()}>Imprimir o PDF</button></div>
         {grupos.map(([t, l]) => { const si = l.filter(cuenta); return <section key={t} className="vp-grupo" aria-label={t}>
-            <header><h2>{t}</h2>{t === 'Rampa pública' && <small>Dos opciones de la misma obra: se suma una sola</small>}<b>{cash(suma(si, x => x.c.total))}</b></header>
+            <header><h2>{t}</h2>{t === 'Vía pública' && <small>Tres opciones de la misma obra: se suma una sola</small>}<b>{cash(suma(si, x => x.c.total))}</b></header>
             {l.map(x => { const id = x.p.id, on = cuenta(x), ver = abiertos.includes(id), m = x.p.metrica; return <article key={id} className={on ? '' : 'is-fuera'}>
                 <div className="vp-fila"><label><input type="checkbox" checked={on} onChange={() => marcar(id)} aria-label={`Sumar ${x.p.nombre}`} /></label>
                     <button type="button" aria-expanded={ver} onClick={() => abrir(id)}><span className="vp-nombre">{x.p.nombre}<small>Materiales {cash(x.c.material)}, mano de obra {cash(x.c.mano)}{m && +m[0] > 1 ? `. A ${cash(Math.round(x.c.total / m[0] / 1000) * 1000)} por ${m[1]}` : ''}</small></span><b>{cash(x.c.total)}</b><i aria-hidden="true" /></button></div>
