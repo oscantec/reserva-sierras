@@ -19,7 +19,7 @@ import { VISTA_Q, VISTA_Q2, quitarCubierta } from './traslado'
 import Via from './Via'
 import Publica from './Publica'
 import Cabana from './Cabana'
-import { VISTA_C, VISTA_C2, VISTA_C3, VISTA_C4, cabana } from './cabana'
+import { VISTA_C, VISTA_C2, VISTA_C3, VISTA_C4, VISTA_C5, cabana } from './cabana'
 import { VISTA_PU, VISTA_PU1, VISTA_PU2, VISTA_PU3, VISTA_PU4 } from './publica'
 import Empalme from './Empalme'
 import Ficha, { useEmpalmes, Tabla } from './Ficha'
@@ -275,7 +275,7 @@ export default function DisenoNuevo({ store, ajustes, proyectos }) {
                     <tr><td>Ancho</td><td>3 m de placa. En la entrada de la casa se abre con una cuña para dar la curva; la piedra se queda</td></tr>
                     <tr><td>Placa</td><td>Concreto de 21 MPa, mezcla 1:2:3, rayado a lo ancho. 7 cm a ras de la geocelda en lo plano y 8 cm en los 49 m de arriba</td></tr>
                     <tr><td>Geocelda</td><td>7 cm de alto, 21 secciones de 3 × 9 m. Alcanzan para 189 m. En el 3D hay una sección sin fundir para que se vean las celdas</td></tr>
-                    <tr><td>Geocuneta</td><td>12 secciones de 16 m por el lado de arriba, con bordillo de 20 × 10 cm. Se corta el bordillo en las dos entradas. El ancho del canal, 30 cm, es supuesto</td></tr>
+                    <tr><td>Geocuneta</td><td>364 m, 182 por cada borde: 23 secciones de 16 m, con bordillo de 20 × 10 cm. El bordillo se corta en las dos entradas. El ancho del canal, 30 cm, es supuesto</td></tr>
                     <tr><td>Base</td><td>En lo plano, geotextil sobre la vía de hoy, nivelada y apisonada. En la subida, 5 cm de recebo y estacas, sin geotextil, para que la placa no se deslice</td></tr>
                     <tr><td>Agua</td><td>Un tubo de 8 pulgadas y 6 m por el cauce, con mínimo 30 cm de recebo encima, y uno de 6 pulgadas en el empalme</td></tr>
                 </tbody></table>
@@ -345,7 +345,7 @@ export default function DisenoNuevo({ store, ajustes, proyectos }) {
             {g != null && obra === 'cabana' && <section className="dnp dnt" aria-label="Cabaña del cuidador">
                 <div className="dnp-head"><h2>Cabaña del cuidador, 4,88 × 3,66 m</h2><span className="dnt-tag">Prediseño</span></div>
                 <p className="dnp-status">Con la forma de la foto: la A con frente de vidrio, la caja con mirador, la escalera por fuera y el deck. Adentro caben tres personas, en 17,9 m². Queda en la marca nueva, en la parte casi plana, sobre columnas cortas y sin aplanar. Se corrió 80 cm para no tocar el corte de la zona de parqueo.</p>
-                <div className="dns-nivel" style={{ margin: '12px 0' }}><button type="button" onClick={() => { elegir('cabana', 'completa'); mirar(VISTA_C) }}>Ver frente</button><button type="button" onClick={() => { elegir('cabana', 'abierta'); mirar(VISTA_C2) }}>Ver adentro</button><button type="button" onClick={() => { elegir('cabana', 'completa'); mirar(VISTA_C3) }}>Ver por atrás</button><button type="button" onClick={() => { elegir('cabana', 'completa'); mirar(VISTA_C4) }}>Ver estructura</button></div>
+                <div className="dns-nivel" style={{ margin: '12px 0' }}><button type="button" onClick={() => { elegir('cabana', 'completa'); mirar(VISTA_C) }}>Ver frente</button><button type="button" onClick={() => { elegir('cabana', 'abierta'); mirar(VISTA_C2) }}>Ver adentro</button><button type="button" onClick={() => { elegir('cabana', 'completa'); mirar(VISTA_C3) }}>Ver por atrás</button><button type="button" onClick={() => { elegir('cabana', 'completa'); mirar(VISTA_C4) }}>Ver estructura</button><button type="button" onClick={() => { elegir('cabana', 'completa'); mirar(VISTA_C5) }}>Ver tanques</button></div>
                 <Tabla p={empalmes[10]} />
                 <Cabana />
                 <h3 className="dnp-h3">Diseño</h3>
@@ -354,12 +354,15 @@ export default function DisenoNuevo({ store, ajustes, proyectos }) {
                     <tr><td>Baño</td><td>1,22 × 1,83 m, con ducha, sanitario, lavamanos, ventana alta y puerta corrediza, para que no choque con la de entrada</td></tr>
                     <tr><td>Cocina y mesa</td><td>Mesón de 1,75 m con lavaplatos y estufa, pegado al baño para que toda el agua quede en un solo muro. Mesa para tres</td></tr>
                     <tr><td>Deck</td><td>4,88 × 1,22 m, a todo lo ancho, con el marco metálico adelante y baranda de barrotes cada 12 cm, por el niño</td></tr>
+                    <tr><td>Pasillo de atrás</td><td>4,88 × 0,61 m, a todo lo largo de la entrada. Va sobre las mismas viguetas del piso, que se alargan 61 cm. No lleva baranda porque queda a menos de 50 cm del terreno</td></tr>
                     <tr><td>Mirador</td><td>2,44 × 3,66 m sobre la caja, con baranda. Se sube por fuera: 11 pasos de 22,5 cm y 75 cm de ancho</td></tr>
-                    <tr><td>Entrada</td><td>Por atrás, por el lado alto, con un solo escalón. El sendero pasa a menos de 2 m</td></tr>
-                    <tr><td>Módulo</td><td>De la placa de 1,22 × 2,44 m salen el piso (6), el deck (2) y el mirador (3), sin cortar. Otra da los 10 peldaños y el descanso</td></tr>
+                    <tr><td>Entrada</td><td>Por el pasillo de atrás, por el lado alto, con un solo escalón. El sendero pasa a menos de 2 m</td></tr>
+                    <tr><td>Agua</td><td>Dos tanques de 500 litros bajo la terraza, entre sus columnas, sobre una base de concreto propia. Se llenan de la subida de agua de la casa y bajan solos a la cabaña por tubo de 1 pulgada: 3,50 m de altura hasta la ducha. Es una presión suave</td></tr>
+                    <tr><td>Aguas negras</td><td>Al foso séptico de la casa, en tubo de 4 pulgadas. Baja solo si el tubo de entrada del foso está al menos 40 cm por debajo del piso de la cabaña. Falta medirlo</td></tr>
+                    <tr><td>Módulo</td><td>De la placa de 1,22 × 2,44 m salen el piso (6), el deck (2) y el mirador (3), sin cortar. Una partida en dos tiras da el pasillo. Otra da los 10 peldaños y el descanso</td></tr>
                     <tr><td>Techo</td><td>Teja verde Ruralita en la A, que sale 60 cm sobre el deck, y entre la A y el mirador. El mirador es el techo de la caja: lleva 2 % de caída y las juntas selladas</td></tr>
                     <tr><td>Muros</td><td>Dobles, en Superboard o Eterboard: 8 mm por fuera y 6 mm por dentro, sobre bastidor de tubo de 50 mm. Quedan de 6,4 cm, con cámara de aire. Las divisiones llevan 6 mm por las dos caras y la pared inclinada, teja por fuera y 6 mm por dentro</td></tr>
-                    <tr><td>Placas</td><td>Piso, deck, mirador y peldaños en Superboard o Eterboard de 20 mm, con apoyo cada 61 cm</td></tr>
+                    <tr><td>Placas</td><td>Piso, deck, pasillo, mirador y peldaños en Superboard o Eterboard de 20 mm, con apoyo cada 61 cm</td></tr>
                     <tr><td>Fachadas</td><td>En el crema de la casa, con la estructura gris oscuro. El frente de la A, las ventanas y la corrediza van en policarbonato gris: deja pasar luz, pero no se ve a través</td></tr>
                     <tr><td>Estructura</td><td>La A y la caja en tubo de 70 × 70 mm: de cada tubo salen dos patas de la A. Viguetas cada 61 cm. Calculada con 200 kg/m² adentro y 250 en deck y mirador</td></tr>
                     <tr><td>Cimientos</td><td>Seis pilotes de 30 cm y 1,50 m, hechos a mano y sin vigas de amarre. Son más cortos que antes porque el terreno es casi plano</td></tr>
@@ -367,7 +370,7 @@ export default function DisenoNuevo({ store, ajustes, proyectos }) {
                 </tbody></table>
                 <h3 className="dnp-h3">Piezas</h3>
                 <Piezas k={cabana()} />
-                <p className="dnp-status">Es un predimensionamiento. Falta medir en sitio la pendiente y la distancia al lindero, definir a dónde van las aguas negras y de dónde llegan el agua y la luz, y revisar viento, sismo, uniones y el empuje de la ladera.</p>
+                <p className="dnp-status">Es un predimensionamiento. Falta medir en sitio la pendiente y la distancia al lindero, ubicar y medir el foso séptico, definir de dónde llega la luz, y revisar viento, sismo, uniones y el empuje de la ladera.</p>
             </section>}
             {g != null && obra === 'lindero' && <section className="dnp dnt" aria-label="Lindero en teja verde">
                 <div className="dnp-head"><h2>Lindero en teja verde, 14,4 m</h2><span className="dnt-tag">Prediseño</span></div>

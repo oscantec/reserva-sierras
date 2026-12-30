@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { CANADA, VIA, edge, groundY, nearAxis, PAVIMENTO } from './modelo/terrain'
 import { BORDE_G, PLACA_G, TUBO, rasanteG } from './empalme'
 
-// Vía pública completa: 182 m desde el borde de la pavimentada hasta 20 m arriba de la piedra de la placa huella. 3 m de ancho, en geocelda y concreto, con geocuneta por el lado de arriba
+// Vía pública completa: 182 m desde el borde de la pavimentada hasta 20 m arriba de la piedra de la placa huella. 3 m de ancho, en geocelda y concreto, con geocuneta por los dos lados
 export const LARGO = 182, ANCHO_P = 3, SECCION = 9, S_PORTON = 106, S_CAUCE = 123, S_PIEDRA = 162
 const P = [...VIA].reverse(), D = [0]
 for (let i = 1; i < P.length; i++) D.push(D[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1], P[i][2] - P[i - 1][2]))
@@ -41,10 +41,10 @@ export const publica = () => ({ dibujar(b) {
     // una sección sin fundir, para que se vea la geocelda de 18 × 24 cm
     cinta('caja', c0, c1, -W, W, 0.1, 0.1, 0.75, 2)
     { const v = []; for (let k = 0; k * 0.09 <= ANCHO_P + 0.001; k++) { const O = (s) => Math.min(W, Math.max(-W, -W + k * 0.09 + (k % 2 ? 1 : -1) * 0.045 * Math.cos((s - c0) * 2 * Math.PI / 0.24))); for (let s = c0; s < c1 - 0.01; s += 0.06) { const t = s + 0.06, A = q(s, O(s) - 0.009, 0.16), B = q(s, O(s) + 0.009, 0.16), C = q(t, O(t) - 0.009, 0.16), E = q(t, O(t) + 0.009, 0.16); v.push(...A, ...B, ...C, ...C, ...B, ...E) } } malla('celda', v) }
-    // geocuneta de 30 cm con bordillo de 20 × 10 cm
-    cinta('cuneta', 0, LARGO, W, W + 0.15, 0.145, 0.06); cinta('cuneta', 0, LARGO, W + 0.15, W + 0.3, 0.06, 0.145)
-    cinta('curb', 0, LARGO, W + 0.3, W + 0.4, 0.3, 0.3, 0.75, 1, LIBRE)
-    { const v = []; for (let s = 0; s < LARGO; s += 0.75) { const t = Math.min(LARGO, s + 0.75); if (LIBRE((s + t) / 2)) continue; for (const o of [W + 0.3, W + 0.4]) { const A = q(s, o, 0.3), B = q(t, o, 0.3), C = q(s, o, 0), E = q(t, o, 0); v.push(...A, ...B, ...C, ...C, ...B, ...E, ...A, ...C, ...B, ...C, ...E, ...B) } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.computeVertexNormals(); b.add('curb', g) }
+    // geocuneta de 30 cm con bordillo de 20 × 10 cm, por los dos bordes. Las entradas están del lado de arriba
+    for (const k of [1, -1]) { const libre = (s) => k > 0 && LIBRE(s); cinta('cuneta', 0, LARGO, k * W, k * (W + 0.15), 0.145, 0.06); cinta('cuneta', 0, LARGO, k * (W + 0.15), k * (W + 0.3), 0.06, 0.145)
+    cinta('curb', 0, LARGO, k * (W + 0.3), k * (W + 0.4), 0.3, 0.3, 0.75, 1, libre)
+      const v = []; for (let s = 0; s < LARGO; s += 0.75) { const t = Math.min(LARGO, s + 0.75); if (libre((s + t) / 2)) continue; for (const o of [k * (W + 0.3), k * (W + 0.4)]) { const A = q(s, o, 0.3), B = q(t, o, 0.3), C = q(s, o, 0), E = q(t, o, 0); v.push(...A, ...B, ...C, ...C, ...B, ...E, ...A, ...C, ...B, ...C, ...E, ...B) } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.computeVertexNormals(); b.add('curb', g) }
     // unión con la piedra de la placa huella: la cuña que abre el giro
     { const v = [], sh = new THREE.ShapeGeometry(new THREE.Shape(PLACA_G.map(([x, z]) => new THREE.Vector2(x, z)))), p = sh.attributes.position, ix = sh.index.array, y = (x, z) => rasanteG(x, z) + 0.142
         const parte = (a, m, c) => { const [l, s, t, w] = [[a, m, c], [m, c, a], [c, a, m]].map(([s, t, w]) => [Math.hypot(s[0] - t[0], s[1] - t[1]), s, t, w]).sort((x, y) => y[0] - x[0])[0]; if (l > 0.4) { const h = [(s[0] + t[0]) / 2, (s[1] + t[1]) / 2]; parte(s, h, w); parte(h, t, w) } else for (const k of [a, m, c]) v.push(k[0], y(...k), k[1]) }
