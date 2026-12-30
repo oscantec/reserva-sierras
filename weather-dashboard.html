@@ -311,7 +311,7 @@
     </style>
     <section class="home-video-section" aria-label="Video de Reserva de las Sierras">
       <div class="home-video-frame">
-        <img class="home-video-poster" src="/src/images/Portada%203.webp" alt="" aria-hidden="true" />
+        <img class="home-video-poster" src="/src/images/inicio/casa-aire-entera.webp" alt="" aria-hidden="true" />
         <iframe title="Video de Reserva de las Sierras" src="https://www.youtube.com/embed/yzjFNEuWwFI?autoplay=1&mute=1&loop=1&playlist=yzjFNEuWwFI&controls=0&disablekb=1&fs=0&showinfo=0&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&vq=default&enablejsapi=1" loading="eager" allow="autoplay; encrypted-media; accelerometer; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
       </div>
     </section>
@@ -410,6 +410,58 @@
       .home-footer-name img{height:40px}
       .home-footer-nav{flex-wrap:nowrap;justify-content:center;gap:12px;font-size:13px;white-space:nowrap}
       .home-footer-meta{width:100%;flex-direction:column;justify-content:center;gap:12px;padding-top:20px;font-size:12px}
+    }
+  </style>
+
+  <style>
+    /* Foto de fondo: la casa desde el aire, entera a lo ancho y desde el borde de arriba.
+       Alto de la foto: 66,1vw. Casa y piscina hasta 41vw; parqueadero de 51 a 63vw */
+    .hero-wrap{background:var(--forest) url("/src/images/inicio/casa-aire-entera.webp") 0 var(--n)/100% auto no-repeat;--n:72px;padding-top:var(--n);z-index:10}
+    .hero-wrap::before{top:var(--n)}
+    .hero-wrap{--verde:linear-gradient(rgba(16,62,40,.4) 0,rgba(16,62,40,.34) 58vw,rgba(16,62,40,0) 66vw)}
+    /* Menú: franja verde sólida, como en las otras páginas, y fija al bajar */
+    .site-header{position:fixed;z-index:30;inset:0 0 auto;height:var(--n);padding-inline:max(24px,(100vw - 1280px)/2);background:var(--forest);box-shadow:0 1px 0 rgba(239,232,220,.12),0 8px 24px rgba(9,20,14,.28)}
+    .site-nav{font-size:16px;font-weight:500}
+    .site-nav a{color:#fff}
+    .site-nav a:hover,.site-nav a[aria-current]{color:#ffb066}
+    .site-admin,.site-menu-toggle{border-color:rgba(239,232,220,.55);color:#fff}
+    html{scroll-padding-top:96px}
+    @media (max-width:1000px) and (min-width:861px){.site-nav{gap:20px;font-size:15px}}
+    @media (max-width:860px){.site-nav{top:calc(var(--n) + 6px);left:12px;right:12px;background:var(--forest);font-weight:400}}
+    @media (max-width:720px){.hero-wrap{--n:62px}.site-header{padding-inline:16px}}
+    .hero-wrap::after{display:none}
+    .hero-wrap .stage{min-height:0}
+    .hero-wrap .week{background:rgba(15,29,22,.66)}.hero-wrap .hours,.hero-wrap .rail{background:rgba(15,29,22,.5)}
+    .hero-wrap .hero p{color:#fff;font-weight:500;text-shadow:0 0 14px rgba(9,20,14,.95),0 1px 3px rgba(9,20,14,.8)}
+    @media (min-width:1181px){
+      .hero-wrap::before{background:var(--verde),linear-gradient(180deg,rgba(15,29,22,.42) 0,rgba(15,29,22,.36) 14vw,rgba(15,29,22,0) 25vw,rgba(15,29,22,0) 62.5vw,var(--forest) 66vw)}
+      .hero-wrap .stage{height:44.5vw}
+      .hero-wrap .hero-row{position:relative;padding-top:3.4vw}
+      .hero-wrap .hero h1{font-size:min(6.4vw,124px);line-height:.92}
+      .hero-wrap .hero p{margin-top:.7vw}
+      /* a la derecha, sobre los árboles: libres la casa, la piscina, el sendero y el parqueadero */
+      .hero-wrap .hours{position:absolute;right:0;bottom:0;display:flex;flex-wrap:nowrap;justify-content:space-between;gap:10px;width:min(47vw,740px);margin:0;padding:clamp(6px,.75vw,12px) 20px;border-radius:18px}
+      .hero-wrap .rail .place{margin-bottom:4px}.hero-wrap .big-temp{font-size:min(7.6vw,120px)}.hero-wrap .rail{padding-block:1vw}.hero-wrap .metrics{margin-top:.8vw}.hero-wrap .bogota{margin-top:.5vw}
+      .hero-wrap .week{width:min(47vw,740px);margin:8px 0 0 auto}
+      .hero-wrap .week .bar-item{padding-block:clamp(6px,.8vw,14px)}
+      .hero-wrap .week .bar-temp{line-height:1.25}
+      .hero-wrap .sidebar{top:auto;bottom:3vw;transform:none}
+      .hero-wrap .home-hero{padding-top:calc(21.6vw + 20px)}
+    }
+    @media (max-width:1180px){
+      .hero-wrap::before{background:var(--verde),radial-gradient(34vw 17vw at 61vw 30vw,rgba(11,24,17,.62),rgba(11,24,17,.36) 60%,transparent),linear-gradient(180deg,rgba(15,29,22,.2) 0,rgba(15,29,22,0) 12vw,rgba(15,29,22,0) 62.5vw,var(--forest) 66vw)}
+      .hero-wrap .sidebar{display:none}
+      .hero-wrap .hero-row{display:block;flex:none;padding:calc(66vw + 12px) 0 0}
+      .hero-wrap .hero h1,.hero-wrap .hero p{position:absolute;left:36vw;margin:0}
+      .hero-wrap .hero h1{top:21vw;font-size:8.2vw;line-height:.94;max-width:none;width:52vw;text-shadow:0 0 3vw rgba(9,20,14,.6)}
+      .hero-wrap .hero p{top:38vw;font-size:clamp(12.5px,2vw,21px)}
+      .hero-wrap .hours{display:flex;justify-content:space-between;margin:0;flex-wrap:nowrap;overflow-x:auto;background:rgba(239,232,220,.06)}
+      .hero-wrap .rail{margin-top:12px;background:rgba(239,232,220,.06)}
+      .hero-wrap .week{margin-top:12px;background:rgba(239,232,220,.06)}
+    }
+    @media (min-width:721px) and (max-width:1180px){
+      .hero-wrap .rail{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 24px;text-align:left}
+      .hero-wrap .rail>*{margin:0}.hero-wrap .big-temp{font-size:64px}
     }
   </style>
 

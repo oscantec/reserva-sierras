@@ -26,6 +26,7 @@ const WEATHER_DASHBOARD_ASSETS = [
   'src/images/imagesinicio/registro-movil.webp',
   'src/images/imagesinicio/galeria-movil.webp',
   'src/images/imagesinicio/guia-movil.webp',
+  'src/images/inicio/casa-aire-entera.webp',
 ]
 
 function weatherDashboardBuildPlugin() {
