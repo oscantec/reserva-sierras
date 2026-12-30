@@ -1,9 +1,10 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import nextLogo from '../../images/NextLogo.png'
 import logoBrand from '../../images/Logo.webp'
 import NavigationDrawer from '../../components/NavigationDrawer'
+import { CargaPanel } from '../../components/PageLoader'
 
 export default function AdminLayout() {
     const location = useLocation()
@@ -196,7 +197,7 @@ export default function AdminLayout() {
                         <span className="sr-only">Inicio</span>
                     </a>
                 </header>
-                <Outlet />
+                <Suspense fallback={<CargaPanel />}><Outlet /></Suspense>
             </main>
 
             {/* Mobile Bottom Navigation - Compact */}

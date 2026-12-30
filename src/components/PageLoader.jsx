@@ -3,15 +3,22 @@
  * Muestra un spinner mientras se cargan las páginas lazy-loaded
  */
 
-export default function PageLoader() {
+import logoBrand from '../images/Logo.webp'
+
+// El fondo sigue el color oscuro del sitio (Admin > Contenido > Colores)
+export default function PageLoader({ texto = 'Cargando…' }) {
     return (
-        <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 flex items-center justify-center">
-            <div className="flex flex-col items-center gap-4">
-                <div className="w-12 h-12 border-4 border-green-500 border-t-transparent rounded-full animate-spin"></div>
-                <p className="text-green-800 font-medium">Cargando...</p>
-            </div>
+        <div className="sierra-carga" role="status">
+            <img src={logoBrand} alt="" width="136" height="60" />
+            <i aria-hidden="true" />
+            <p>{texto}</p>
         </div>
     )
+}
+
+// Dentro del panel: el menú se queda y solo espera el contenido
+export function CargaPanel() {
+    return <div className="sierra-carga sierra-carga--panel" role="status"><i aria-hidden="true" /><p>Cargando…</p></div>
 }
 
 /**
