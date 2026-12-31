@@ -128,7 +128,7 @@ export default function ZonasHumedasSection() {
                                     <div
                                         key={index}
                                         className="flex items-start gap-3 p-3 rounded-premium hairline"
-                                        style={{ background: '#f3f6f1', borderColor: 'rgb(var(--ti) / .08)' }}
+                                        style={{ background: '#f3f3f3', borderColor: 'rgb(var(--ti) / .08)' }}
                                     >
                                         <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: '#fde6cf', color: 'rgb(var(--tad))' }}>
                                             <span className="material-symbols-outlined text-lg">{rule.icon}</span>
@@ -144,7 +144,7 @@ export default function ZonasHumedasSection() {
                 {/* Bottom Info - Custom color via CSS variable */}
                 <div
                     className="wellness-notice mt-6 rounded-premium p-4 flex items-start gap-3 hairline"
-                    style={{ background: '#f3f6f1', borderColor: 'rgb(var(--ti) / .08)' }}
+                    style={{ background: '#f3f3f3', borderColor: 'rgb(var(--ti) / .08)' }}
                 >
                     <span className="material-symbols-outlined mt-0.5" style={{ color: 'rgb(var(--tad))' }}>info</span>
                     <p className="text-sm" style={{ color: 'rgb(var(--ti))' }}>

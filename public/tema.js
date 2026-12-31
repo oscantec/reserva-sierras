@@ -1,12 +1,12 @@
 /* Los tres colores del sitio (se cambian en Admin > Contenido > Colores).
    De ellos salen los demás tonos. Si no se ha guardado ninguno, quedan los del diseño. */
 (function () {
-  var DEFECTO = { verde: '#16291f', gris: '#e6ebe3', naranja: '#f0913a' }
+  var DEFECTO = { verde: '#16291f', gris: '#f7f7f7', naranja: '#f0913a' }
   // Tonos exactos del diseño: --tv verde, --tn noche, --tm musgo, --tf y --te filtro de la foto, --tl texto de apoyo,
   // --ti tinta, --tg gris, --tgd y --tgl gris más oscuro y más claro, --th texto sobre fondo oscuro,
   // --ta naranja, --tb naranja sobre fondo oscuro, --tad, --tah, --tat y --tap sus variantes, --ts texto sobre el botón
   var BASE = { tv: '22 41 31', tn: '15 29 22', tm: '47 74 56', tf: '14 66 42', te: '12 46 30', tl: '85 100 90', ti: '21 32 26',
-    tg: '230 235 227', tgd: '221 227 218', tgl: '238 241 236', th: '239 232 220',
+    tg: '247 247 247', tgd: '235 235 235', tgl: '250 250 250', th: '250 250 250',
     ta: '240 145 58', tb: '240 145 58', tad: '217 118 31', tah: '245 164 87', tat: '163 83 15', tap: '253 240 227', ts: '21 32 26' }
   var esHex = function (h) { return /^#[0-9a-f]{6}$/i.test(h || '') }
   var rgb = function (h) { return [1, 3, 5].map(function (i) { return parseInt(h.slice(i, i + 2), 16) }) }

@@ -19,7 +19,7 @@ export async function imagenReservas(reservas) {
     COLS.forEach(([t, x, a]) => pon(t, x, T + H / 2 + 1, F(600, 27), '#efe8dc', a))
     reservas.forEach((r, i) => {
         const y = T + H + i * FILA, m = y + FILA / 2
-        if (i % 2) { g.fillStyle = '#dde5d9'; g.fillRect(M, y, A - 2 * M, FILA) }
+        if (i % 2) { g.fillStyle = '#dedede'; g.fillRect(M, y, A - 2 * M, FILA) }
         g.font = F(600, 32); pon(cortar(g, r.nombre, 330), 64, m - 18, F(600, 32), '#15201a')
         pon(telefono(r.telefono) || 'Sin teléfono', 64, m + 24, F(400, 30), '#15201a')
         ;[[r.entra, r.horaEntra, 414], [r.sale, r.horaSale, 622]].forEach(([d, h, x]) => { pon(fecha(d), x, m - 18, F(400, 30), '#15201a'); pon(h, x, m + 24, F(400, 27), '#55645a') })

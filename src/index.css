@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /* Tonos del diseño. Salen de los tres colores de Admin > Contenido > Colores (public/tema.js) */
-:root{--tv:22 41 31;--tn:15 29 22;--tm:47 74 56;--tl:85 100 90;--ti:21 32 26;--tg:230 235 227;--tgd:221 227 218;--tgl:238 241 236;--th:239 232 220;--ta:240 145 58;--tad:217 118 31;--tah:245 164 87;--tat:163 83 15;--tap:253 240 227;--tf:14 66 42;--te:12 46 30;--tb:240 145 58;--ts:21 32 26}
+:root{--tv:22 41 31;--tn:15 29 22;--tm:47 74 56;--tl:85 100 90;--ti:21 32 26;--tg:247 247 247;--tgd:235 235 235;--tgl:250 250 250;--th:250 250 250;--ta:240 145 58;--tad:217 118 31;--tah:245 164 87;--tat:163 83 15;--tap:253 240 227;--tf:14 66 42;--te:12 46 30;--tb:240 145 58;--ts:21 32 26}
 
 /* ============================================
    Sistema de Colores Estandarizado
@@ -46,7 +46,7 @@
 
   /* === SUPERFICIES - CONTENEDORES === */
   --color-surface-card: #fafafa;
-  --color-surface-card-hover: #f0f6f2;
+  --color-surface-card-hover: #f3f3f3;
   --color-surface-light: #ffffff;
   /* surface-section ahora es transparente para heredar el fondo de página */
   --color-surface-section: #ffffff;
@@ -388,7 +388,7 @@ button:disabled { cursor: not-allowed; }
 .hero-link { min-height: 52px; padding: .85rem 1.4rem; border-radius: .85rem; color: white; border: 1px solid rgba(255,255,255,.5); display: inline-flex; align-items: center; gap: 2rem; font-weight: 600; background: rgba(0,0,0,.15); transition: background .2s, transform .2s; }
 .hero-link:hover { background: rgba(255,255,255,.18); transform: translateY(-2px); }
 .hero-link--primary { color: #1b4332; background: white; border-color: white; }
-.hero-link--primary:hover { background: #e4f0e8; }
+.hero-link--primary:hover { background: #e9e9e9; }
 .hero-link:focus-visible { outline-color: white; }
 .stay-info__inner { min-height: 104px; gap: clamp(1rem, 5vw, 4rem); }
 .stay-info .eyebrow { font-size: .6875rem; letter-spacing: .13em; }
@@ -405,7 +405,7 @@ button:disabled { cursor: not-allowed; }
 .page-heading h1 { letter-spacing: -.045em; font-weight: 650; line-height: 1.15; }
 .page-heading__line { height: 3px; }
 .page-heading__line:not([role]) { width: 64px; }
-.page-heading__step { flex-shrink: 0; padding: .6rem .85rem; background: #e8f0ea; border-radius: .85rem; }
+.page-heading__step { flex-shrink: 0; padding: .6rem .85rem; background: #ebebeb; border-radius: .85rem; }
 .page-heading__step p { color: #214d37; }
 .font-premium-body > main { padding-top: 2rem; padding-bottom: 4rem; }
 .font-premium-body :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea) {
@@ -437,7 +437,7 @@ button:disabled { cursor: not-allowed; }
 .admin-mobile-nav a { gap: .25rem; min-width: 0; }
 .admin-mobile-nav [aria-current] { background: color-mix(in srgb, var(--color-btn-primary) 8%, transparent); border-radius: .75rem; }
 .dark .admin-topbar { background: var(--color-surface-card-dark); }
-.admin-login { background: radial-gradient(ellipse at top left, #d8e9dd, transparent 60%), #f2f6f3; }
+.admin-login { background: radial-gradient(ellipse at top left, #dfdfdf, transparent 60%), #f4f4f4; }
 .admin-login__card { border-top: 4px solid #1b4332; }
 .admin-login input { font-size: 1rem; }
 
@@ -674,7 +674,7 @@ button:disabled { cursor: not-allowed; }
 /* --- Guía --- */
 .guide-page .guide-main { width: 100%; }
 .guide-page .guide-hero { width: min(1280px, 100% - 48px); margin: 8px auto 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(24px, 4vw, 64px); align-items: center; }
-.guide-page .guide-hero__visual { position: relative; border-radius: 22px; overflow: hidden; aspect-ratio: 4 / 3; background: #d9e0d5; }
+.guide-page .guide-hero__visual { position: relative; border-radius: 22px; overflow: hidden; aspect-ratio: 4 / 3; background: #dadada; }
 .guide-page .guide-hero__visual img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .guide-page .guide-hero__stamp { position: absolute; left: 16px; bottom: 16px; padding: 7px 14px; border-radius: 999px; background: rgb(var(--tn) / .55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: rgb(var(--th)); font-size: 13px; }
 .guide-page .guide-page-heading { padding-bottom: 0; }
@@ -720,7 +720,7 @@ button:disabled { cursor: not-allowed; }
   --color-icon-bg-secondary: rgb(var(--tg));
   --color-icon-border: rgb(var(--tm));
   --color-surface-card: #ffffff;
-  --color-surface-card-hover: #f6f8f4;
+  --color-surface-card-hover: #f6f6f6;
   --color-surface-light: #ffffff;
   --color-surface-section: #ffffff;
   --color-surface-page: rgb(var(--tgl));
@@ -773,7 +773,7 @@ button:disabled { cursor: not-allowed; }
   background: #fff !important;
   border-color: rgb(var(--tgd)) !important;
 }
-.admin-shell .admin-workspace :is(.bg-gray-50, .bg-slate-50, .bg-gray-100, .bg-slate-100) { background: #f3f6f1 !important; }
+.admin-shell .admin-workspace :is(.bg-gray-50, .bg-slate-50, .bg-gray-100, .bg-slate-100) { background: #f3f3f3 !important; }
 .admin-shell .admin-workspace .rounded-xl, .admin-shell .admin-workspace .rounded-2xl { border-radius: 16px; }
 .admin-shell .admin-workspace .shadow-sm, .admin-shell .admin-workspace .shadow, .admin-shell .admin-workspace .shadow-md, .admin-shell .admin-workspace .shadow-lg { box-shadow: 0 1px 2px rgb(var(--ti) / .05) !important; }
 .admin-shell .admin-dashboard > header { background: transparent !important; border: 0 !important; }
@@ -797,7 +797,7 @@ button:disabled { cursor: not-allowed; }
 .admin-shell .admin-workspace :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), select, textarea) {
   background: #fff !important;
   color: rgb(var(--ti)) !important;
-  border: 1px solid #cdd6ca !important;
+  border: 1px solid #cfcfcf !important;
   border-radius: 10px;
 }
 .admin-shell .admin-workspace :is(input, textarea)::placeholder { color: #8a968d !important; }
@@ -808,7 +808,7 @@ button:disabled { cursor: not-allowed; }
 /* Tablas */
 .admin-shell .admin-workspace thead th { background: rgb(var(--tv)) !important; color: rgb(var(--th)) !important; }
 .admin-shell .admin-workspace tbody td { color: rgb(var(--ti)); }
-.admin-shell .admin-workspace tbody tr:hover td { background: #f6f8f4 !important; }
+.admin-shell .admin-workspace tbody tr:hover td { background: #f6f6f6 !important; }
 
 /* Ingreso al panel */
 .admin-login { background: rgb(var(--tn)) !important; font-family: "Archivo", system-ui, sans-serif; }

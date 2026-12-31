@@ -134,7 +134,7 @@ function WaterHistoryChart({ data, capacities }) {
                 <h2 className="text-lg md:text-2xl">¿Cómo ha cambiado el agua?</h2>
                 <p className="text-sm text-text-muted">Una medición por hora</p>
             </div>
-            <div className="inline-flex self-start rounded-full border border-[#cdd6ca] bg-white p-1" role="group" aria-label="Periodo">
+            <div className="inline-flex self-start rounded-full border border-[#cfcfcf] bg-white p-1" role="group" aria-label="Periodo">
                 {[['24h', 'Últimas 24 h'], ['7d', 'Últimos 7 días']].map(([id, label]) => (
                     <button key={id} type="button" onClick={() => { setRange(id); setHover(null) }} aria-pressed={range === id}
                         className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${range === id ? 'bg-[rgb(var(--tv))] !text-[rgb(var(--th))]' : 'text-[rgb(var(--ti))] hover:bg-[rgb(var(--tgl))]'}`}>
@@ -214,7 +214,7 @@ function WaterHistoryChart({ data, capacities }) {
                         onTouchMove={e => pick(e.touches[0].clientX, e.currentTarget.getBoundingClientRect())}>
                         {[0, 50, 100].map(p => (
                             <g key={p}>
-                                <line x1={padL} x2={W - padR} y1={y(p)} y2={y(p)} stroke={p === 0 ? '#cdd6ca' : 'rgb(var(--tg))'} strokeDasharray={p === 50 ? '4 4' : undefined} />
+                                <line x1={padL} x2={W - padR} y1={y(p)} y2={y(p)} stroke={p === 0 ? '#cfcfcf' : 'rgb(var(--tg))'} strokeDasharray={p === 50 ? '4 4' : undefined} />
                                 <text x={padL - 8} y={y(p) + 4} textAnchor="end" fontSize="12" fill="rgb(var(--tl))">{p === 100 ? 'Lleno' : p === 50 ? '50%' : 'Vacío'}</text>
                             </g>
                         ))}
@@ -244,7 +244,7 @@ function WaterHistoryChart({ data, capacities }) {
             {/* Un tanque por tarjeta: sin líneas encimadas */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5">
                 {HISTORY_ZONES.map(z => (
-                    <div key={z.key} className="rounded-xl border border-[rgb(var(--tgd))] bg-[#f6f8f4] p-3">
+                    <div key={z.key} className="rounded-xl border border-[rgb(var(--tgd))] bg-[#f6f6f6] p-3">
                         <div className="flex items-baseline justify-between gap-2">
                             <p className="font-semibold">{z.label}</p>
                             <p className="text-lg font-semibold">{Math.round(pct(last, z.key))}%</p>
@@ -1077,7 +1077,7 @@ export default function AdminWaterStats() {
                                         <th className="py-2 md:py-3 px-3 md:px-6 text-xs font-semibold uppercase tracking-wider text-text-secondary-light whitespace-nowrap text-center">Casa<br /><span className="text-[10px] font-normal normal-case opacity-70">m³ / %</span></th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-[#f0f4ef]">
+                                <tbody className="divide-y divide-[#f1f1f1]">
                                     {(() => {
                                         // Group measurements by rounded timestamp (to nearest minute)
                                         const grouped = allMeasurements.reduce((acc, curr) => {
