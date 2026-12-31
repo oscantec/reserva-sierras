@@ -19,7 +19,9 @@ import { VISTA_Q, VISTA_Q2, quitarCubierta } from './traslado'
 import Via from './Via'
 import Publica from './Publica'
 import Cabana from './Cabana'
-import { VISTA_C, VISTA_C2, VISTA_C3, VISTA_C4, VISTA_C5, cabana } from './cabana'
+import Taller from './Taller'
+import { conDespiece } from './despiece'
+import { VISTA_C, VISTA_C2, VISTA_C3, VISTA_C4, VISTA_C5, VISTA_C6, cabana } from './cabana'
 import { VISTA_PU, VISTA_PU1, VISTA_PU2, VISTA_PU3, VISTA_PU4 } from './publica'
 import Empalme from './Empalme'
 import Ficha, { useEmpalmes, Tabla } from './Ficha'
@@ -60,7 +62,7 @@ function place(m) {
 
 export default function DisenoNuevo({ store, ajustes, proyectos }) {
     const empalmes = useEmpalmes(proyectos)
-    const cam = useRef(null), nivel = useRef(null), onRef = useRef(true), [aire, setAire] = useState(null), [obra, setObra] = useState('empalme'), [opcion, setOpcion] = useState('geo'), cual = useRef({ obra: 'empalme', opcion: 'geo', rampa: 'empalme' }), [vista, setVista] = useState('fachadas'), [grados, setGrados] = useState(null)
+    const [taller, setTaller] = useState(false), cam = useRef(null), nivel = useRef(null), onRef = useRef(true), [aire, setAire] = useState(null), [obra, setObra] = useState('empalme'), [opcion, setOpcion] = useState('geo'), cual = useRef({ obra: 'empalme', opcion: 'geo', rampa: 'empalme' }), [vista, setVista] = useState('fachadas'), [grados, setGrados] = useState(null)
     const model = useRef(null), overlay = useRef(null), tap = useRef(null), frame = useRef(null), live = useRef([]), draftRef = useRef(readDraft()), timers = useRef({}), borrador = useRef(0)
     const [list, setList] = useState([]), [ready, setReady] = useState(false), [status, setStatus] = useState('ok')
     const [draft, setDraft] = useState(draftRef.current), [open, setOpen] = useState(null), [asking, setAsking] = useState(null), [on, setOn] = useState(true), [msg, setMsg] = useState('')
@@ -346,7 +348,9 @@ export default function DisenoNuevo({ store, ajustes, proyectos }) {
             {g != null && obra === 'cabana' && <section className="dnp dnt" aria-label="Cabaña del cuidador">
                 <div className="dnp-head"><h2>Cabaña del cuidador, 4,88 × 3,66 m</h2><span className="dnt-tag">Prediseño</span></div>
                 <p className="dnp-status">Con la forma de la foto: la A con frente de vidrio, la caja con mirador, la escalera por fuera y el deck. Adentro caben tres personas, en 17,9 m². Queda en la marca nueva, en la parte casi plana, sobre columnas cortas y sin aplanar. Se corrió 80 cm para no tocar el corte de la zona de parqueo.</p>
-                <div className="dns-nivel" style={{ margin: '12px 0' }}><button type="button" onClick={() => { elegir('cabana', 'completa'); mirar(VISTA_C) }}>Ver frente</button><button type="button" onClick={() => { elegir('cabana', 'abierta'); mirar(VISTA_C2) }}>Ver adentro</button><button type="button" onClick={() => { elegir('cabana', 'completa'); mirar(VISTA_C3) }}>Ver por atrás</button><button type="button" onClick={() => { elegir('cabana', 'completa'); mirar(VISTA_C4) }}>Ver estructura</button><button type="button" onClick={() => { elegir('cabana', 'completa'); mirar(VISTA_C5) }}>Ver tanques</button></div>
+                <div className="dns-nivel" style={{ margin: '12px 0' }}><button type="button" onClick={() => { elegir('cabana', 'completa'); mirar(VISTA_C) }}>Ver frente</button><button type="button" onClick={() => { elegir('cabana', 'abierta'); mirar(VISTA_C2) }}>Ver adentro</button><button type="button" onClick={() => { elegir('cabana', 'completa'); mirar(VISTA_C6) }}>Ver alero</button><button type="button" onClick={() => { elegir('cabana', 'completa'); mirar(VISTA_C3) }}>Ver por atrás</button><button type="button" onClick={() => { elegir('cabana', 'completa'); mirar(VISTA_C4) }}>Ver estructura</button><button type="button" onClick={() => { elegir('cabana', 'completa'); mirar(VISTA_C5) }}>Ver tanques</button></div>
+                <div className="diseno-compara" role="group" aria-label="Qué ver de la cabaña" style={{ margin: '14px 0' }}><button type="button" aria-pressed={!taller} onClick={() => setTaller(false)}>Presupuesto y diseño</button><button type="button" aria-pressed={taller} onClick={() => setTaller(true)}>Para el maestro</button></div>
+                {taller ? <Taller /> : <>
                 <Tabla p={empalmes[10]} />
                 <Cabana />
                 <h3 className="dnp-h3">Diseño</h3>
@@ -361,18 +365,20 @@ export default function DisenoNuevo({ store, ajustes, proyectos }) {
                     <tr><td>Agua</td><td>Dos tanques de 500 litros bajo la terraza, entre sus columnas, sobre una base de concreto propia. Se llenan de la subida de agua de la casa y bajan solos a la cabaña por tubo de 1 pulgada: 3,50 m de altura hasta la ducha. Es una presión suave</td></tr>
                     <tr><td>Aguas negras</td><td>Al foso séptico de la casa, en tubo de 4 pulgadas. Baja solo si el tubo de entrada del foso está al menos 40 cm por debajo del piso de la cabaña. Falta medirlo</td></tr>
                     <tr><td>Módulo</td><td>De la placa de 1,22 × 2,44 m salen el piso (6), el deck (2) y el mirador (3), sin cortar. Una partida en dos tiras da el pasillo. Otra da los 10 peldaños y el descanso</td></tr>
-                    <tr><td>Techo</td><td>Teja verde Ruralita en la A, que sale 60 cm sobre el deck, y entre la A y el mirador. El mirador es el techo de la caja: lleva 2 % de caída y las juntas selladas. Debajo de la teja va aislante térmico</td></tr>
+                    <tr><td>Techo</td><td>Teja verde Ruralita en la A, que sale 60 cm sobre el deck, y entre la A y el mirador. El mirador es el techo de la caja: cae 7 cm hacia el frente, a una canal con bajante en la esquina de la escalera, y lleva las juntas selladas. Debajo de la teja va aislante térmico</td></tr>
+                    <tr><td>Alero</td><td>Forrado por debajo con placa de fibrocemento de veta de madera, pintada color madera, y una tira de luz cálida por el borde. No le entra comején, no se pudre con la humedad y es el mismo material de los muros</td></tr>
                     <tr><td>Luz</td><td>Acometida enterrada desde la casa, en tubo de 3/4 con tres hilos 10 AWG, hasta 33 m de recorrido</td></tr>
                     <tr><td>Muros</td><td>Dobles, en Superboard o Eterboard: 8 mm por fuera y 6 mm por dentro, sobre bastidor de tubo de 50 mm. Quedan de 6,4 cm, con cámara de aire. Las divisiones llevan 6 mm por las dos caras y la pared inclinada, teja por fuera y 6 mm por dentro</td></tr>
                     <tr><td>Placas</td><td>Piso, deck, pasillo, mirador y peldaños en Superboard o Eterboard de 20 mm, con apoyo cada 61 cm</td></tr>
                     <tr><td>Fachadas</td><td>En el crema de la casa, con la estructura gris oscuro. El frente de la A, las ventanas y la corrediza van en policarbonato gris: deja pasar luz, pero no se ve a través</td></tr>
+                    <tr><td>Ventanas</td><td>Las tres abren y llevan angeo. La de la cocina abre hacia adentro, por la escalera. La corrediza lleva cerradura con llave, y sobre ventanas y puerta van remates de lámina</td></tr>
                     <tr><td>Estructura</td><td>La A y la caja en tubo de 70 × 70 mm: de cada tubo salen dos patas de la A. Viguetas cada 61 cm. Calculada con 200 kg/m² adentro y 250 en deck y mirador</td></tr>
                     <tr><td>Cimientos</td><td>Seis pilotes de 30 cm y 1,50 m, hechos a mano y sin vigas de amarre. Son más cortos que antes porque el terreno es casi plano</td></tr>
                     <tr><td>Vecino</td><td>La A queda del lado del lindero, a unos 2,40 m y sin ventana hacia allá, y el mirador a más de 4,50 m. Por eso está al revés de la foto</td></tr>
                 </tbody></table>
                 <h3 className="dnp-h3">Piezas</h3>
-                <Piezas k={cabana()} />
-                <p className="dnp-status">Es un predimensionamiento. Falta medir en sitio la pendiente y la distancia al lindero, ubicar y medir el foso séptico, medir el recorrido de la luz, y revisar viento, sismo, uniones y el empuje de la ladera.</p>
+                <Piezas k={conDespiece(cabana())} />
+                <p className="dnp-status">Es un predimensionamiento. Falta medir en sitio la pendiente y la distancia al lindero, ubicar y medir el foso séptico, medir el recorrido de la luz, y revisar viento, sismo, uniones y el empuje de la ladera.</p></>}
             </section>}
             {g != null && obra === 'lindero' && <section className="dnp dnt" aria-label="Lindero en teja verde">
                 <div className="dnp-head"><h2>Lindero en teja verde, 14,4 m</h2><span className="dnt-tag">Prediseño</span></div>

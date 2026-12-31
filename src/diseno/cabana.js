@@ -14,7 +14,7 @@ export const techo = (s) => s < M ? CUM * s / M : s < CAJA ? CUM - (CUM - 2.5) *
 export const E0 = 4.9, E1 = 5.65, N = 10, HUELLA = 0.26, PIE = 4.66, DESC = [1.5, 2.06]
 export const APOYOS = [0.05, 2.44, 4.83], FILAS = [0.06, 3.6], PILOTES = [1.5, 1.5], PUERTA = [2.6, 3.4], CORRE = [2.55, 4.2], BANO = [3.66, 1.83], DIV = 2.1
 const V = (x, y, z) => new THREE.Vector3(x, y, z), vis = (s, d, y, s1, d1, y1) => { const a = at(s, d), b = at(s1, d1); return { p: V(a[0], PISO + y, a[1]), t: V(b[0], PISO + y1, b[1]) } }
-export const VISTA_C = vis(5.6, 11.4, 4.6, 2.75, 2.4, 1), VISTA_C2 = vis(5.4, 3.4, 7, 2.5, 2.05, 0), VISTA_C3 = vis(8.6, -3.4, 3.4, 2.6, 0.9, 0.9), VISTA_C4 = vis(0.6, 10.2, 0.1, 2.6, 2.2, 0)
+export const VISTA_C = vis(5.6, 11.4, 4.6, 2.75, 2.4, 1), VISTA_C2 = vis(5.4, 3.4, 7, 2.5, 2.05, 0), VISTA_C3 = vis(8.6, -3.4, 3.4, 2.6, 0.9, 0.9), VISTA_C6 = vis(2.6, 6.6, 1.25, 0.75, 3.9, 1.65), VISTA_C4 = vis(0.6, 10.2, 0.1, 2.6, 2.2, 0)
 // tanques de reserva bajo la terraza, entre sus columnas: dos de 500 L sobre una base de concreto. El agua baja sola a la cabaña
 export const TANQUES = { s: [1.88, 3], d: 1.4, y: -1.75, r: 0.465, h: 0.93 }
 export const VISTA_C5 = (() => { const a = atT(2.2, 6.6), c = atT(3.05, 1.3); return { p: V(a[0], -0.9, a[1]), t: V(c[0], -1.4, c[1]) } })()
@@ -46,6 +46,8 @@ export function cabana() {
     // la caja: cuatro parales, vigas adelante y atrás y viguetas del mirador
     for (const d of [0.05, F1]) { for (const s of [CAJA, LC - 0.04]) { box('acero', s, d, HC / 2, W, HC, W); c.col.push(HC) } box('acero', (CAJA + LC) / 2, d === F1 ? FC - 0.025 : 0.025, MIR - 0.095, LC - CAJA + 0.06, 0.15, 0.05); c.viga.push(LC - CAJA) }
     arriba(() => { for (let i = 0; i <= 4; i++) { box('acero', Math.min(LC - 0.025, CAJA + i * PASO), FC / 2, MIR - 0.095, 0.05, 0.15, FC - 0.1); c.vigueta.push(3.56) } })
+    // canal del mirador, con el bajante en la esquina de la escalera
+    box('acero', (CAJA + LC) / 2, FC + 0.06, MIR - 0.15, LC - CAJA, 0.09, 0.1); box('acero', LC - 0.04, FC + 0.06, (MIR - 0.2 - 0.75) / 2, 0.06, MIR + 0.55, 0.06)
     // diagonales de abajo
     { const h = VB - PISO - 0.03, q = (i) => P[1][i] - PISO + 0.12; barra('acero', [0.05, 3.6, q(0)], [2.44, 3.6, h], 0.04); barra('acero', [4.83, 3.6, q(2)], [2.44, 3.6, h], 0.04); APOYOS.forEach((s, i) => c.liv.push(Math.round(barra('acero', [s, 3.6, q(i)], [s, 0.06, h], 0.04) * 20) / 20)); c.liv.push(3.4, 3.4) }
     // piso: 6 placas; deck: 2; mirador: 3; pasillo de atrás: una partida en dos tiras
@@ -114,6 +116,9 @@ export function cabanaTecho() {
         for (let i = 0; i < N; i++) { const d = a0 + (i + 0.5) * 0.09, e = i % 2 ? 0.085 : 0.105; barra('verde', f(-x0, e, d), f(L + x1, e, d), 0.012, 0.094) } }
     const F = FC + VUELO + 0.1; agua([0, 0], [M, CUM - 0.02], [0.05, 0.35, 0.66, 0.96], 0.02, 0.06, -0.3, F); agua([M, CUM - 0.02], [CAJA, 2.48], [0.06, 0.92], 0.02, 0.06, -0.3, FC + 0.06)
     agua([M, CUM - 0.02], [CAJA, 0], [], 0.06, -0.02, FC + 0.03, F); barra('verde', [M, -0.3, CUM + 0.1], [M, F, CUM + 0.1], 0.05, 0.2)
+    // forro del alero con veta de madera, 61 cm a cada lado, zócalo al pie y tira de luz cálida contra el marco
+    { const dF = FC + 0.315, sx = [[0.02, M, 1], [CAJA, M, -1]], Y = CUM - 0.05, P = (a, b, q, u, d) => [a + (b - a) * u + q * 0.05, d, Y * u - 0.02]
+        for (const [a, b, q] of sx) { barra('acero', P(a, b, q, 0.01, dF), P(a, b, q, 0.173, dF), 0.01, 0.61); barra('cedro', P(a, b, q, 0.173, dF), P(a, b, q, 0.985, dF), 0.01, 0.61); for (let i = 1; i < 6; i++) barra('teak', P(a, b, q * 1.12, 0.173, dF - 0.305 + i * 0.1), P(a, b, q * 1.12, 0.985, dF - 0.305 + i * 0.1), 0.004, 0.008); barra('led', P(a, b, q * 1.3, 0.173, dF + 0.29), P(a, b, q * 1.3, 0.975, dF + 0.29), 0.02, 0.025) } }
     barra('inner', [0.07, FC / 2, 0.01], [M - 0.03, FC / 2, CUM - 0.13], 0.006, FC - 0.14)
     const k = cabana(); return { dibujar: (b) => { parts.forEach(p => p(b)); k.dibujarAlto(b) } }
 }
