@@ -91,7 +91,7 @@ function TrendText({ delta, small = false }) {
     }
     const up = delta > 0
     return (
-        <span className={`inline-flex items-center gap-1 rounded-full font-medium ${small ? 'px-2 py-0.5 text-xs' : 'px-3 py-1 text-sm'} ${up ? 'bg-[#e4efe3] text-[#1f5133]' : 'bg-[rgb(var(--tap))] text-[#8a4511]'}`}>
+        <span className={`inline-flex items-center gap-1 rounded-full font-medium ${small ? 'px-2 py-0.5 text-xs' : 'px-3 py-1 text-sm'} ${up ? 'bg-[rgb(var(--tp))] text-[rgb(var(--tvt))]' : 'bg-[rgb(var(--tap))] text-[#8a4511]'}`}>
             <span className="material-symbols-outlined" style={{ fontSize: small ? 14 : 18 }} aria-hidden="true">{up ? 'trending_up' : 'trending_down'}</span>
             {up ? 'Subió' : 'Bajó'} {fmtM3(Math.abs(delta))} m³ en 24 h
         </span>

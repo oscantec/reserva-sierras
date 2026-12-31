@@ -2,12 +2,17 @@
    De ellos salen los demás tonos. Si no se ha guardado ninguno, quedan los del diseño. */
 (function () {
   var DEFECTO = { verde: '#16291f', gris: '#f7f7f7', naranja: '#f0913a' }
+  var FLECHA = function (h) { return 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23' + h + '\' stroke-width=\'2\' stroke-linecap=\'round\'%3E%3Cpath d=\'M7 17 17 7M8 7h9v9\'/%3E%3C/svg%3E")' }
   // Tonos exactos del diseño: --tv verde, --tn noche, --tm musgo, --tf y --te filtro de la foto, --tl texto de apoyo,
   // --ti tinta, --tg gris, --tgd y --tgl gris más oscuro y más claro, --th texto sobre fondo oscuro,
+  // --tvt y --tmt el color principal cuando es letra sobre blanco, --p* lo que va encima de fotos (siempre oscuro con letra clara),
+  // --tc, --tk y --tp el principal cada vez más claro, --tq mitad letra mitad principal,
+  // --s* lo que va sobre el color principal, --li logo claro u oscuro, --am opacidad mínima de las letras suaves,
   // --ta naranja, --tb naranja sobre fondo oscuro, --tad, --tah, --tat y --tap sus variantes, --ts texto sobre el botón
   var BASE = { tv: '22 41 31', tn: '15 29 22', tm: '47 74 56', tf: '14 66 42', te: '12 46 30', tl: '85 100 90', ti: '21 32 26',
     tg: '247 247 247', tgd: '235 235 235', tgl: '250 250 250', th: '250 250 250',
-    ta: '240 145 58', tb: '240 145 58', tad: '217 118 31', tah: '245 164 87', tat: '163 83 15', tap: '253 240 227', ts: '21 32 26' }
+    ta: '240 145 58', tb: '240 145 58', tad: '217 118 31', tah: '245 164 87', tat: '163 83 15', tap: '253 240 227', ts: '21 32 26',
+    tvt: '22 41 31', tc: '143 174 148', tk: '195 205 191', tp: '228 239 227', tq: '121 189 131', tdt: '217 118 31', tmt: '47 74 56', ph: '250 250 250', pn: '15 29 22', pb: '240 145 58', sh: '250 250 250', sn: '15 29 22', sb: '240 145 58', li: '.94', am: '0', sam: '0', flecha: FLECHA('0f1d16') }
   var esHex = function (h) { return /^#[0-9a-f]{6}$/i.test(h || '') }
   var rgb = function (h) { return [1, 3, 5].map(function (i) { return parseInt(h.slice(i, i + 2), 16) }) }
   var hex = function (c) { return '#' + c.map(function (n) { return ('0' + Math.round(n).toString(16)).slice(-2) }).join('') }
@@ -32,47 +37,55 @@
     for (var k in DEFECTO) o[k] = esHex(t[k]) ? t[k].toLowerCase() : DEFECTO[k]
     return o
   }
-  // Colores que de verdad se usan: el oscuro se oscurece y el claro se aclara lo justo para que las letras se lean
+  // El principal y el de los botones se usan TAL CUAL. Solo el claro se aclara si no deja leer
   function ajustar(t) {
     t = limpio(t)
-    return {
-      verde: hex(hasta(rgb(t.verde), NEGRO, function (c) { return contraste(c, [239, 232, 220]) >= 7 })),
-      gris: hex(hasta(rgb(t.gris), BLANCO, function (c) { return contraste(c, [21, 32, 26]) >= 11 })),
-      naranja: t.naranja
-    }
+    return { verde: t.verde, naranja: t.naranja, gris: hex(hasta(rgb(t.gris), BLANCO, function (c) { return contraste(c, [21, 32, 26]) >= 11 })) }
   }
+  var num = function (x) { return x.split(' ').map(Number) }
   function derivar(t) {
     t = ajustar(t); var o = {}, k; for (k in BASE) o[k] = BASE[k]
-    var pon = function (n, c) { o[n] = c.map(Math.round).join(' ') }, h
-    if (t.verde !== DEFECTO.verde) {
-      var v = rgb(t.verde); h = hsl(v)
-      pon('tv', v); pon('tn', mezcla(v, NEGRO, .3)); pon('tm', mezcla(v, BLANCO, .14))
-      pon('tf', deHsl(h[0], Math.min(.65, h[1] * 1.7), Math.min(.24, h[2] * 1.25 + .01))); pon('te', deHsl(h[0], Math.min(.6, h[1] * 1.6), h[2] * .9))
-      pon('tl', deHsl(h[0], Math.min(.14, h[1] * .4), .36)); pon('ti', deHsl(h[0], Math.min(.3, h[1] * .7), .1))
+    var pon = function (n, c) { o[n] = c.map(Math.round).join(' ') }
+    var v = rgb(t.verde), g = rgb(t.gris), a = rgb(t.naranja), h = hsl(v), otro = t.verde !== DEFECTO.verde
+    // versión oscura del principal, para poner encima de las fotos
+    var p = hasta(v, NEGRO, function (c) { return contraste(c, [239, 232, 220]) >= 7 }), hp = hsl(p)
+    if (t.gris !== DEFECTO.gris) { pon('tg', g); pon('tgd', mezcla(g, NEGRO, .05)); pon('tgl', mezcla(g, BLANCO, .4)); pon('th', mezcla(g, BLANCO, .35)) }
+    pon('ph', num(o.th))
+    if (otro) {
+      var tinta = deHsl(h[0], Math.min(.3, h[1] * .7), .05), claras = contraste(v, num(o.th)), oscuras = claras < 4 && contraste(v, tinta) > claras
+      if (oscuras) { pon('th', tinta); o.li = '.06' }
+      var f = num(o.th); for (k = .5; k < 1 && contraste(mezcla(v, f, k), v) < 4.5; k += .05); if (k > .5) o.am = String(Math.min(1, +k.toFixed(2)))
+      var m = mezcla(v, BLANCO, oscuras ? .2 : .14); if (contraste(m, f) < 4.5) m = mezcla(v, NEGRO, .1)
+      pon('tv', v); pon('tn', oscuras ? mezcla(v, BLANCO, .18) : mezcla(v, NEGRO, .3)); pon('tm', m); pon('pn', mezcla(p, NEGRO, .3))
+      pon('tf', deHsl(hp[0], Math.min(.65, hp[1] * 1.7), Math.min(.24, hp[2] * 1.25 + .01))); pon('te', oscuras ? v : deHsl(hp[0], Math.min(.6, hp[1] * 1.6), hp[2] * .9))
+      pon('tl', deHsl(hp[0], Math.min(.14, hp[1] * .4), .36)); pon('ti', deHsl(hp[0], Math.min(.3, hp[1] * .7), .1))
+      var lee = function (c) { return contraste(c, g) >= 4.5 }; pon('tvt', hasta(v, NEGRO, lee)); pon('tmt', hasta(m, NEGRO, lee))
+      var b = num(o.tvt); pon('tc', mezcla(b, BLANCO, .5)); pon('tk', mezcla(b, BLANCO, .75)); pon('tp', mezcla(b, BLANCO, .88)); pon('tq', mezcla(f, v, .5))
     }
-    if (t.gris !== DEFECTO.gris) {
-      var g = rgb(t.gris)
-      pon('tg', g); pon('tgd', mezcla(g, NEGRO, .05)); pon('tgl', mezcla(g, BLANCO, .4)); pon('th', mezcla(g, BLANCO, .35))
-    }
-    if (t.naranja !== DEFECTO.naranja || t.verde !== DEFECTO.verde) {
-      var a = rgb(t.naranja), v2 = rgb(t.verde), claro = contraste(a, BLANCO)
-      pon('ta', a); pon('tb', hasta(a, BLANCO, function (c) { return contraste(c, v2) >= 4.5 }))
+    if (otro || t.naranja !== DEFECTO.naranja) {
+      var blanca = contraste(a, BLANCO), tono = function (fondo, fin) { return hasta(a, fin, function (c) { return contraste(c, fondo) >= 5.5 }) }
+      pon('ta', a); pon('pb', tono(p, BLANCO)); pon('tb', o.li === '.06' ? tono(v, NEGRO) : tono(v, BLANCO))
+      pon('ts', blanca >= 4 ? BLANCO : num(o.ti)); o.flecha = FLECHA(blanca >= 4 ? 'ffffff' : '0f1d16')
       if (t.naranja !== DEFECTO.naranja) {
-        pon('tad', hasta(mezcla(a, NEGRO, .1), NEGRO, function (c) { return contraste(c, BLANCO) >= 3 })); pon('tah', mezcla(a, BLANCO, .18))
-        pon('tat', hasta(a, NEGRO, function (c) { return contraste(c, rgb(t.gris)) >= 4.8 })); pon('tap', mezcla(a, BLANCO, .87))
+        pon('tad', hasta(mezcla(a, NEGRO, .1), NEGRO, function (c) { return contraste(c, BLANCO) >= 3 })); pon('tah', blanca >= 4 && blanca < 7 ? mezcla(a, NEGRO, .12) : mezcla(a, BLANCO, .18))
+        pon('tat', hasta(a, NEGRO, function (c) { return contraste(c, g) >= 4.8 })); pon('tap', mezcla(a, BLANCO, .87)); o.tdt = o.tat
       }
-      pon('ts', claro >= 4 ? BLANCO : o.ti.split(' ').map(Number))
     }
+    o.sh = o.th; o.sn = o.tn; o.sb = o.tb; o.sam = o.am
     return o
   }
   // Los verdes viejos que aún guarda la configuración siguen al color nuevo; los que se hayan cambiado a mano no se tocan
   function adaptar(colores, tema) {
-    if (!colores || !tema || limpio(tema).verde === DEFECTO.verde) return colores
-    var o = derivar(tema), v = o.tv.split(' ').map(Number), m = o.tm.split(' ').map(Number), M = {
-      '#1b4332': v, '#214d3a': mezcla(v, BLANCO, .06), '#182c25': o.ti.split(' ').map(Number), '#2d6a4f': m, '#40916c': mezcla(m, BLANCO, .15), '#3a624c': mezcla(m, BLANCO, .1),
-      '#577767': o.tl.split(' ').map(Number), '#74c69d': mezcla(m, BLANCO, .5), '#95d5b2': mezcla(m, BLANCO, .6), '#b7e4c7': mezcla(m, BLANCO, .72), '#b7d8c2': mezcla(m, BLANCO, .72), '#bfd3c5': mezcla(m, BLANCO, .75), '#d8f3dc': mezcla(m, BLANCO, .85),
-      '#e7f0ea': mezcla(m, BLANCO, .9), '#eef4f0': mezcla(m, BLANCO, .94), '#f0f6f2': mezcla(m, BLANCO, .95) }, r = {}
-    for (var k in colores) { var c = String(colores[k]).toLowerCase(); r[k] = M[c] ? hex(M[c]) : colores[k] }
+    if (!colores) return colores
+    var o = derivar(tema), v = num(o.tv), m = num(o.tm), th = num(o.th), al = o.li === '.06' ? BLANCO : NEGRO, r = {}
+    var fondo = function (c) { return hasta(c, al, function (x) { return contraste(x, th) >= 4.5 }) }
+    var FONDO = { '#1b4332': v, '#214d3a': fondo(mezcla(v, BLANCO, .06)), '#2d6a4f': m, '#40916c': fondo(mezcla(m, BLANCO, .15)), '#3a624c': fondo(mezcla(m, BLANCO, .1)) }
+    var LETRA = { '#1b4332': num(o.tvt), '#182c25': num(o.ti), '#2d6a4f': num(o.tmt), '#40916c': num(o.tmt), '#577767': num(o.tl), '#ffffff': th, '#d8f3dc': th, '#b7d8c2': th }
+    var OTRO = { '#74c69d': .5, '#95d5b2': .6, '#b7e4c7': .72, '#bfd3c5': .75, '#d8f3dc': .85, '#e7f0ea': .9, '#eef4f0': .94, '#f0f6f2': .95 }
+    for (var k in colores) {
+      var c = String(colores[k]).toLowerCase(), letra = /(Text|Title|Icon)$|^text|^iconColor/.test(k), x = letra ? LETRA[c] : FONDO[c] || (OTRO[c] && mezcla(m, BLANCO, OTRO[c]))
+      r[k] = x ? hex(x) : colores[k]
+    }
     return r
   }
   var prueba = null

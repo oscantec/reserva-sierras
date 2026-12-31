@@ -1,8 +1,8 @@
 .house3d { position: fixed; inset: 0; z-index: 56; display: flex; flex-direction: column; color: rgb(var(--ti));
-  background: radial-gradient(120% 80% at 50% 30%, #f6f2ea 0%, #e6e0d2 100%); animation: galeriaFade .25s ease-out; }
+  background: radial-gradient(120% 80% at 50% 30%, rgb(var(--tgl)) 0%, rgb(var(--tgd)) 100%); animation: galeriaFade .25s ease-out; }
 .house3d--loading { align-items: center; justify-content: center; font-size: 1rem; color: rgb(var(--tl)); }
 .house3d__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px 18px 6px; }
-.house3d__eyebrow { margin: 0; font-size: .8rem; font-weight: 600; color: rgb(var(--tad)); }
+.house3d__eyebrow { margin: 0; font-size: .8rem; font-weight: 600; color: rgb(var(--tdt)); }
 .house3d__title { margin: 4px 0 0; font-size: clamp(1.4rem, 5vw, 2rem); line-height: 1.05; font-weight: 300; font-stretch: 125%; letter-spacing: -.02em; }
 .house3d .galeria-viewer__btn { background: rgb(var(--tv)); color: rgb(var(--th)); }
 .house3d__canvas { position: relative; flex: 1; min-height: 0; touch-action: none; }
@@ -14,8 +14,8 @@
 .house3d__bottom { padding: 10px 18px calc(14px + env(safe-area-inset-bottom)); min-height: 76px; }
 .house3d__hint { margin: 12px 0 0; text-align: center; font-size: .85rem; color: rgb(var(--tl)); }
 .house3d__picked { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 16px; background: rgb(var(--tv)); color: rgb(var(--th)); }
-.house3d__picked-name { margin: 0; font-size: 1.1rem; font-weight: 600; color: #fff; }
-.house3d__picked-floor { margin: 2px 0 0; font-size: .8rem; color: rgb(var(--th) / .7); }
+.house3d__picked-name { margin: 0; font-size: 1.1rem; font-weight: 600; color: rgb(var(--th)); }
+.house3d__picked-floor { margin: 2px 0 0; font-size: .8rem; color: rgb(var(--th) / max(.7, var(--am))); }
 .house3d__photos { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 999px; background: rgb(var(--ta)); color: rgb(var(--ts)); font-weight: 600; font-size: .9rem; }
 .house3d button:focus-visible { outline: 2px solid rgb(var(--ta)); outline-offset: 2px; }
 @media (max-width: 639px) { .house3d__label { padding: 3px 7px; font-size: .66rem; } }
@@ -23,7 +23,7 @@
 .house3d__step { max-width: 640px; margin: 0 auto; padding: 14px 16px; border-radius: 16px; background: rgb(var(--tv)); color: rgb(var(--th)); }
 .house3d__step-main { display: flex; gap: 14px; align-items: flex-start; }
 .house3d__step-text { flex: 1; min-width: 0; min-height: 96px; }
-.house3d__step .is-warn { color: #ffb38a; }
+.house3d__step .is-warn { color: rgb(var(--tb)); }
 .house3d__step .is-warn .material-symbols-outlined { margin-right: 6px; font-size: 1.2rem; vertical-align: -4px; }
 .house3d__step-photo { position: relative; flex: 0 0 104px; height: 104px; overflow: hidden; border-radius: 12px; }
 .house3d__step-photo img { width: 100%; height: 100%; object-fit: cover; }
@@ -32,21 +32,21 @@
 .house3d__zoom img { max-width: 100%; max-height: 100%; border-radius: 12px; object-fit: contain; }
 .house3d__zoom .galeria-viewer__btn { position: absolute; top: 16px; right: 18px; }
 .house3d__step-count { margin: 0 0 2px; font-size: .8rem; font-weight: 600; color: rgb(var(--tb)); }
-.house3d__step-body { margin: 6px 0 0; font-size: .92rem; line-height: 1.45; color: rgb(var(--th) / .86); }
+.house3d__step-body { margin: 6px 0 0; font-size: .92rem; line-height: 1.45; color: rgb(var(--th) / max(.86, var(--am))); }
 .house3d__step-nav { display: flex; gap: 10px; margin-top: 12px; }
 .house3d__step-nav button { flex: 1; min-height: 44px; border-radius: 999px; border: 1px solid rgb(var(--th) / .35); font-weight: 600; font-size: .92rem; color: rgb(var(--th)); }
 .house3d__step-nav button:disabled { opacity: .35; }
 .house3d__step-nav .is-main { border-color: rgb(var(--ta)); background: rgb(var(--ta)); color: rgb(var(--ts)); }
 .house3d__step-facts { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
-.house3d__step-facts li { padding: 4px 10px; border-radius: 999px; background: rgb(var(--ta) / .18); color: #ffd3a8; font-size: .8rem; font-weight: 600; }
+.house3d__step-facts li { padding: 4px 10px; border-radius: 999px; background: rgb(var(--ta) / .18); color: rgb(var(--th)); font-size: .8rem; font-weight: 600; }
 .house3d__step-link { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin-top: 12px; border-radius: 999px; background: rgb(var(--th)); color: rgb(var(--tv)); font-weight: 600; font-size: .95rem; }
 .house3d__step-link:focus-visible { outline: 2px solid rgb(var(--ta)); outline-offset: 2px; }
 .house3d__zoombtns { position: absolute; right: 12px; bottom: 12px; display: grid; gap: 8px; }
 .house3d__zoombtns button { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: rgba(255, 255, 255, .92); color: rgb(var(--ti)); box-shadow: 0 2px 8px rgb(var(--ti) / .2); }
 .house3d--embedded { position: relative; inset: auto; z-index: auto; height: calc(100svh - 76px); min-height: 640px; max-height: 980px; animation: none; background: transparent; }
-.house3d--embedded .house3d__eyebrow { color: rgb(var(--tad)); }
+.house3d--embedded .house3d__eyebrow { color: rgb(var(--tdt)); }
 .house3d--embedded .house3d__top, .house3d--embedded .house3d__floors { width: min(1280px, 100% - 12px); margin-inline: auto; }
-.guide-page .house3d--embedded .house3d__title { color: rgb(var(--tv)); }
+.guide-page .house3d--embedded .house3d__title { color: rgb(var(--tvt)); }
 .house3d--embedded .house3d__zoom { position: fixed; z-index: 60; }
 @media (max-width: 900px) { .house3d--embedded { height: calc(100svh - 64px); } }
 .house3d--embedded .house3d__canvas { touch-action: pan-y; }
@@ -55,7 +55,7 @@
 .house3d--home { height: auto; min-height: 0; max-height: none; color: rgb(var(--th)); }
 .house3d--home .house3d__canvas { flex: none; height: clamp(420px, 72svh, 760px); overflow: hidden; border: 1px solid rgb(var(--th) / .14); border-radius: 22px; background: #d3e6ee; }
 .house3d--home .house3d__bottom { min-height: 92px; padding: 16px 0 0; }
-.house3d--home .house3d__hint { text-align: left; font-size: .95rem; color: rgb(var(--th) / .7); }
+.house3d--home .house3d__hint { text-align: left; font-size: .95rem; color: rgb(var(--th) / max(.7, var(--am))); }
 .house3d--home .house3d__picked { padding: 14px 20px; border: 1px solid rgb(var(--th) / .14); background: rgb(var(--th) / .07); }
 @media (max-width: 720px) { .house3d--home .house3d__canvas { height: 62svh; min-height: 380px; } }
 /* Vistas: una sola barra, cada una con su dibujo */
@@ -82,12 +82,12 @@
 .house3d--full .house3d__canvas { position: absolute; inset: 0; z-index: 0; }
 .house3d--full .house3d__top { order: -2; align-items: center; pointer-events: none; }
 .house3d--full .house3d__top button { pointer-events: auto; }
-.house3d--full .house3d__top > div { padding: 10px 20px 12px; border-radius: 18px; background: rgb(var(--th) / .94); }
+.house3d--full .house3d__top > div { padding: 10px 20px 12px; border-radius: 18px; background: rgb(var(--tgl) / .94); }
 .house3d--full .house3d__eyebrow { display: none; }
 .house3d--full .house3d__title { margin: 0; font-size: 1.15rem; }
-.house3d--full .house3d__floors { order: -1; background: rgb(var(--th) / .94); box-shadow: 0 6px 24px rgb(var(--tn) / .16); }
+.house3d--full .house3d__floors { order: -1; background: rgb(var(--tgl) / .94); box-shadow: 0 6px 24px rgb(var(--tn) / .16); }
 .house3d--full .house3d__bottom { width: min(560px, 100%); min-height: 0; margin: auto auto 0; }
-.house3d--full .house3d__hint { margin: 0; padding: 12px 18px; border-radius: 16px; background: rgb(var(--th) / .94); }
+.house3d--full .house3d__hint { margin: 0; padding: 12px 18px; border-radius: 16px; background: rgb(var(--tgl) / .94); }
 .house3d--full .house3d__zoombtns { bottom: calc(104px + env(safe-area-inset-bottom)); }
 @media (min-width: 900px) { .house3d--full .house3d__floors { position: absolute; top: 10px; left: 0; right: 0; } .house3d--full .house3d__zoombtns { bottom: 24px; right: 24px; } }
 @media (prefers-reduced-motion: reduce) { .house3d__veil { transition: none; } }

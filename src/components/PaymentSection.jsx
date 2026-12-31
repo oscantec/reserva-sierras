@@ -180,7 +180,7 @@ export default function PaymentSection() {
 
                 {/* Payment Method Selector - Grid Layout */}
                 <div className="max-w-2xl mx-auto">
-                    <p className="text-xs font-semibold uppercase tracking-[0.18em] mb-3 text-center" style={{ color: 'rgb(var(--tad))' }}>Método de Pago</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.18em] mb-3 text-center" style={{ color: 'rgb(var(--tdt))' }}>Método de Pago</p>
                     <div className="grid grid-cols-3 gap-3">
                         {paymentMethods.map((method) => (
                             <button

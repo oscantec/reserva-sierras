@@ -2,12 +2,12 @@ import React, { useEffect, useRef, useState } from 'react'
 
 // Los tres colores del sitio, con la página de verdad al lado para verlos en vivo
 const TRES = [
-    ['verde', 'Color oscuro', 'Hoy es el verde. Menú, fondos, filtro de la foto y pie de página.'],
-    ['gris', 'Color claro', 'Hoy es el gris. Fondo de las secciones claras y de las otras páginas.'],
-    ['naranja', 'Color de los botones', 'Hoy es el naranja. Botones, íconos y detalles.'],
+    ['verde', 'Color principal', 'Menú, fondos, filtro de la foto y pie de página.'],
+    ['gris', 'Color claro', 'Fondo de las secciones claras y de las otras páginas.'],
+    ['naranja', 'Color de los botones', 'Botones, íconos y detalles.'],
 ]
 const IDEAS = [
-    ['Los de hoy', '#16291f', '#e6ebe3', '#f0913a'], ['Noche y arena', '#14253a', '#f3eee5', '#e0a458'], ['Azul piscina', '#0d3b47', '#eef4f4', '#f2b134'],
+    ['Los originales', '#16291f', '#f7f7f7', '#f0913a'], ['Noche y arena', '#14253a', '#f3eee5', '#e0a458'], ['Azul piscina', '#0d3b47', '#eef4f4', '#f2b134'],
     ['Oliva y miel', '#33391f', '#f4f1e6', '#d9a22b'], ['Tierra y teja', '#3b241b', '#f6efe7', '#c95f36'], ['Grafito y turquesa', '#23272b', '#f3f4f4', '#22a39a'],
     ['Vino y crema', '#3f1626', '#f7f0ea', '#d98e73'], ['Negro y dorado', '#17171a', '#f5f3ee', '#c9a24a'],
 ]
@@ -53,7 +53,7 @@ export default function EditorColores({ tema, onChange, paginas = PAGINAS }) {
 `}</style>
             <div className="ec-panel">
                 <h3>Los tres colores del sitio</h3>
-                <p>Cámbielos y mire el resultado en la página. Nada cambia para los visitantes hasta que toque Guardar.</p>
+                <p>Cámbielos y mire el resultado en la página. Nada cambia para los visitantes hasta que toque Guardar. Las letras pasan solas a blanco o negro para que siempre se lean.</p>
                 {TRES.map(([k, titulo, nota]) => (
                     <div className="ec-color" key={k}>
                         <input id={`ec-${k}`} type="color" value={valor[k]} onChange={e => pon(k, e.target.value)} />
@@ -61,7 +61,7 @@ export default function EditorColores({ tema, onChange, paginas = PAGINAS }) {
                         <div>
                             <p style={{ marginTop: 0 }}>{nota}</p>
                             <Codigo id={`ec-codigo-${k}`} titulo={titulo} valor={valor[k]} onChange={v => pon(k, v)} />
-                            {real[k] !== valor[k] && <p className="ec-nota">{k === 'verde' ? 'Lo oscurecí un poco para que las letras claras se lean.' : 'Lo aclaré un poco para que las letras oscuras se lean.'}</p>}
+                            {real[k] !== valor[k] && <p className="ec-nota">Lo aclaré un poco para que las letras oscuras se lean.</p>}
                         </div>
                     </div>
                 ))}

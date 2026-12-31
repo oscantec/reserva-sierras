@@ -116,21 +116,21 @@ export default function ZonasHumedasSection() {
                                         <p className="text-sm" style={{ color: 'rgb(var(--tl))' }}>{zona.subtitle}</p>
                                     </div>
                                 </div>
-                                <span className={`text-xs font-semibold px-3 py-1 rounded-full ${zona.badgeColor}`} style={{ color: 'rgb(var(--tad))' }}>
+                                <span className={`text-xs font-semibold px-3 py-1 rounded-full ${zona.badgeColor}`} style={{ color: 'rgb(var(--tdt))' }}>
                                     {zona.badge}
                                 </span>
                             </div>
 
                             {/* Rules List */}
                             <div className="space-y-3">
-                                <p className="text-xs font-semibold uppercase tracking-[0.18em] mb-3" style={{ color: 'rgb(var(--tad))' }}>Normas de uso</p>
+                                <p className="text-xs font-semibold uppercase tracking-[0.18em] mb-3" style={{ color: 'rgb(var(--tdt))' }}>Normas de uso</p>
                                 {zona.rules.map((rule, index) => (
                                     <div
                                         key={index}
                                         className="flex items-start gap-3 p-3 rounded-premium hairline"
                                         style={{ background: '#f3f3f3', borderColor: 'rgb(var(--ti) / .08)' }}
                                     >
-                                        <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: '#fde6cf', color: 'rgb(var(--tad))' }}>
+                                        <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: 'rgb(var(--tap))', color: 'rgb(var(--tdt))' }}>
                                             <span className="material-symbols-outlined text-lg">{rule.icon}</span>
                                         </div>
                                         <p className="text-sm leading-relaxed pt-1" style={{ color: 'rgb(var(--ti))' }}>{rule.text}</p>
@@ -146,7 +146,7 @@ export default function ZonasHumedasSection() {
                     className="wellness-notice mt-6 rounded-premium p-4 flex items-start gap-3 hairline"
                     style={{ background: '#f3f3f3', borderColor: 'rgb(var(--ti) / .08)' }}
                 >
-                    <span className="material-symbols-outlined mt-0.5" style={{ color: 'rgb(var(--tad))' }}>info</span>
+                    <span className="material-symbols-outlined mt-0.5" style={{ color: 'rgb(var(--tdt))' }}>info</span>
                     <p className="text-sm" style={{ color: 'rgb(var(--ti))' }}>
                         {content.bottomMessage.split('uso exclusivo').map((part, i) =>
                             i === 0 ? part : <><strong key={i}>uso exclusivo</strong>{part}</>

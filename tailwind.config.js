@@ -104,20 +104,22 @@ export default {
                 // === PREMIUM DESIGN SYSTEM (lujo natural editorial) ===
                 // Paleta única de verdes compartida por todas las páginas.
                 premium: {
-                    forest: "#16291f",
-                    pine: "#2f4a38",
-                    sage: "#55645a",
+                    forest: "rgb(var(--tv) / <alpha-value>)",
+                    pine: "rgb(var(--tm) / <alpha-value>)",
+                    sage: "rgb(var(--tl) / <alpha-value>)",
                     cream: "#e7e7e7",
                     sand: "#dadada",
-                    gold: "#d9761f",
+                    gold: "rgb(var(--tad) / <alpha-value>)",
                     "gold-light": "#fde6cf",
-                    ink: "#15201a",
+                    ink: "rgb(var(--ti) / <alpha-value>)",
                     mist: "#f3f3f3",
-                    mango: "#f0913a",
-                    night: "#0f1d16",
-                    bone: "#efe8dc",
+                    mango: "rgb(var(--ta) / <alpha-value>)",
+                    night: "rgb(var(--tn) / <alpha-value>)",
+                    bone: "rgb(var(--th) / <alpha-value>)",
                 },
             },
+            // Las mismas, cuando son letra: siempre legibles sobre fondo claro
+            textColor: { premium: { forest: "rgb(var(--tvt) / <alpha-value>)", pine: "rgb(var(--tmt) / <alpha-value>)", gold: "rgb(var(--tdt) / <alpha-value>)" } },
             fontFamily: {
                 // Tipografía configurable desde Admin Panel -> Tipografía
                 "display": ["var(--font-display)", "sans-serif"],
