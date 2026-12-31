@@ -15,324 +15,41 @@ jobs:
           node-version: 22
       - run: |
           set -e
-          cat > /tmp/p.diff <<'FIN_DEL_CAMBIO'
-          diff --git a/src/diseno/Flujo.jsx b/src/diseno/Flujo.jsx
-          new file mode 100644
-          index 0000000..f005922
-          --- /dev/null
-          +++ b/src/diseno/Flujo.jsx
-          @@ -0,0 +1,105 @@
-          +import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-          +
-          +// Flujo por meses: cada proyecto es una barra. Los valores salen siempre del presupuesto; aquí se guarda el mes, la duración, los aportes y lo que cada obra costó de verdad (real), que manda sobre lo proyectado
-          +const CORTO = { 'via-parqueo': 'Vía y parqueo', 'arreglo-casa-grietas': 'Arreglo casa: grietas', 'traslado-cubierta': 'Techo de los carros', 'cabana-488x366': 'Cabaña', 'terraza-610x244': 'Terraza', 'lindero-teja': 'Lindero', 'pergola-420x500': 'Pérgola', 'portada-parqueadero': 'Portada', 'piscina-295x630': 'Piscina', 'empalme-3-geocelda': 'Vía pública: empalme', 'empalme-4-huella': 'Vía pública: rampa', 'via-publica-182m': 'Vía pública completa' }
-          +const ORDEN = Object.keys(CORTO), CABANA = 'cabana-488x366', LIC = ':licencia', MES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'], LARGO = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
-          +const DATOS = [['ini', 'Aporte propio inicial', 25e6, 'una sola vez'], ['casa', 'Aporte casa', 35e5, 'libre al mes'], ['cabana', 'Aporte cabaña', 15e5, 'libre al mes, desde que se alquile']]
-          +const VACIO = { N: 12, d: Object.fromEntries(DATOS.map(x => [x[0], x[2]])), p: {}, de: '' }
-          +const pes = (v) => Math.round(v).toLocaleString('es-CO'), mi = (v) => (Math.round(v / 1e5) / 10 || 0).toLocaleString('es-CO'), mm = (v) => { const a = Math.abs(v); return (v < 0 ? '-$' : '$') + (a < 1e6 ? pes(Math.round(a / 1000) * 1000) : mi(a) + ' millones') }, num = (t) => +String(t).replace(/\D/g, '') || 0
-          +const mesDe = (k) => LARGO[(k - 1) % 12] + (k > 12 ? ' de 2028' : ''), corto = (k) => (k ? MES[(k - 1) % 12] : 'Hoy'), may = (t) => t[0].toUpperCase() + t.slice(1), copia = (o) => JSON.parse(JSON.stringify(o)), firma = (o) => JSON.stringify([o.N, o.d, Object.keys(o.p).sort().map(k => [k, o.p[k].m, o.p[k].n])])
-          +
-          +// Lo que se puede poner en el calendario. La licencia sale aparte, porque va antes que la obra
-          +function barras(todos) {
-          +    const l = todos.flatMap(({ p, c }) => { const nombre = CORTO[p.id] || p.nombre || 'Sin nombre', lic = c.mat.filter(r => r.cap === 'Licencia').reduce((s, r) => s + (+r.cantidad || 0) * (+r.precio || 0), 0) * (1 + (+p.imprevistos || 0) / 100)
-          +        const obra = { id: p.id, de: p.id, nombre, v: c.total - lic }; return lic > 0 ? [{ id: p.id + LIC, de: p.id, nombre: 'Licencia: ' + nombre.toLowerCase(), v: lic }, obra] : [obra] })
-          +    const lugar = (b) => { const i = ORDEN.indexOf(b.de); return b.id.endsWith(LIC) ? -1 : i < 0 ? 99 : i }
-          +    return l.map((b, i) => [b, i]).sort((a, b) => lugar(a[0]) - lugar(b[0]) || a[1] - b[1]).map(x => x[0])
-          +}
-          +// Un proyecto que todavía no tiene mes queda después del último
-          +function situar(l, plan) { const fin = Math.max(0, ...l.filter(b => plan.p[b.id]).map(b => plan.p[b.id].m + plan.p[b.id].n - 1)); let k = fin
-          +    return l.map(b => { const q = plan.p[b.id]; if (!q) { k = Math.min(plan.N, k + 1); return { ...b, m: k, n: 1, nuevo: true } } const m = Math.min(q.m, plan.N); return { ...b, m, n: Math.min(q.n, plan.N + 1 - m) } }) }
-          +function correr(l, plan) { const cab = l.find(b => b.id === CABANA), desde = cab ? cab.m + cab.n : 999, d = plan.d, r = []; let c = d.ini
-          +    for (let k = 1; k <= plan.N; k++) { const a = k >= desde, i = d.casa + (a ? d.cabana : 0), o = l.reduce((s, b) => s + (k >= b.m && k < b.m + b.n ? b.v / b.n : 0), 0); c += i - o; r.push({ k, i, o, c }) }
-          +    return { r, desde } }
-          +
-          +function Diagrama({ r, ini, N }) {
-          +    const ref = useRef(null), [W, setW] = useState(0)
-          +    useLayoutEffect(() => { const mide = () => setW(ref.current?.clientWidth || 0), ro = new ResizeObserver(mide); mide(); ro.observe(ref.current); return () => ro.disconnect() }, [])
-          +    const x0 = W > 700 ? 372 : 0, cw = (W - x0) / (N + 1), X = (k) => x0 + (k + 0.5) * cw, D = [{ k: 0, i: ini, o: 0, c: ini }, ...r]
-          +    const e = Math.min(86 / Math.max(1, ...D.map(x => x.i)), 118 / Math.max(1, ...D.map(x => x.o))), Y = 112, hi = Math.max(1, ...D.map(x => x.c)), lo = Math.min(0, ...D.map(x => x.c)), s = 108 / (hi - lo), B = Y + 100 + Math.max(...D.map(x => x.o)) * e, Z = B + hi * s, alto = B + 108 + 24, w = Math.min(34, cw * 0.66), f = cw < 34 ? 11 : 13
-          +    return <svg ref={ref} className="vf-svg" style={{ height: alto }} role="img" aria-label={'Flujo mes a mes, en millones. ' + D.map(d => `${corto(d.k)}: entra ${mi(d.i)}, obra ${mi(d.o)}, queda ${mi(d.c)}`).join('; ')}>{W > 0 && <>
-          +        <path d={`M${x0} ${Y}H${W}M${x0} ${Z}H${W}`} stroke="rgb(var(--ti))" strokeWidth="1.3" />
-          +        {x0 > 0 ? [['Entra', 66], ['Sale en obra', Y + 54], ['Queda en caja', B + 60]].map(([t, y]) => <text key={t} x="0" y={y} textAnchor="start" fontSize="14">{t}</text>) : <><text x={cw * 1.3} y="13" textAnchor="start" fontSize="13">Verde entra, naranja sale</text><text x="0" y={B - 26} textAnchor="start" fontSize="13">Queda en caja</text></>}
-          +        {D.map(d => { const x = X(d.k), u = Y - Math.max(8, d.i * e), b = Y + 21, z = b + Math.max(12, d.o * e), v = Math.abs(d.c) * s; return <g key={d.k} fontSize={f} textAnchor="middle">
-          +            <path d={`M${x} ${Y}V${u + 5}`} stroke="rgb(var(--tv))" strokeWidth="3" /><path d={`M${x - 6} ${u + 8}L${x} ${u - 2}L${x + 6} ${u + 8}Z`} fill="rgb(var(--tv))" /><text x={x} y={u - 7}>{mi(d.i)}</text><text x={x} y={Y + 16} fill="rgb(var(--tl))">{corto(d.k)}</text>
-          +            {d.o > 0 && <><path d={`M${x} ${b + 1}V${z - 6}`} stroke="rgb(var(--ta))" strokeWidth="3" /><path d={`M${x - 6} ${z - 8}L${x} ${z + 2}L${x + 6} ${z - 8}Z`} fill="rgb(var(--ta))" /><text x={x} y={z + 17}>{mi(d.o)}</text></>}
-          +            <rect x={x - w / 2} y={d.c < 0 ? Z : Z - v} width={w} height={Math.max(2, v)} fill={d.c < 0 ? 'var(--color-error-text)' : 'rgb(var(--tm))'} /><text x={x} y={d.c < 0 ? Z + v + 15 : Z - v - 6} fill={d.c < 0 ? 'var(--color-error-text)' : 'rgb(var(--ti))'}>{mi(d.c)}</text></g> })}</>}</svg>
-          +}
-          +
-          +export default function Flujo({ todos, cuenta, marcar, marcas, aplicar, ajustes, proyectos, verDetalle, rampas }) {
-          +    const [doc, setDoc] = useState(null), [estado, setEstado] = useState('ok'), [hist, setHist] = useState([]), [mueve, setMueve] = useState(null), [nombrar, setNombrar] = useState(null), [borrar, setBorrar] = useState(false), [nuevo, setNuevo] = useState(null), [campo, setCampo] = useState(null)
-          +    const vivo = useRef(null), timer = useRef(0), enviando = useRef(0), arr = useRef(null)
-          +    const mandar = () => { clearTimeout(timer.current); timer.current = 0; const d = vivo.current; if (!d) return; enviando.current++; ajustes.save({ id: 'flujo', ...d }).then(() => { enviando.current--; if (!timer.current) setEstado('ok') }, () => { enviando.current--; setEstado('error') }) }
-          +    useEffect(() => { const stop = ajustes.watch(l => { if (timer.current || enviando.current || arr.current) return; const { id, ...f } = l.find(r => r.id === 'flujo') || {}; const d = { actual: { ...VACIO, ...f.actual, d: { ...VACIO.d, ...f.actual?.d } }, opciones: f.opciones || [], real: f.real || {} }; vivo.current = d; setDoc(d) }, () => setEstado('error')); return () => { if (timer.current) mandar(); stop?.() } }, [ajustes]) // eslint-disable-line
-          +    const poner = (d, ya) => { vivo.current = d; setDoc(d); setEstado('saving'); clearTimeout(timer.current); if (ya) mandar(); else timer.current = setTimeout(mandar, 600) }
-          +    const plan = doc?.actual, visibles = useMemo(() => todos.filter(x => !rampas.includes(x.p.id) || cuenta(x)), [todos, cuenta, rampas])
-          +    const real = doc?.real, todas = useMemo(() => plan ? situar(barras(visibles), plan).map(b => ({ ...b, pro: b.v, v: real[b.id] ?? b.v, hecho: real[b.id] != null })) : [], [visibles, plan, real])
-          +    if (!plan) return <p className="vp-aviso">{estado === 'error' ? 'No se pudo abrir el flujo. Revisa la conexión y vuelve a cargar la página.' : 'Abriendo el flujo…'}</p>
-          +
-          +    const si = new Set(visibles.filter(cuenta).map(x => x.p.id)), l = todas.filter(b => si.has(b.de)), { r, desde } = correr(l, plan), N = plan.N, col = 100 / (N + 1)
-          +    const recordar = (antes = plan) => setHist(h => [...h.slice(-49), copia(antes)])
-          +    const cambiar = (parte, sinHist) => { if (!sinHist) recordar(); poner({ ...vivo.current, actual: { ...vivo.current.actual, ...parte } }) }
-          +    // al mover una barra se fijan también las que estaban sin mes, para que no brinquen
-          +    const fijar = (id, m, n) => { n = Math.max(1, Math.min(N, n)); m = Math.max(1, Math.min(N + 1 - n, m)); return { p: { ...Object.fromEntries(todas.map(b => [b.id, { m: b.m, n: b.n }])), ...vivo.current.actual.p, [id]: { m, n } } } }
-          +    const ponerReal = (id, t) => { const x = { ...vivo.current.real }; if (/\d/.test(t)) x[id] = num(t); else delete x[id]; poner({ ...vivo.current, real: x }) }
-          +    const mover = (b, m, n) => cambiar(fijar(b.id, m, n))
-          +    const baja = (e, b) => { if (e.button) return; e.preventDefault(); e.currentTarget.focus({ preventScroll: true }); e.currentTarget.setPointerCapture(e.pointerId); arr.current = { x: e.clientX, m: b.m, n: b.n, id: b.id, largo: e.target.tagName === 'I', w: e.currentTarget.parentNode.clientWidth / (N + 1), antes: copia(plan) }; setMueve(b.id) }
-          +    const arrastra = (e) => { const a = arr.current; if (!a) return; const k = Math.round((e.clientX - a.x) / a.w), v = a.largo ? fijar(a.id, a.m, Math.min(N + 1 - a.m, a.n + k)) : fijar(a.id, a.m + k, a.n); if (JSON.stringify(v.p[a.id]) !== JSON.stringify(vivo.current.actual.p[a.id])) { a.si = 1; vivo.current = { ...vivo.current, actual: { ...vivo.current.actual, ...v } }; setDoc(vivo.current) } }
-          +    const suelta = () => { const a = arr.current; if (!a) return; arr.current = null; setMueve(null); if (a.si) { recordar(a.antes); poner(vivo.current) } }
-          +    const tecla = (e, b) => { const k = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!k) return; e.preventDefault(); if (e.shiftKey) mover(b, b.m, Math.min(N + 1 - b.m, b.n + k)); else mover(b, b.m + k, b.n) }
-          +
-          +    const op = doc.opciones.find(o => o.id === plan.de), igual = op && firma(op.plan) === firma(plan) && [...(op.fuera || [])].sort().join() === [...marcas.fuera].sort().join() && (op.rampa || '') === marcas.rampa
-          +    const pack = () => ({ plan: { ...copia(plan), p: fijar('', 1, 1).p }, fuera: marcas.fuera, rampa: marcas.rampa, cuando: new Date().toISOString() })
-          +    const limpio = (o) => { delete o.plan.p['']; return o }
-          +    const guardarNueva = (e) => { e.preventDefault(); const nombre = nombrar.trim(); if (!nombre) return; const id = 'o' + Date.now().toString(36), o = limpio({ id, nombre, ...pack() }); poner({ ...doc, actual: { ...o.plan, de: id }, opciones: [...doc.opciones, { ...o, plan: { ...o.plan, de: id } }] }, true); setNombrar(null) }
-          +    const guardarEn = () => { const o = limpio({ id: op.id, nombre: op.nombre, ...pack() }); poner({ ...doc, opciones: doc.opciones.map(q => q.id === op.id ? o : q) }, true) }
-          +    const abrir = (id) => { const o = doc.opciones.find(q => q.id === id); setBorrar(false); if (!o) return; recordar(); aplicar(o.fuera || [], o.rampa || ''); poner({ ...doc, actual: { ...copia(o.plan), de: id } }, true) }
-          +    const agregar = (e) => { e.preventDefault(); const nombre = nuevo.nombre.trim(), v = num(nuevo.v); if (!nombre || !v) return; const id = 'p' + Date.now().toString(36); setEstado('saving')
-          +        proyectos.save({ id, nombre, notas: 'Agregado desde el flujo como valor global.', imprevistos: 0, orden: Date.now(), metrica: [1, 'global'], sobrantes: [], filas: [{ id: 'o00', cap: 'Cubierta y acabados', concepto: nombre + ', valor global', cantidad: '1', unidad: 'global', precio: String(v), detalle: 'Materiales y mano de obra juntos, por separar', origen: 'Valor dado por el dueño', tipo: 'Material' }] }).then(() => { setNuevo(null); setEstado('ok') }, () => setEstado('error')) }
-          +
-          +    const pro = l.reduce((s, b) => s + b.pro, 0), dif = l.reduce((s, b) => s + b.v - b.pro, 0), hechos = l.filter(b => b.hecho).length, fin = Math.max(0, ...l.map(b => b.m + b.n - 1)), low = r.reduce((a, x) => x.c < a.c ? x : a), neg = r.find(x => x.c < 0), ult = r[N - 1], cab = l.find(b => b.id === CABANA), lic = l.find(b => b.id === CABANA + LIC), hueco = cab && lic ? cab.m - (lic.m + lic.n - 1) : 9
-          +    return <div className="vf">
-          +        <div className="vf-op">
-          +            {doc.opciones.length > 0 && <label>Opción<select id="vf-opcion" value={op ? op.id : ''} onChange={e => abrir(e.target.value)}>{!op && <option value="">Sin guardar</option>}{doc.opciones.map(o => <option key={o.id} value={o.id}>{o.nombre}{o === op && !igual ? ' (con cambios)' : ''}</option>)}</select></label>}
-          +            {op && !igual && <><button type="button" className="is-main" onClick={guardarEn}>Guardar cambios</button><button type="button" onClick={() => abrir(op.id)}>Descartar cambios</button></>}
-          +            {nombrar == null ? <button type="button" onClick={() => setNombrar('')}>Guardar como opción nueva</button> : <form onSubmit={guardarNueva}><input id="vf-nombre" autoFocus aria-label="Nombre de la opción" placeholder="Nombre de la opción" maxLength={60} value={nombrar} onChange={e => setNombrar(e.target.value)} /><button className="is-main" disabled={!nombrar.trim()}>Guardar</button><button type="button" onClick={() => setNombrar(null)}>Cancelar</button></form>}
-          +            <button type="button" disabled={!hist.length} onClick={() => { const h = hist[hist.length - 1]; setHist(hist.slice(0, -1)); poner({ ...doc, actual: h }) }}>Deshacer</button>
-          +            {op && (borrar ? <><button type="button" className="is-mal" onClick={() => { poner({ ...doc, actual: { ...plan, de: '' }, opciones: doc.opciones.filter(q => q.id !== op.id) }, true); setBorrar(false) }}>Sí, borrar esta opción</button><button type="button" onClick={() => setBorrar(false)}>No</button></> : <button type="button" onClick={() => setBorrar(true)}>Borrar opción</button>)}
-          +            <span className={estado === 'error' ? 'is-mal' : ''} role="status">{estado === 'saving' ? 'Guardando…' : estado === 'error' ? 'No se pudo guardar. Revisa la conexión y vuelve a mover algo.' : 'Guardado'}</span>
-          +        </div>
-          +        <div className="vf-datos">{DATOS.map(([k, t, , nota]) => <div key={k}><label htmlFor={'vf-d-' + k}>{t}</label><span>$<input id={'vf-d-' + k} inputMode="numeric" value={campo === k && !plan.d[k] ? '' : pes(plan.d[k])} onFocus={() => { setCampo(k); recordar() }} onBlur={() => setCampo(null)} onChange={e => cambiar({ d: { ...plan.d, [k]: num(e.target.value) } }, true)} /></span><small>{nota}</small></div>)}</div>
-          +        <dl className="vf-kpi"><div><dt>Todo listo</dt><dd>{fin ? may(mesDe(fin)) : 'Sin obras'}</dd></div><div><dt>La cabaña se alquila desde</dt><dd>{!cab ? 'No está incluida' : desde <= N ? may(mesDe(desde)) : 'Después de ' + mesDe(N)}</dd></div><div><dt>Lo más bajo de la caja</dt><dd className={low.c < 0 ? 'is-mal' : ''}>{mm(low.c)}, {mesDe(low.k)}</dd></div><div><dt>Queda en {mesDe(N)}</dt><dd className={ult.c < 0 ? 'is-mal' : ''}>{mm(ult.c)}</dd></div></dl>
-          +        <p className={`vf-aviso${neg || hueco <= 0 ? ' is-mal' : ''}`} role="status">{neg ? `No alcanza: en ${mesDe(neg.k)} la caja queda en ${mm(neg.c)}. Corre o alarga algún proyecto.` : 'La plata alcanza todos los meses.'}{hueco <= 0 ? ' La cabaña quedó antes de tener la licencia.' : hueco < 3 ? ' Ojo: la licencia puede demorarse más de lo que dejaste antes de la cabaña.' : ''}</p>
-          +        {hechos > 0 && <p className="vf-real">Con {hechos === 1 ? 'un valor real' : hechos + ' valores reales'}, las obras cuestan <b>${pes(pro + dif)}</b>{dif ? <>: <b>${pes(Math.abs(dif))} {dif < 0 ? 'menos' : 'más'}</b> que lo proyectado</> : ', igual que lo proyectado'}.</p>}
-          +        <div className="vf-ancho"><div style={{ minWidth: (N + 1) * 25, '--col': col + '%' }}>
-          +            <div className="vf-fila is-meses"><span className="vf-tit"><span>Proyectado</span><span>Real</span></span><div style={{ gridTemplateColumns: `repeat(${N + 1}, 1fr)` }}>{Array.from({ length: N + 1 }, (_, k) => <span key={k}>{corto(k)}</span>)}</div></div>
-          +            {todas.map(b => { const on = si.has(b.de); return <div key={b.id} className={`vf-fila${on ? '' : ' is-fuera'}`}>
-          +                <div className="vf-rot"><input type="checkbox" id={'vf-' + b.id} checked={on} onChange={() => marcar(b.de)} aria-label={`Incluir ${b.nombre}`} /><label htmlFor={'vf-' + b.id}>{b.nombre}{b.nuevo && <em>Nuevo, sin mes</em>}</label>
-          +                    <span className="vf-dur"><button type="button" aria-label={`${b.nombre}, un mes menos`} disabled={!on || b.n < 2} onClick={() => mover(b, b.m, b.n - 1)}>−</button><span>{b.n} {b.n > 1 ? 'meses' : 'mes'}</span><button type="button" aria-label={`${b.nombre}, un mes más`} disabled={!on || b.m + b.n > N} onClick={() => mover(b, b.m, b.n + 1)}>+</button></span>
-          +                    <button type="button" className="vf-val" title="Ver y cambiar el presupuesto" onClick={() => verDetalle(b.de)}>{pes(b.pro)}</button>
-          +                    <input type="text" className={`vf-r${b.hecho ? ' is-si' : ''}`} id={'vf-r-' + b.id} inputMode="numeric" placeholder="Real" aria-label={`Valor real de ${b.nombre}, en pesos`} value={b.hecho ? pes(b.v) : ''} onChange={e => ponerReal(b.id, e.target.value)} /></div>
-          +                <div className="vf-via" onClick={e => { if (on && e.target === e.currentTarget) mover(b, Math.floor((e.clientX - e.currentTarget.getBoundingClientRect().left) / (e.currentTarget.clientWidth / (N + 1))), b.n) }}>
-          +                    {b.id === CABANA && on && desde <= N && <div className="vf-renta" style={{ left: desde * col + '%', width: (N + 1 - desde) * col + '%' }} />}
-          +                    {on && <button type="button" className={`vf-bar${mueve === b.id ? ' is-mueve' : ''}`} style={{ left: `calc(${b.m * col}% + 1px)`, width: `calc(${b.n * col}% - 1px)` }} aria-label={`${b.nombre}: ${mesDe(b.m)}${b.n > 1 ? ' a ' + mesDe(b.m + b.n - 1) : ''}, ${mm(b.v)}`} onPointerDown={e => baja(e, b)} onPointerMove={arrastra} onPointerUp={suelta} onPointerCancel={suelta} onKeyDown={e => tecla(e, b)}>{mi(b.v)}<i /></button>}
-          +                </div></div> })}
-          +            <h3>Lo que entra, lo que sale y lo que queda, en millones</h3>
-          +            <Diagrama r={r} ini={plan.d.ini} N={N} />
-          +        </div></div>
-          +        <div className="vf-op">{nuevo ? <form onSubmit={agregar}><input id="vf-nuevo" autoFocus aria-label="Nombre del proyecto" placeholder="Nombre del proyecto" maxLength={80} value={nuevo.nombre} onChange={e => setNuevo({ ...nuevo, nombre: e.target.value })} /><input id="vf-valor" inputMode="numeric" aria-label="Valor del proyecto, en pesos" placeholder="Valor en pesos" value={nuevo.v} onChange={e => setNuevo({ ...nuevo, v: num(e.target.value) ? pes(num(e.target.value)) : '' })} /><button className="is-main" disabled={!nuevo.nombre.trim() || !num(nuevo.v)}>Agregar</button><button type="button" onClick={() => setNuevo(null)}>Cancelar</button></form>
-          +            : <button type="button" className="is-main" onClick={() => setNuevo({ nombre: '', v: '' })}>Agregar proyecto</button>}
-          +            <label>Hasta<select id="vf-hasta" value={N} onChange={e => cambiar({ N: +e.target.value })}><option value="12">Diciembre de 2027</option><option value="18">Junio de 2028</option><option value="24">Diciembre de 2028</option></select></label></div>
-          +        <p className="vp-fin">Arrastra la barra al mes que quieras, o toca el mes. Para que dure más, estira el borde derecho o usa + y −: el valor se reparte por igual entre los meses. Toca el valor proyectado para ver y cambiar su presupuesto.</p>
-          +        <p className="vp-fin">En Real escribe lo que de verdad costó: el flujo se calcula con ese valor y el presupuesto no cambia. Si lo borras, vuelve el proyectado.</p>
-          +        <p className="vp-fin">Los aportes de la casa y de la cabaña ya van libres de gastos. La cabaña empieza a aportar el mes siguiente de quedar lista. Los valores de las obras salen del presupuesto: si cambias uno, o agregas un proyecto, el flujo se actualiza solo.</p>
-          +    </div>
-          +}
-          diff --git a/src/diseno/Visor.jsx b/src/diseno/Visor.jsx
-          index 6eedc24..cf2788b 100644
-          --- a/src/diseno/Visor.jsx
-          +++ b/src/diseno/Visor.jsx
-          @@ -1,9 +1,10 @@
-          -import { useEffect, useMemo, useState } from 'react'
-          +import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-           import { Link } from 'react-router-dom'
-          +import Flujo from './Flujo'
-           import './visor.css'
-           
-          -// Visor del presupuesto: solo lee. Las cantidades y los precios se cambian en Diseño Nuevo
-          -const GRUPOS = [['Entrada', ['via-parqueo', 'traslado-cubierta', 'portada-parqueadero']], ['Casa', ['piscina-295x630', 'pergola-420x500', 'terraza-610x244']], ['Lote', ['lindero-teja', 'cabana-488x366']]]
-          +// Presupuesto: se marcan los proyectos, se cambian cantidades y precios, y se reparte la obra por meses. Las filas nuevas se agregan en Diseño Nuevo
-          +const GRUPOS = [['Entrada', ['via-parqueo', 'traslado-cubierta', 'portada-parqueadero']], ['Casa', ['piscina-295x630', 'pergola-420x500', 'terraza-610x244', 'arreglo-casa-grietas']], ['Lote', ['lindero-teja', 'cabana-488x366']]]
-           const RAMPA = ['empalme-3-geocelda', 'empalme-4-huella', 'via-publica-182m'] // tres opciones de la misma obra: se cuenta una o ninguna
-           const CAPS = ['Licencia', 'Tierra y base', 'Cimientos y anclajes', 'Estructura', 'Cubierta y acabados', 'Baño, cocina y redes', 'Transporte']
-           const cash = (v) => '$' + Math.round(v).toLocaleString('es-CO'), num = (v) => (+v || 0).toLocaleString('es-CO', { maximumFractionDigits: 2 })
-          @@ -15,28 +16,34 @@ const COLS = [['material', 'Materiales'], ['mano', 'Mano de obra'], ['total', 'T
-           // las tres cifras, siempre en el mismo orden y alineadas en toda la página
-           const Cifras = ({ de }) => COLS.map(([k, t]) => <span key={k} className={`vp-cifra is-${k}`}><small>{t}</small><b>{cash(de(k))}</b></span>)
-           
-          -function Lista({ titulo, filas, children }) {
-          +const Dato = ({ r, k, que, editar }) => <input id={`vp-${k}-${r.id}`} type="number" min="0" step="any" inputMode="decimal" aria-label={`${que}, ${r.concepto}`} value={r[k]} onChange={e => editar(r.id, { [k]: e.target.value })} />
-          +function Lista({ titulo, filas, editar, children }) {
-               return <div className="vp-lista"><h4>{titulo}</h4>
-                   <p className="vp-colsd" aria-hidden="true"><span>Concepto</span><span>Cantidad</span><span>Valor unitario</span><span>Valor</span></p>
-                   {[...CAPS, null].map(cap => { const l = filas.filter(r => cap ? r.cap === cap : !CAPS.includes(r.cap)); return l.length > 0 && <div key={cap || 'otros'}>
-                       <p className="vp-cap"><span>{cap || 'Otros'}</span><b>{cash(suma(l))}</b></p>
-          -            <ul>{l.map(r => <li key={r.id}><div><span>{r.concepto}</span>{(r.detalle || r.origen) && <small>{[r.detalle, r.origen].filter(Boolean).join('. ')}</small>}</div><span className="vp-cant">{num(r.cantidad)} {r.unidad}</span><span className="vp-unit"><i>a </i>{cash(+r.precio || 0)}</span><b>{cash(valor(r))}</b></li>)}</ul></div> })}
-          +            <ul>{l.map(r => <li key={r.id}><div><span>{r.concepto}</span>{(r.detalle || r.origen) && <small>{[r.detalle, r.origen].filter(Boolean).join('. ')}</small>}</div><span className="vp-cant"><Dato r={r} k="cantidad" que="Cantidad" editar={editar} /> {r.unidad}</span><span className="vp-unit"><i>a </i><Dato r={r} k="precio" que="Valor unitario" editar={editar} /></span><b>{cash(valor(r))}</b></li>)}</ul></div> })}
-                   {children}</div>
-           }
-          -function Detalle({ p, c }) {
-          +function Detalle({ p, c, editar }) {
-               return <div className="vp-detalle">
-          -        <Lista titulo="Materiales y transporte" filas={c.mat}>
-          +        <Lista titulo="Materiales y transporte" filas={c.mat} editar={editar}>
-                       <p className="vp-pie"><span>Subtotal</span><b>{cash(c.sub)}</b></p><p className="vp-pie"><span>Imprevistos, {num(p.imprevistos)} %</span><b>{cash(c.imp)}</b></p><p className="vp-pie is-total"><span>Total materiales y transporte</span><b>{cash(c.material)}</b></p>
-                   </Lista>
-          -        <Lista titulo="Mano de obra, aparte" filas={c.mo}><p className="vp-pie is-total"><span>Total mano de obra</span><b>{cash(c.mano)}</b></p></Lista>
-          +        <Lista titulo="Mano de obra, aparte" filas={c.mo} editar={editar}><p className="vp-pie is-total"><span>Total mano de obra</span><b>{cash(c.mano)}</b></p></Lista>
-                   {p.sobrantes?.length > 0 && <p className="vp-nota"><b>Sobra:</b> {p.sobrantes.map(s => `${s.que}, ${s.queda.charAt(0).toLowerCase() + s.queda.slice(1)}`).join('; ')}.</p>}
-                   {p.notas && <p className="vp-nota">{p.notas}</p>}
-               </div>
-           }
-           
-           export default function Visor({ proyectos, ajustes }) {
-          -    const [lista, setLista] = useState(null), [error, setError] = useState(false), [fuera, setFuera] = useState([]), [rampa, setRampa] = useState(''), [abiertos, setAbiertos] = useState([])
-          -    useEffect(() => proyectos.watch(l => { setError(false); setLista(l) }, () => setError(true)), [proyectos])
-          +    const [lista, setLista] = useState(null), [error, setError] = useState(false), [fuera, setFuera] = useState([]), [rampa, setRampa] = useState(''), [abiertos, setAbiertos] = useState([]), [flujo, setFlujo] = useState(false), [estado, setEstado] = useState('ok'), vivos = useRef([]), relojes = useRef({}), enviando = useRef({})
-          +    // lo que se está escribiendo aquí manda sobre lo que llega
-          +    const mandar = useCallback((id) => { if (!relojes.current[id]) return; clearTimeout(relojes.current[id]); delete relojes.current[id]; const p = vivos.current.find(q => q.id === id); if (!p) return; const n = enviando.current; n[id] = (n[id] || 0) + 1; proyectos.save(p).finally(() => { n[id]-- }).then(() => { if (!Object.keys(relojes.current).length) setEstado('ok') }, () => setEstado('error')) }, [proyectos])
-          +    useEffect(() => { const stop = proyectos.watch(l => { setError(false); const n = l.map(p => relojes.current[p.id] || enviando.current[p.id] ? vivos.current.find(q => q.id === p.id) || p : p); vivos.current = n; setLista(n) }, () => setError(true)); return () => { Object.keys(relojes.current).forEach(mandar); stop?.() } }, [proyectos, mandar])
-          +    // al volver a la pestaña trae lo que se haya cambiado en otro lado
-          +    useEffect(() => { const ver = () => { if (document.visibilityState === 'visible') { proyectos.releer?.(); ajustes.releer?.() } else Object.keys(relojes.current).forEach(mandar) }; document.addEventListener('visibilitychange', ver); return () => document.removeEventListener('visibilitychange', ver) }, [proyectos, ajustes, mandar])
-          +    const editar = (id, fila, parte) => { const n = vivos.current.map(p => p.id === id ? { ...p, filas: p.filas.map(r => r.id === fila ? { ...r, ...parte } : r) } : p); vivos.current = n; setLista(n); setEstado('saving'); clearTimeout(relojes.current[id]); relojes.current[id] = setTimeout(() => mandar(id), 700) }
-               useEffect(() => ajustes.watch(l => { const v = l.find(r => r.id === 'visor'); if (v) { setFuera(v.fuera || []); setRampa(v.rampa || '') } }, () => {}), [ajustes])
-               const guardar = (f, r) => { setFuera(f); setRampa(r); ajustes.save({ id: 'visor', fuera: f, rampa: r }).catch(() => {}) }
-           
-          @@ -49,24 +56,27 @@ export default function Visor({ proyectos, ajustes }) {
-               const cuenta = (x) => RAMPA.includes(x.p.id) ? rampa === x.p.id : !fuera.includes(x.p.id), todos = grupos.flatMap(g => g[1]), dentro = todos.filter(cuenta), T = (k) => suma(dentro, x => x.c[k])
-               const marcar = (id) => RAMPA.includes(id) ? guardar(fuera, rampa === id ? '' : id) : guardar(fuera.includes(id) ? fuera.filter(q => q !== id) : [...fuera, id], rampa)
-               const abrir = (id) => setAbiertos(a => a.includes(id) ? a.filter(q => q !== id) : [...a, id]), todosAbiertos = abiertos.length >= todos.length
-          +    const verDetalle = (id) => { setFlujo(false); setAbiertos(a => a.includes(id) ? a : [...a, id]); setTimeout(() => document.getElementById('vp-' + id)?.scrollIntoView({ block: 'start' }), 60) }
-           
-               return <div className="vp">
-                   <section className="vp-total" aria-live="polite">
-                       <p>Total de {dentro.length} {dentro.length === 1 ? 'proyecto' : 'proyectos'}</p><strong>{cash(T('total'))}</strong>
-                       <dl><div><dt>Materiales</dt><dd>{cash(T('material'))}</dd></div><div><dt>Mano de obra</dt><dd>{cash(T('mano'))}</dd></div><div><dt>Días de trabajo</dt><dd>{num(dias(dentro, 'Maestro'))} de maestro y {num(dias(dentro, 'Ayudante'))} de ayudante</dd></div></dl>
-                   </section>
-          -        <div className="vp-barra"><p>Marca lo que quieres sumar. Toca un proyecto para ver sus cantidades y precios.</p>
-          +        <div className="vp-modos" role="group" aria-label="Qué ver"><button type="button" aria-pressed={!flujo} onClick={() => setFlujo(false)}>Presupuesto</button><button type="button" aria-pressed={flujo} onClick={() => setFlujo(true)}>Flujo por meses</button></div>
-          +        {flujo ? <Flujo {...{ todos, cuenta, marcar, ajustes, proyectos, verDetalle }} marcas={{ fuera, rampa }} aplicar={guardar} rampas={RAMPA} /> : <>
-          +        <div className="vp-barra"><p>Marca lo que quieres sumar. Toca un proyecto para ver y cambiar sus cantidades y precios.{estado !== 'ok' && <b role="status">{estado === 'saving' ? ' Guardando…' : ' No se pudo guardar. Revisa la conexión y vuelve a cambiar el dato.'}</b>}</p>
-                       <button type="button" onClick={() => setAbiertos(todosAbiertos ? [] : todos.map(x => x.p.id))}>{todosAbiertos ? 'Cerrar todo' : 'Abrir todo'}</button><button type="button" onClick={() => window.print()}>Imprimir o PDF</button></div>
-                   {grupos.map(([t, l]) => { const si = l.filter(cuenta), via = t === 'Vía pública'; return <section key={t} className="vp-grupo" aria-label={t}>
-                       <header><h2>{t}{via && <small>Son tres opciones de la misma obra: se suma una sola</small>}</h2>{COLS.map(([k, c]) => <span key={k} aria-hidden="true">{c}</span>)}</header>
-          -            <div className="vp-tabla">{l.map(x => { const id = x.p.id, on = cuenta(x), ver = abiertos.includes(id), m = x.p.metrica; return <article key={id} className={on ? '' : 'is-fuera'}>
-          +            <div className="vp-tabla">{l.map(x => { const id = x.p.id, on = cuenta(x), ver = abiertos.includes(id), m = x.p.metrica; return <article key={id} id={'vp-' + id} className={on ? '' : 'is-fuera'}>
-                           <div className="vp-fila"><label><input type="checkbox" checked={on} onChange={() => marcar(id)} aria-label={`Sumar ${x.p.nombre}`} /></label>
-                               <button type="button" aria-expanded={ver} onClick={() => abrir(id)}><span className="vp-nombre">{x.p.nombre}<small>{!on ? 'No se está sumando' : m && +m[0] > 1 ? `${cash(Math.round(x.c.total / m[0] / 1000) * 1000)} por ${m[1]}` : ''}</small></span><Cifras de={k => x.c[k]} /><i aria-hidden="true" /></button></div>
-          -                {ver && <Detalle {...x} />}</article> })}
-          +                {ver && <Detalle {...x} editar={(f, d) => editar(id, f, d)} />}</article> })}
-                           <div className="vp-sub"><span className="vp-nombre">Total {t.toLowerCase()}</span><Cifras de={k => suma(si, x => x.c[k])} /></div></div>
-                   </section> })}
-                   <div className="vp-sub is-general"><span className="vp-nombre">Total general</span><Cifras de={T} /></div>
-                   <p className="vp-fin">Materiales incluye el transporte y los imprevistos.</p>
-          -        <p className="vp-fin">Para cambiar cantidades o precios, entra a <Link to="/admin/diseno-nuevo">Diseño Nuevo</Link>, abajo, en Presupuestos.</p>
-          +        <p className="vp-fin">Para agregar o quitar filas de un proyecto, entra a <Link to="/admin/diseno-nuevo">Diseño Nuevo</Link>, abajo, en Presupuestos.</p></>}
-               </div>
-           }
-          diff --git a/src/diseno/guardar.js b/src/diseno/guardar.js
-          index 1bf2905..74213f4 100644
-          --- a/src/diseno/guardar.js
-          +++ b/src/diseno/guardar.js
-          @@ -33,6 +33,7 @@ export function tablaStore(sb, name) {
-                   where: 'en tu página',
-                   watch(cb, error) { avisos.add(cb); leer().then(l => avisos.has(cb) && cb(l)).catch(e => error?.(e)); return () => avisos.delete(cb) },
-                   save: (p) => queue(p.id, () => { const { id, ...data } = p; return T().upsert({ coleccion: name, id, data, updated_at: new Date().toISOString() }) }),
-          +        releer: () => { if (avisos.size) leer().then(l => avisos.forEach(f => f(l))).catch(() => {}) },
-                   remove: (id) => queue(id, () => T().delete().eq('coleccion', name).eq('id', id)),
-               }
-           }
-          diff --git a/src/diseno/visor.css b/src/diseno/visor.css
-          index 850aed3..f4709f9 100644
-          --- a/src/diseno/visor.css
-          +++ b/src/diseno/visor.css
-          @@ -1,38 +1,65 @@
-          -.vp { max-width: 980px; width: 100%; margin: 0 auto; padding: 12px 16px 56px; color: #15201a; font-family: "Archivo", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
-          +.vp { box-sizing: border-box; max-width: 1012px; width: 100%; margin: 0 auto; padding: 12px 16px 56px; color: rgb(var(--ti)); font-family: var(--font-display); font-variant-numeric: tabular-nums; }
-           .vp *, .vp *::before { box-sizing: border-box; }
-           .vp button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-          -.vp :is(button, a, input):focus-visible { outline: 2px solid #c4661f; outline-offset: 2px; }
-          -.vp-aviso { padding: 48px 0; text-align: center; color: #55645a; }
-          -.vp-total { padding: 24px; border-radius: 22px; background: #16291f; color: #efe8dc; }
-          -.vp-total > p { margin: 0; font-size: .95rem; color: #c9d2c8; } .vp-total > strong { display: block; margin: 2px 0 18px; font-size: clamp(2rem, 8vw, 3.2rem); font-weight: 500; line-height: 1.1; letter-spacing: -.02em; }
-          -.vp-total dl { display: flex; flex-wrap: wrap; gap: 14px 36px; margin: 0; } .vp-total dt { font-size: .85rem; color: #c9d2c8; } .vp-total dd { margin: 2px 0 0; font-weight: 600; }
-          -.vp-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 16px 0 4px; } .vp-barra p { flex: 1 1 260px; margin: 0; font-size: .92rem; color: #55645a; } .vp-barra button { min-height: 44px; padding: 0 16px; border-radius: 12px; background: #dfe7dc; font-weight: 600; }
-          +.vp :is(button, a, input):focus-visible { outline: 2px solid rgb(var(--ta)); outline-offset: 2px; }
-          +.vp-aviso { padding: 48px 0; text-align: center; color: rgb(var(--tl)); }
-          +.vp-total { padding: 24px; border-radius: 22px; background: rgb(var(--tv)); color: rgb(var(--th)); }
-          +.vp-total > p { margin: 0; font-size: .95rem; color: rgb(var(--th) / .8); } .vp-total > strong { display: block; margin: 2px 0 18px; font-size: clamp(2rem, 8vw, 3.2rem); font-weight: 500; line-height: 1.1; letter-spacing: -.02em; }
-          +.vp-total dl { display: flex; flex-wrap: wrap; gap: 14px 36px; margin: 0; } .vp-total dt { font-size: .85rem; color: rgb(var(--th) / .8); } .vp-total dd { margin: 2px 0 0; font-weight: 600; }
-          +.vp-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 16px 0 4px; } .vp-barra p { flex: 1 1 260px; margin: 0; font-size: .92rem; color: rgb(var(--tl)); } .vp-barra button { min-height: 44px; padding: 0 16px; border-radius: 12px; background: rgb(var(--tv) / .09); font-weight: 600; }
-           .vp { --cols: minmax(0, 1fr) 124px 124px 132px 10px }
-          -.vp-grupo { margin-top: 30px; } .vp-grupo > header { display: grid; grid-template-columns: var(--cols); gap: 0 16px; align-items: end; padding: 0 16px 8px 4px; } .vp-grupo h2 { margin: 0; font-size: 1.3rem; font-weight: 600; line-height: 1.2; } .vp-grupo h2 small { display: block; margin-top: 2px; font-size: .85rem; font-weight: 400; color: #55645a; } .vp-grupo > header > span { text-align: right; font-size: .85rem; color: #3f4d44; }
-          -.vp-tabla { border-radius: 16px; background: #fff; overflow: hidden; } .vp article { border-bottom: 1px solid #e3e8e0; }
-          -.vp-fila { display: flex; } .vp-fila label { display: grid; place-items: center; width: 52px; flex: none; cursor: pointer; } .vp-fila input { width: 22px; height: 22px; accent-color: #16291f; cursor: pointer; }
-          -.vp-fila button, .vp-sub { display: grid; grid-template-columns: var(--cols); gap: 4px 16px; align-items: center; padding: 12px 16px 12px 0; text-align: left; } .vp-fila button { flex: 1; min-width: 0; min-height: 68px; } .vp-fila button:hover .vp-nombre { text-decoration: underline; text-decoration-color: #c4661f; text-underline-offset: 3px; }
-          -.vp-nombre { min-width: 0; font-weight: 600; line-height: 1.3; } .vp-nombre small { display: block; margin-top: 2px; font-weight: 400; font-size: .85rem; color: #55645a; } .vp-nombre small:empty { display: none; }
-          -.vp-cifra { text-align: right; white-space: nowrap; } .vp-cifra small { display: none; font-size: .8rem; color: #55645a; } .vp-cifra b { font-weight: 400; } .vp-cifra.is-total b { font-weight: 700; }
-          -.vp-fila i { width: 9px; height: 9px; border: solid #55645a; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); } .vp-fila [aria-expanded="true"] i { transform: translateY(2px) rotate(225deg); }
-          -.vp-sub { padding: 13px 16px 13px 52px; background: #dfe7dc; } .vp-sub .vp-cifra b { font-weight: 600; } .vp-sub .vp-cifra.is-total b { font-weight: 700; }
-          -.vp-sub.is-general { margin-top: 30px; padding-block: 18px; border-radius: 16px; background: #16291f; color: #efe8dc; font-size: 1.08rem; } .vp-sub.is-general small { color: #c9d2c8; }
-          -.vp .is-fuera .vp-fila button :is(b, .vp-nombre) { color: #6b776f; font-weight: 500; }
-          -.vp-detalle { padding: 4px 16px 18px; background: #fbfcfa; border-top: 1px solid #e3e8e0; } .vp-lista h4 { margin: 10px 0 4px; font-size: 1rem; font-weight: 600; }
-          -.vp-lista p { display: flex; justify-content: space-between; gap: 12px; margin: 0; } .vp-cap { padding: 8px 12px; border-radius: 8px; background: #f1f5ef; font-weight: 600; font-size: .92rem; } .vp-pie { padding: 8px 12px; font-size: .95rem; } .vp-pie.is-total { border-radius: 8px; background: #dfe7dc; font-weight: 600; }
-          -.vp-lista ul { list-style: none; margin: 0; padding: 0 12px; } .vp-lista li { display: grid; grid-template-columns: minmax(0, 1fr) 92px 108px 112px; gap: 2px 16px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid #edf0eb; font-size: .95rem; } .vp-lista li:last-child { border-bottom: 0; } .vp-lista li small { display: block; color: #55645a; font-size: .82rem; } .vp-lista :is(.vp-cant, .vp-unit) { text-align: right; white-space: nowrap; } .vp-unit i { display: none; font-style: normal; } .vp-lista p.vp-colsd { display: grid; grid-template-columns: minmax(0, 1fr) 92px 108px 112px; gap: 16px; padding: 4px 12px 6px; font-size: .85rem; color: #3f4d44; } .vp-colsd span + span { text-align: right; } .vp-lista li > b { text-align: right; font-weight: 600; }
-          -.vp-nota { margin: 12px 12px 0; font-size: .88rem; color: #55645a; } .vp-fin { margin: 24px 4px 0; font-size: .92rem; color: #55645a; } .vp-fin a { color: #15201a; text-decoration: underline; text-decoration-color: #c4661f; text-underline-offset: 3px; }
-          +.vp-grupo { margin-top: 30px; } .vp-grupo > header { display: grid; grid-template-columns: var(--cols); gap: 0 16px; align-items: end; padding: 0 16px 8px 4px; } .vp-grupo h2 { margin: 0; font-size: 1.3rem; font-weight: 600; line-height: 1.2; } .vp-grupo h2 small { display: block; margin-top: 2px; font-size: .85rem; font-weight: 400; color: rgb(var(--tl)); } .vp-grupo > header > span { text-align: right; font-size: .85rem; color: rgb(var(--tl)); }
-          +.vp-tabla { border-radius: 16px; background: #fff; overflow: hidden; } .vp article { border-bottom: 1px solid rgb(var(--tv) / .12); }
-          +.vp-fila { display: flex; } .vp-fila label { display: grid; place-items: center; width: 52px; flex: none; cursor: pointer; } .vp-fila input { width: 22px; height: 22px; accent-color: rgb(var(--tv)); cursor: pointer; }
-          +.vp-fila button, .vp-sub { display: grid; grid-template-columns: var(--cols); gap: 4px 16px; align-items: center; padding: 12px 16px 12px 0; text-align: left; } .vp-fila button { flex: 1; min-width: 0; min-height: 68px; } .vp-fila button:hover .vp-nombre { text-decoration: underline; text-decoration-color: rgb(var(--ta)); text-underline-offset: 3px; }
-          +.vp-nombre { min-width: 0; font-weight: 600; line-height: 1.3; } .vp-nombre small { display: block; margin-top: 2px; font-weight: 400; font-size: .85rem; color: rgb(var(--tl)); } .vp-nombre small:empty { display: none; }
-          +.vp-cifra { text-align: right; white-space: nowrap; } .vp-cifra small { display: none; font-size: .8rem; color: rgb(var(--tl)); } .vp-cifra b { font-weight: 400; } .vp-cifra.is-total b { font-weight: 700; }
-          +.vp-fila i { width: 9px; height: 9px; border: solid rgb(var(--tl)); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); } .vp-fila [aria-expanded="true"] i { transform: translateY(2px) rotate(225deg); }
-          +.vp-sub { padding: 13px 16px 13px 52px; background: rgb(var(--tv) / .09); } .vp-sub .vp-cifra b { font-weight: 600; } .vp-sub .vp-cifra.is-total b { font-weight: 700; }
-          +.vp-sub.is-general { margin-top: 30px; padding-block: 18px; border-radius: 16px; background: rgb(var(--tv)); color: rgb(var(--th)); font-size: 1.08rem; } .vp-sub.is-general small { color: rgb(var(--th) / .8); }
-          +.vp .is-fuera .vp-fila button :is(b, .vp-nombre) { color: rgb(var(--tl)); font-weight: 500; }
-          +.vp-detalle { padding: 4px 16px 18px; background: rgb(var(--tv) / .02); border-top: 1px solid rgb(var(--tv) / .12); } .vp-lista h4 { margin: 10px 0 4px; font-size: 1rem; font-weight: 600; }
-          +.vp-lista p { display: flex; justify-content: space-between; gap: 12px; margin: 0; } .vp-cap { padding: 8px 12px; border-radius: 8px; background: rgb(var(--tv) / .05); font-weight: 600; font-size: .92rem; } .vp-pie { padding: 8px 12px; font-size: .95rem; } .vp-pie.is-total { border-radius: 8px; background: rgb(var(--tv) / .09); font-weight: 600; }
-          +.vp-lista ul { list-style: none; margin: 0; padding: 0 12px; } .vp-lista li { display: grid; grid-template-columns: minmax(0, 1fr) 92px 108px 112px; gap: 2px 16px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid rgb(var(--tv) / .09); font-size: .95rem; } .vp-lista li:last-child { border-bottom: 0; } .vp-lista li small { display: block; color: rgb(var(--tl)); font-size: .82rem; } .vp-lista :is(.vp-cant, .vp-unit) { text-align: right; white-space: nowrap; } .vp-unit i { display: none; font-style: normal; } .vp-lista p.vp-colsd { display: grid; grid-template-columns: minmax(0, 1fr) 92px 108px 112px; gap: 16px; padding: 4px 12px 6px; font-size: .85rem; color: rgb(var(--tl)); } .vp-colsd span + span { text-align: right; } .vp-lista li > b { text-align: right; font-weight: 600; }
-          +.vp-nota { margin: 12px 12px 0; font-size: .88rem; color: rgb(var(--tl)); } .vp-fin { margin: 24px 4px 0; font-size: .92rem; color: rgb(var(--tl)); } .vp-fin a { color: rgb(var(--ti)); text-decoration: underline; text-decoration-color: rgb(var(--ta)); text-underline-offset: 3px; }
-           @media (max-width: 760px) {
-               .vp { padding-inline: 10px; --cols: 1fr .95fr 1.1fr } .vp-total { padding: 20px 18px }
-               .vp-grupo > header { display: block } .vp-grupo > header > span { display: none }
-               .vp-fila label { width: 44px; place-items: start center; padding-top: 13px } .vp-fila button, .vp-sub { position: relative; gap: 8px 6px; padding-right: 14px } .vp-sub { padding-left: 14px } .vp-nombre { grid-column: 1 / -1; padding-right: 22px }
-               .vp-fila i { position: absolute; top: 19px; right: 16px } .vp-cifra { text-align: left } .vp-cifra.is-total { text-align: right } .vp-cifra small { display: block } .vp-cifra b { font-size: .95rem }
-          -    .vp-detalle { padding-inline: 8px } .vp-lista p.vp-colsd { display: none } .vp-lista li { grid-template-columns: auto 1fr auto; gap: 2px 6px } .vp-lista li > div { grid-column: 1 / -1 } .vp-lista :is(.vp-cant, .vp-unit) { text-align: left; color: #3f4d44 } .vp-unit i { display: inline }
-          +    .vp-detalle { padding-inline: 8px } .vp-lista p.vp-colsd { display: none } .vp-lista li { grid-template-columns: auto 1fr auto; gap: 2px 6px } .vp-lista li > div { grid-column: 1 / -1 } .vp-lista :is(.vp-cant, .vp-unit) { text-align: left; color: rgb(var(--tl)) } .vp-unit i { display: inline }
-          +}
-          +/* cantidades y precios que se cambian ahí mismo */
-          +.vp-lista li input { width: 60px; height: 34px; padding: 0 6px; border: 1px solid rgb(var(--tv) / .22); border-radius: 7px; background: #fff; font: inherit; font-size: .95rem; text-align: right; color: inherit; appearance: textfield; -moz-appearance: textfield; } .vp-lista li input::-webkit-inner-spin-button { display: none } .vp-lista .vp-unit input { width: 100px }
-          +.vp-lista li, .vp-lista p.vp-colsd { grid-template-columns: minmax(0, 1fr) 118px 108px 112px !important }
-          +.vp-modos { display: flex; gap: 4px; margin: 16px 0 0; padding: 4px; border-radius: 14px; background: rgb(var(--tv) / .09); } .vp-modos button { flex: 1; min-height: 44px; border-radius: 11px; font-weight: 600; } .vp-modos [aria-pressed="true"] { background: rgb(var(--tv)); color: #fff; }
-          +/* flujo por meses */
-          +.vf h3 { margin: 26px 0 6px; font-size: 1.12rem; font-weight: 600; } .vf .is-mal { color: var(--color-error-text); }
-          +.vf-op, .vf-op form, .vf-op label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .vf-op { margin: 16px 0; } .vf-op > span { font-size: .9rem; color: rgb(var(--tl)); }
-          +.vf-op :is(button, select, input) { min-height: 44px; padding: 0 14px; border-radius: 12px; font: inherit; font-weight: 600; background: rgb(var(--tv) / .09); } .vf-op :is(select, input) { max-width: 100%; border: 1px solid rgb(var(--tv) / .3); background: #fff; color: inherit; font-size: 16px; font-weight: 500; } .vf-op .is-main { background: rgb(var(--tv)); color: #fff; } .vf-op button.is-mal { background: var(--color-error-text); color: #fff; } .vf button:disabled { opacity: .4; cursor: default; }
-          +.vf-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 20px; margin: 0 0 10px; } .vf-kpi dt { font-size: .87rem; color: rgb(var(--tl)); } .vf-kpi dd { margin: 0; font-size: 1.3rem; font-weight: 600; line-height: 1.25; } .vf-aviso { min-height: 1.5em; margin: 0 0 12px; font-weight: 500; }
-          +.vf-ancho { overflow-x: auto; padding: 8px 14px 14px; border-radius: 16px; background: #fff; } .vf-ancho > div { position: relative; }
-          +.vf-fila { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 12px; align-items: center; padding: 4px 0; border-top: 1px solid rgb(var(--tv) / .12); } .vf-fila.is-meses { border: 0; font-size: .87rem; color: rgb(var(--tl)); text-align: center; } .vf-fila.is-meses > div { display: grid; }
-          +.vf-rot { display: flex; align-items: center; gap: 8px; min-width: 0; } .vf-rot input[type="checkbox"] { flex: none; width: 20px; height: 20px; accent-color: rgb(var(--tv)); } .vf-rot label { flex: 1; min-width: 0; font-weight: 500; line-height: 1.2; } .vf-rot em { display: block; font-style: normal; font-size: .8rem; color: rgb(var(--tat)); } .vf .vf-val { flex: none; min-height: 36px; font-size: .92rem; text-decoration: underline; text-decoration-color: rgb(var(--ta)); text-underline-offset: 3px; } .vf .vf-val { width: 88px; padding: 0; text-align: right; } .vf-dur { display: none; }
-          +.vf-rot .vf-r { flex: none; width: 104px; height: 36px; padding: 0 8px; border: 1px solid rgb(var(--tv) / .3); border-radius: 8px; background: #fff; font: inherit; font-size: .92rem; text-align: right; color: inherit; } .vf-r::placeholder { color: rgb(var(--tl)); } .vf-rot .vf-r.is-si { border-color: rgb(var(--tm)); background: rgb(var(--tv) / .07); font-weight: 600; }
-          +.vf-tit { display: flex; justify-content: flex-end; gap: 8px; text-align: right; } .vf-tit > span:first-child { width: 88px; } .vf-tit > span:last-child { width: 104px; padding-right: 8px; } .vf-real { margin: 0 0 12px; }
-          +.vf-via { position: relative; height: 36px; background: repeating-linear-gradient(90deg, rgb(var(--tv) / .14) 0 1px, transparent 1px var(--col)); cursor: pointer; } .vf-via::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--col); background: rgb(var(--tv) / .05); } .is-fuera .vf-via { cursor: default; } .is-fuera .vf-rot { color: rgb(var(--tl)); }
-          +.vf .vf-bar { position: absolute; top: 2px; bottom: 2px; overflow: hidden; padding: 0 10px 0 0; border-radius: 7px; background: rgb(var(--ta)); color: rgb(var(--ts)); font-size: .88rem; font-weight: 700; text-align: center; white-space: nowrap; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; } .vf .vf-bar.is-mueve { z-index: 2; cursor: grabbing; filter: brightness(1.15); } .vf-bar i { position: absolute; inset: 0 0 0 auto; width: 13px; cursor: ew-resize; touch-action: none; } .vf-bar i::after { content: ""; position: absolute; right: 4px; top: 30%; bottom: 30%; width: 2px; background: currentColor; opacity: .75; }
-          +.vf-renta { position: absolute; top: 12px; height: 12px; border-radius: 0 6px 6px 0; background: rgb(var(--tv) / .45); pointer-events: none; }
-          +.vf-svg { display: block; width: 100%; } 
-          +.vf-svg text { font-family: var(--font-display); }
-          +.vf-datos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 0 18px; border-radius: 16px; background: #fff; } .vf-datos > div { min-width: 0; padding: 14px 18px; } .vf-datos > div + div { border-left: 1px solid rgb(var(--tv) / .12); } .vf-datos label { display: block; font-weight: 600; } .vf-datos span { display: flex; align-items: center; gap: 4px; margin: 6px 0 4px; font-size: 1.3rem; font-weight: 600; } .vf-datos input { width: 100%; min-width: 0; height: 44px; padding: 0 10px; border: 1px solid rgb(var(--tv) / .3); border-radius: 10px; background: #fff; font: inherit; color: inherit; } .vf-datos small { display: block; font-size: .85rem; line-height: 1.3; color: rgb(var(--tl)); }
-          +@media (max-width: 760px) {
-          +    .vf-datos { grid-template-columns: minmax(0, 1fr) } .vf-datos > div { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 0 12px; align-items: center; padding: 8px 14px } .vf-datos > div + div { border-left: 0; border-top: 1px solid rgb(var(--tv) / .12) } .vf-datos span { grid-column: 2; grid-row: 1 / 3; margin: 0; font-size: 1.05rem }
-          +    .vf-ancho { padding-inline: 8px } .vf-fila { grid-template-columns: minmax(0, 1fr); gap: 2px } .vf-fila.is-meses > span { display: none } .vf-fila.is-meses { font-size: .78rem } .vf-rot { position: sticky; left: 0; width: min(100%, calc(100vw - 60px)) } .vf-via { height: 42px } .vf-renta { top: 15px }
-          +    .vf .vf-bar { padding: 0; font-size: .8rem } .vf-bar i { display: none } .vf-dur { display: flex; align-items: center; font-size: .82rem } .vf-dur button { width: 38px; height: 42px; border-radius: 9px; background: rgb(var(--tv) / .09); font-size: 1.1rem } .vf-dur > span { width: 40px; text-align: center; line-height: 1.05 } .vf-rot { flex-wrap: wrap } .vf-rot label { flex: 1 1 100px } .vf .vf-val { width: auto; margin-left: 28px; flex: 1; min-height: 42px; font-size: .92rem; text-align: left } .vf .vf-val::before { content: "Proyectado "; display: inline-block; margin-right: 6px; color: rgb(var(--tl)) } .vf-rot .vf-r { width: 124px; height: 42px; font-size: 16px }
-          +    .vp-lista li, .vp-lista p.vp-colsd { grid-template-columns: auto 1fr auto !important } .vp-lista li input { height: 42px; font-size: 16px }
-           }
-           @page { margin: 14mm }
-           @media print {
-               .vp-grupo > header { break-after: avoid }
-          -    body:has(.vp) :is(.admin-sidebar, .admin-topbar, nav, .vp-barra, .vp-fin), .vp-fila label, .vp-fila i, .vp .is-fuera { display: none !important }
-          +    body:has(.vp) :is(.admin-sidebar, .admin-topbar, nav, .vp-barra, .vp-fin, .vp-modos, .vf-op), .vp-fila label, .vp-fila i, .vp .is-fuera { display: none !important }
-               body:has(.vp) :is(html, body, #root, .admin-shell, .admin-workspace) { display: block !important; height: auto !important; overflow: visible !important; background: #fff !important; padding: 0 !important }
-          -    .vp { max-width: none; padding: 0 } .vp-total { background: none; color: #15201a; border: 1px solid #15201a } .vp-total > p, .vp-total dt { color: #3f4d44 } .vp { --cols: minmax(0, 1fr) 104px 104px 112px 0 } .vp-fila button, .vp-sub { padding-left: 12px; gap: 12px } .vp-sub.is-general { background: none; color: #15201a; border: 1px solid #15201a } .vp-lista li, .vp-fila { break-inside: avoid } .vp * { -webkit-print-color-adjust: exact; print-color-adjust: exact }
-          +    .vp-lista li input { border: 0; background: none; padding: 0; width: auto; max-width: 76px } .vf .vf-bar, .vf-renta { print-color-adjust: exact }
-          +    .vp { max-width: none; padding: 0 } .vp-total { background: none; color: rgb(var(--ti)); border: 1px solid rgb(var(--ti)) } .vp-total > p, .vp-total dt { color: rgb(var(--tl)) } .vp { --cols: minmax(0, 1fr) 104px 104px 112px 0 } .vp-fila button, .vp-sub { padding-left: 12px; gap: 12px } .vp-sub.is-general { background: none; color: rgb(var(--ti)); border: 1px solid rgb(var(--ti)) } .vp-lista li, .vp-fila { break-inside: avoid } .vp * { -webkit-print-color-adjust: exact; print-color-adjust: exact }
-           }
+          cat > /tmp/gris.py <<'FIN_DEL_CAMBIO'
+          import re,subprocess,sys
+          G=lambda h:(lambda v:'#%02x%02x%02x'%(v,v,v))(round(sum(int(h[i:i+2],16) for i in(1,3,5))/3))
+          fs=[f for f in subprocess.run(['git','ls-files','src','public','tailwind.config.js'],capture_output=True,text=True).stdout.split('\n') if re.search(r'\.(jsx?|css|html)$',f)]
+          skip=re.compile(r'tema\.js|EditorColores|AdminContenido|houseModel|lotModel|src/diseno/(?!diseno\.css|visor\.css|Flujo|Visor|DisenoNuevo)')
+          keep={'#e4efe3','#d8f3dc','#e7f0ea','#c6dcc5'} # verdes con significado (confirmado, listo)
+          for f in fs:
+              if skip.search(f): continue
+              s=o=open(f).read()
+              def m(x):
+                  h=x[0].lower();r,g,b=[int(h[i:i+2],16) for i in(1,3,5)]
+                  return G(h) if min(r,g,b)>=200 and max(r,g,b)<=250 and g>=r+2 and g>b and g-min(r,b)<=20 and h not in keep else x[0]
+              s=re.sub(r'#[0-9a-fA-F]{6}\b',m,s)
+              if f.endswith('diseno/diseno.css'):
+                  for a,b in {'#16291f':'rgb(var(--tv, 6 55 21))','#c4661f':'rgb(var(--ta, 240 145 58))','#f0913a':'rgb(var(--ta, 240 145 58))','rgba(22, 41, 31, .09)':'rgba(0, 0, 0, .07)'}.items(): s=s.replace(a,b)
+              if f.endswith('visor.css'): s=re.sub(r'rgb\(var\(--tv\) / (\.\d+)\)',lambda x:x[0] if x[1]=='.45' else f'rgb(0 0 0 / {x[1]})',s)
+              if s!=o: open(f,'w').write(s)
+          def cambia(p,l):
+              s=open(p).read()
+              for a,b in l:
+                  assert s.count(a)>=1,a
+                  s=s.replace(a,b)
+              open(p,'w').write(s)
+          cambia('public/tema.js',[("gris: '#e6ebe3'","gris: '#f7f7f7'"),("tg: '230 235 227', tgd: '221 227 218', tgl: '238 241 236', th: '239 232 220'","tg: '247 247 247', tgd: '235 235 235', tgl: '250 250 250', th: '250 250 250'")])
+          cambia('src/index.css',[("--tg:230 235 227;--tgd:221 227 218;--tgl:238 241 236;--th:239 232 220","--tg:247 247 247;--tgd:235 235 235;--tgl:250 250 250;--th:250 250 250")])
+          cambia('src/diseno/visor.css',[("rgb(0 0 0 / .09)","rgb(0 0 0 / .06)")])
           FIN_DEL_CAMBIO
-          echo "f4cf5f86c853411d1ed409bfbcbb665561b3924533f3b0f1ae2b3aae56998c95  /tmp/p.diff" | sha256sum -c
-          git apply --index /tmp/p.diff
-          test "$(git write-tree --prefix=src/diseno/)" = "fee543f366c925ebb975f59cd7df570bc45bccca"
+          python3 /tmp/gris.py
+          git add -u
+          test "$(git write-tree --prefix=src/)" = "463005055c2265d518576d95f773e064050f28c0"
+          test "$(git write-tree --prefix=public/)" = "649570a17e12a33594257a45d4ddf21081708b7b"
           npm install --no-package-lock --no-audit --no-fund
           npm run build
           git config user.name oscantec
           git config user.email oscantec@gmail.com
-          git commit -m "Admin: flujo de obras por meses en Presupuesto"
+          git commit -m "Fondos en gris neutro en todo el sitio"
           git pull --rebase
           git push
