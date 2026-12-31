@@ -13,6 +13,8 @@ import Portada from './Portada'
 import { VISTA_PO, VISTA_PO2, estructuraP, quitarPorton } from './portada'
 import { VISTA_K, VISTA_G, VISTA_P as VISTA_E0, VISTA_T, VISTA_V, rebajeVia } from './via'
 import Lindero, { Alzado } from './Lindero'
+import { DetalleM, PerfilM } from './Malla'
+import { VISTA_M, VISTA_M2, VISTA_M3, estructuraM, quitarCerca } from './malla'
 import { VISTA_L, VISTA_L3, estructuraL } from './lindero'
 import Traslado from './Traslado'
 import { VISTA_Q, VISTA_Q2, quitarCubierta } from './traslado'
@@ -27,7 +29,7 @@ import Empalme from './Empalme'
 import Ficha, { useEmpalmes, Tabla } from './Ficha'
 import { VISTA_E, VISTA_H, VISTA_TB, rebaje } from './empalme'
 const VISTA_S = { p: new THREE.Vector3(-11.5, -1.9, 12.8), t: new THREE.Vector3(-5.6, -1.4, 9.2) }
-const VISTAS = { pergola: VISTA, piscina: VISTA_P, via: VISTA_V, portada: VISTA_PO, empalme: VISTA_E, huella: VISTA_H, lindero: VISTA_L, traslado: VISTA_Q, publica: VISTA_PU, cabana: VISTA_C }
+const VISTAS = { pergola: VISTA, piscina: VISTA_P, via: VISTA_V, portada: VISTA_PO, empalme: VISTA_E, huella: VISTA_H, lindero: VISTA_L, malla: VISTA_M2, traslado: VISTA_Q, publica: VISTA_PU, cabana: VISTA_C }
 import './diseno.css'
 
 // Trabaja sobre una copia propia del 3D (carpeta modelo): lo que cambie aquí no toca la página pública
@@ -107,14 +109,15 @@ export default function DisenoNuevo({ store, ajustes, proyectos }) {
         const { scene, G, mats, controls, dom, camera } = api
         const groups = CAMBIOS.map(c => { const b = new Bin({ ...mats, caja: new THREE.MeshStandardMaterial({ color: '#7a6244', roughness: 1 }), celda: new THREE.MeshStandardMaterial({ color: '#15181a', roughness: 0.7 }), galva: new THREE.MeshStandardMaterial({ color: '#b3b9ba', roughness: 0.45, metalness: 0.4 }), acero: new THREE.MeshStandardMaterial({ color: '#33383a', roughness: 0.5, metalness: 0.3 }), placa: new THREE.MeshStandardMaterial({ color: '#c4c1b8', roughness: 0.9 }), cuneta: new THREE.MeshStandardMaterial({ color: '#a9adab', roughness: 0.95 }), raya: new THREE.MeshStandardMaterial({ color: '#8f8c84', roughness: 1 }), marco: new THREE.MeshStandardMaterial({ color: '#43494c', roughness: 0.7 }), glassGris: new THREE.MeshStandardMaterial({ color: '#4a5055', roughness: 0.25, transparent: true, opacity: 0.66, depthWrite: false, side: THREE.DoubleSide }), verde: new THREE.MeshStandardMaterial({ color: '#4c9a62', roughness: 0.6 }), tabla: new THREE.MeshStandardMaterial({ color: '#9a6a43', roughness: 0.8 }) }); c.hacer().dibujar(b); const g = b.build(new THREE.Group()); g.visible = seVe(c); (c.piso2 ? G.p2 : scene).add(g); return g })
         api.quitar.forEach(q => { q.visible = !tapa(q) })
+        const quitaM = quitarCerca(scene, mats, groups)
         const ie = groups.filter((x, i) => RAMPA.includes(CAMBIOS[i].obra)), rebaja = rebaje(scene, mats, ie); rebaja(onRef.current, RAMPA.indexOf(cual.current.rampa))
         const rebajaV = rebajeVia(scene, mats, groups); rebajaV(onRef.current)
         const quitaP = quitarPorton(scene, mats, groups); quitaP(onRef.current)
-        const quitaC = quitarCubierta(scene, mats, groups); quitaC(onRef.current)
+        const quitaC = quitarCubierta(scene, mats, groups); quitaC(onRef.current); quitaM(onRef.current)
         const malla = new THREE.GridHelper(14, 14, '#ff7a1a', '#ffffff'); malla.material.transparent = true; malla.material.opacity = 0.55; malla.position.set(-8, 0, 8.5); malla.rotation.y = -1.231; malla.visible = false; scene.add(malla)
         const down = new THREE.Group(), up = new THREE.Group(); scene.add(down); G.p2.add(up)
         const look = { color: '#ff7a1a', depthTest: false, transparent: true, toneMapped: false }
-        model.current = { ...api, rebaja, rebajaV, quitaP, quitaC, malla, groups, down, up, line: new THREE.MeshBasicMaterial(look), fill: new THREE.MeshBasicMaterial({ ...look, opacity: 0.35, side: THREE.DoubleSide }) }
+        model.current = { ...api, rebaja, rebajaV, quitaP, quitaC, quitaM, malla, groups, down, up, line: new THREE.MeshBasicMaterial(look), fill: new THREE.MeshBasicMaterial({ ...look, opacity: 0.35, side: THREE.DoubleSide }) }
         // Punto del modelo que queda debajo del dedo o del mouse
         const ray = new THREE.Raycaster(), ptr = new THREE.Vector2()
         const hit = (e) => {
@@ -191,7 +194,7 @@ export default function DisenoNuevo({ store, ajustes, proyectos }) {
     const g = grados
     const deLado = () => { const m = model.current; if (!m) return; m.controls.target.set(-8.5, -2.4, 8.5); m.camera.position.set(-10.5, 0.6, 24); m.controls.update(); m.redraw() }
 
-    const vista3d = () => { const m = model.current; if (!m) return; m.groups.forEach((x, i) => { x.visible = seVe(CAMBIOS[i]) }); m.rebajaV(onRef.current); m.rebaja(onRef.current, RAMPA.indexOf(cual.current.rampa)); m.lejos(cual.current.obra === 'publica'); m.quitaP(onRef.current); m.quitaC(onRef.current); m.quitar.forEach(q => { q.visible = !tapa(q) }); m.redraw() }
+    const vista3d = () => { const m = model.current; if (!m) return; m.groups.forEach((x, i) => { x.visible = seVe(CAMBIOS[i]) }); m.rebajaV(onRef.current); m.rebaja(onRef.current, RAMPA.indexOf(cual.current.rampa)); m.lejos(cual.current.obra === 'publica'); m.quitaP(onRef.current); m.quitaC(onRef.current); m.quitaM(onRef.current); m.quitar.forEach(q => { q.visible = !tapa(q) }); m.redraw() }
     const show = (v) => { setOn(v); onRef.current = v; vista3d() }
     const elegir = (o, v) => { cual.current = { obra: o, opcion: v, rampa: RAMPA.includes(o) ? o : cual.current.rampa }; setObra(o); setOpcion(v); show(true) }
     const abrir = (o) => { elegir(o, o === 'empalme' ? 'geo' : 'completa'); if (o === 'terraza') return deLado(); const m = model.current, v = VISTAS[o]; if (m) { m.controls.target.copy(v.t); m.camera.position.copy(v.p); m.controls.update(); m.redraw() } }
@@ -200,7 +203,7 @@ export default function DisenoNuevo({ store, ajustes, proyectos }) {
 
     return (
         <div className={`diseno${draft ? ' is-drawing' : ''}`}>
-            <div className="dn-grupos" role="group" aria-label="Qué obra ver">{[['Entrada', [['via', 'Vía y parqueo'], ['traslado', 'Cubierta del parqueo'], ['portada', 'Portada']]], ['Vía pública, opciones', [['empalme', 'Empalme'], ['huella', 'Rampa en huellas'], ['publica', 'Vía completa']]], ['Casa', [['piscina', 'Piscina'], ['pergola', 'Pérgola'], ['terraza', 'Terraza']]], ['Lote', [['lindero', 'Lindero'], ['cabana', 'Cabaña']]]].map(([gr, l]) => <div key={gr}><span>{gr}</span><div className="diseno-compara dn-obras">{l.map(([id, t]) => <button key={id} type="button" aria-pressed={obra === id} onClick={() => abrir(id)}>{t}</button>)}</div></div>)}</div>
+            <div className="dn-grupos" role="group" aria-label="Qué obra ver">{[['Entrada', [['via', 'Vía y parqueo'], ['traslado', 'Cubierta del parqueo'], ['portada', 'Portada']]], ['Vía pública, opciones', [['empalme', 'Empalme'], ['huella', 'Rampa en huellas'], ['publica', 'Vía completa']]], ['Casa', [['piscina', 'Piscina'], ['pergola', 'Pérgola'], ['terraza', 'Terraza']]], ['Lote', [['lindero', 'Lindero'], ['malla', 'Malla del camino'], ['cabana', 'Cabaña']]]].map(([gr, l]) => <div key={gr}><span>{gr}</span><div className="diseno-compara dn-obras">{l.map(([id, t]) => <button key={id} type="button" aria-pressed={obra === id} onClick={() => abrir(id)}>{t}</button>)}</div></div>)}</div>
             {CAMBIOS.length > 0 && <div className="diseno-compara" role="group" aria-label="Comparar"><button type="button" aria-pressed={!on} onClick={() => show(false)}>Hoy</button><button type="button" aria-pressed={on} onClick={() => show(true)}>Todo implementado</button></div>}
             {grados == null ? <p className="dnp-empty">Abriendo el 3D…</p> : <Lienzo key={grados} vista={vista} onView={setVista} onScene={onScene} onTap={tap} onFrame={frame} overlay={overlay} />}
             <div className="dns-bar" role="toolbar" aria-label="Marcar en el 3D">
@@ -379,6 +382,32 @@ export default function DisenoNuevo({ store, ajustes, proyectos }) {
                 <h3 className="dnp-h3">Piezas</h3>
                 <Piezas k={conDespiece(cabana())} />
                 <p className="dnp-status">Es un predimensionamiento. Falta medir en sitio la pendiente y la distancia al lindero, ubicar y medir el foso séptico, medir el recorrido de la luz, y revisar viento, sismo, uniones y el empuje de la ladera.</p></>}
+            </section>}
+            {g != null && obra === 'malla' && <section className="dnp dnt" aria-label="Malla eslabonada sobre el camino">
+                <div className="dnp-head"><h2>Cerramiento en malla eslabonada sobre el camino, 72 m</h2><span className="dnt-tag">Prediseño</span></div>
+                <p className="dnp-status">Como la foto: parales de tubo, malla alta, tubo arriba y brazos inclinados con púas. Reemplaza la cerca de hoy en el mismo sitio, en todo el lindero que da sobre el camino. No pisa el camino ni la placa.</p>
+                <div className="dns-nivel" style={{ margin: '12px 0' }}><button type="button" onClick={() => mirar(VISTA_M2)}>Ver el frente</button><button type="button" onClick={() => mirar(VISTA_M)}>Ver la curva</button><button type="button" onClick={() => mirar(VISTA_M3)}>En el cauce</button></div>
+                <Tabla p={empalmes[11]} />
+                <h3 className="dnp-h3">Perfil visto desde el camino</h3>
+                <PerfilM />
+                <h3 className="dnp-h3">Diseño</h3>
+                <table className="dnt-tabla dnt-dos"><tbody>
+                    <tr><td>Tramos</td><td>53 m de la columna del portón de arriba al portón del parqueadero, y 18 m de ahí al final del lote. Son medidas por el terreno y sin los portones</td></tr>
+                    <tr><td>Altura</td><td>1,80 m de malla, y unos 2,10 m con los brazos</td></tr>
+                    <tr><td>Parales</td><td>27 en tubo galvanizado de 1-1/2, cada 3 m o menos, de 2,40 m: 1,80 por encima y 60 cm fundidos en un hueco de 20 cm; en las cuatro puntas, de 30 cm</td></tr>
+                    <tr><td>Brazos</td><td>40 cm del mismo tubo, a 45° hacia el camino. Se sueldan en el taller, antes de plantar. De cada tubo de 6 m salen dos parales y tres brazos</td></tr>
+                    <tr><td>Tubo de arriba</td><td>Galvanizado de 1 pulgada, de paral a paral, con un perno en cada uno. Sostiene la malla y reparte el templado, por eso no lleva tornapuntas</td></tr>
+                    <tr><td>Malla</td><td>Eslabonada, galvanizada, calibre 12. Ocho rollos de 1,80 × 10 m, tejidos uno con otro. Abajo, un alambre templado</td></tr>
+                    <tr><td>Púas</td><td>Dos hilos sobre los brazos, con el mismo alambre de púas de la cerca de hoy</td></tr>
+                    <tr><td>Cerca de hoy</td><td>Se retiran los postes de ese frente. El alambre de púas se suelta con cuidado para volverlo a usar</td></tr>
+                    <tr><td>Curva de arriba</td><td>Sigue la cerca corrida, detrás del bordillo del empalme. Si el empalme no se hace, va por la cerca de hoy</td></tr>
+                    <tr><td>Cauce</td><td>Ahí la malla no se amarra abajo, para que ceda si baja agua con ramas</td></tr>
+                </tbody></table>
+                <h3 className="dnp-h3">Cómo va</h3>
+                <DetalleM />
+                <h3 className="dnp-h3">Piezas</h3>
+                <Piezas k={estructuraM()} />
+                <p className="dnp-status">Con viento supuesto de 0,40 kN/m² los parales trabajan cerca del 75 %, con la malla limpia. Si se deja cubrir de enredaderas, no aguantan. El largo sale del modelo: falta medirlo en sitio. Si son 70 m o menos, alcanza con siete rollos.</p>
             </section>}
             {g != null && obra === 'lindero' && <section className="dnp dnt" aria-label="Lindero en teja verde">
                 <div className="dnp-head"><h2>Lindero en teja verde, 14,4 m</h2><span className="dnt-tag">Prediseño</span></div>

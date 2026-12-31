@@ -4,7 +4,7 @@ import Flujo from './Flujo'
 import './visor.css'
 
 // Presupuesto: se marcan los proyectos, se cambian cantidades y precios, y se reparte la obra por meses. Las filas nuevas se agregan en Diseño Nuevo
-const GRUPOS = [['Entrada', ['via-parqueo', 'traslado-cubierta', 'portada-parqueadero']], ['Casa', ['piscina-295x630', 'pergola-420x500', 'terraza-610x244', 'arreglo-casa-grietas']], ['Lote', ['lindero-teja', 'cabana-488x366']]]
+const GRUPOS = [['Entrada', ['via-parqueo', 'traslado-cubierta', 'portada-parqueadero']], ['Casa', ['piscina-295x630', 'pergola-420x500', 'terraza-610x244', 'arreglo-casa-grietas']], ['Lote', ['lindero-teja', 'malla-via', 'cabana-488x366']]]
 const RAMPA = ['empalme-3-geocelda', 'empalme-4-huella', 'via-publica-182m'] // tres opciones de la misma obra: se cuenta una o ninguna
 const CAPS = ['Licencia', 'Tierra y base', 'Cimientos y anclajes', 'Estructura', 'Cubierta y acabados', 'Baño, cocina y redes', 'Transporte']
 const cash = (v) => '$' + Math.round(v).toLocaleString('es-CO'), num = (v) => (+v || 0).toLocaleString('es-CO', { maximumFractionDigits: 2 })
