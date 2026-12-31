@@ -12,7 +12,7 @@ export const plat = (u, w) => [PLAT.c[0] + u * PLAT.u[0] + w * PLAT.w[0], PLAT.c
 export const yPlat = (u, w) => PLAT.y + 0.08 * (u + PLAT.l / 2) + 0.08 * w
 export const CONTORNO = (() => { const l = PLAT.l / 2, a = PLAT.a / 2, [b0, b1, h] = PLAT.bahia; return [[-l, -a], [l, -a], [l, a], [-l + b1, a], [-l + b1, a + h], [-l + b0, a + h], [-l + b0, a], [-l, a]].map(q => plat(...q)) })()
 export const CARRO = [[-0.4, -2.3], [4.3, -2.3], [4.3, -0.45], [-0.4, -0.45]].map(q => plat(...q))
-export const CRUCE = [-26.87, 25.37], TUBO = 6, MURO_X = -29.8
+export const CRUCE = [-26.87, 25.37], TUBO = 6, REBOSE = 0.6, MURO_X = -29.8
 // líneas que dibujó el dueño: la vía y la zona de parqueo
 export const PEDIDA = [[-31.9, 31.4], [-30.5, 30.4], [-28.9, 28.4], [-26.5, 27.3], [-24, 26.8], [-22.3, 26.3], [-21.7, 24.6], [-21.2, 22.7], [-21.2, 19.3], [-21.2, 16.3], [-21.3, 13.5], [-22.1, 10.5]]
 export const PEDIDA_P = [[-19.9, 9.4], [-20, 7.8], [-20.7, 6.2], [-22.3, 5.5], [-24.1, 5.1], [-25.1, 5.6], [-25.8, 6.6], [-25.9, 7.6], [-25.6, 8.5], [-24.6, 10.6], [-23.5, 12.3], [-22.4, 13.4], [-21.3, 13.7], [-20.5, 12.8], [-19.1, 10.8], [-19.2, 8.9], [-19.7, 7.7]]
@@ -93,11 +93,13 @@ function trazo(b) { const R = (x, z) => enRed(superficie().y, x, z)
     for (const s of [-1, 1]) { const a = s * (EJE_H - HUELLA / 2), c = s * (EJE_H + HUELLA / 2); cinta('placa', con(a), con(c), 0.09)
         for (let i = I_H; i < EJE.length - 1; i++) for (let f = 0.05; f < 1; f += 0.166) { const m = (o, t) => { const p = lado(i, o), q = lado(i + 1, o); return [p[0] + (q[0] - p[0]) * t, EJE[i][2] + (EJE[i + 1][2] - EJE[i][2]) * t + 0.1, p[1] + (q[1] - p[1]) * t] }, w = [m(a + s * 0.08, f), m(c - s * 0.08, f), m(a + s * 0.08, f + 0.045), m(c - s * 0.08, f + 0.045)], g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([...(s > 0 ? [w[0], w[1], w[2], w[2], w[1], w[3]] : [w[1], w[0], w[3], w[3], w[0], w[2]])].flat(), 3)); g.computeVertexNormals(); b.add('raya', g) } }
     b.add('celda', celdas())
-    // tubo solo, por el fondo del cauce, y piedra acomodada en la salida
-    const T = tubo(), P0 = new THREE.Vector3(T[0][0], groundY(...T[0]) + 0.12, T[0][1]), P1 = new THREE.Vector3(T[1][0], groundY(...T[1]) + 0.12, T[1][1]), d = P1.clone().sub(P0), M = new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize()))
-    b.add('galva', new THREE.CylinderGeometry(0.1, 0.1, d.length(), 18), M.clone().setPosition(P0.clone().add(P1).multiplyScalar(0.5)))
-    for (const [p, k] of [[P0, -1], [P1, 1]]) b.add('celda', new THREE.CylinderGeometry(0.09, 0.09, 0.01, 18), M.clone().setPosition(p.clone().addScaledVector(d, k * 0.004 / d.length())))
-    for (let z = 22.6; z < 27; z += 0.27) { const top = R(MURO_X + 0.35, z), y0 = groundY(MURO_X, z); for (let y = y0; y < top - 0.05; y += 0.24) if (Math.hypot(z - T[1][1], y - P1.y) > 0.22) b.add('stone', new THREE.DodecahedronGeometry(0.17 + ((z * 37 + y * 11) % 1 + 1) % 1 * 0.04), new THREE.Matrix4().setPosition(MURO_X + 0.05, y + 0.06, z)) }
+    // tubo por el fondo del cauce, otro 60 cm más arriba como rebose, y piedra acomodada en la salida
+    const T = tubo(), P0 = new THREE.Vector3(T[0][0], groundY(...T[0]) + 0.12, T[0][1]), P1 = new THREE.Vector3(T[1][0], groundY(...T[1]) + 0.12, T[1][1]); P1.addScaledVector(P1.clone().sub(P0).normalize(), 0.4); const d = P1.clone().sub(P0), M = new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize()))
+    for (const sube of [0, REBOSE]) { const S0 = new THREE.Vector3(0, sube, 0); b.add('galva', new THREE.CylinderGeometry(0.1, 0.1, d.length(), 18), M.clone().setPosition(P0.clone().add(P1).multiplyScalar(0.5).add(S0)))
+    for (const [p, k] of [[P0, -1], [P1, 1]]) b.add('celda', new THREE.CylinderGeometry(0.09, 0.09, 0.01, 18), M.clone().setPosition(p.clone().add(S0).addScaledVector(d, k * 0.004 / d.length()))) }
+    // topes de llantas, por el borde de afuera de la zona de parqueo
+    for (const u of [-3.4, -1.2, 1, 3.2]) { const p = plat(u, -PLAT.a / 2 + 0.12); b.add('curb', new THREE.BoxGeometry(1.5, 0.16, 0.16), new THREE.Matrix4().makeRotationY(Math.atan2(-PLAT.u[1], PLAT.u[0])).setPosition(p[0], yPlat(u, -PLAT.a / 2) + 0.15, p[1])) }
+    for (let z = 22.6; z < 27; z += 0.27) { const top = R(MURO_X + 0.35, z), y0 = groundY(MURO_X, z); for (let y = y0; y < top - 0.05; y += 0.24) if ([0, REBOSE].every(k => Math.hypot(z - T[1][1], y - P1.y - k) > 0.22)) b.add('stone', new THREE.DodecahedronGeometry(0.17 + ((z * 37 + y * 11) % 1 + 1) % 1 * 0.04), new THREE.Matrix4().setPosition(MURO_X + 0.05, y + 0.06, z)) }
 }
 
 // Curvas de nivel del modelo, cada metro

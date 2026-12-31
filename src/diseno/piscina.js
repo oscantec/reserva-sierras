@@ -23,8 +23,13 @@ export function techoPiscina() {
         for (let i = 0; i < 3; i++) cruz(b, 'glassGris', X0 + 0.05, X1, 0.006, 2.09, Z0 + 1.05 + i * 2.1, -0.01)
         for (const z of [2.1, 4.2]) cruz(b, 'alu', X0 + 0.05, X1, 0.012, 0.05, Z0 + z, -0.02)
         const y1 = ALTO + 0.02, y0 = y1 - MARCO, za = Z0 - 0.01, zb = Z0 + LARGO + 0.01
+        // lámina galvanizada cal. 22 doblada en C: 30,5 cm a la vista y pestañas de 5 cm. Del lado del valle la de abajo es de 2 cm, para que salga el agua
         for (const x of [X0 - 0.012, X1 + 0.005]) b.box('marco', x, x + 0.012, y0, y1, za, zb)
         for (const z of [za - 0.012, zb]) b.box('marco', X0 - 0.012, X1 + 0.017, y0, y1, z, z + 0.012)
+        for (const y of [y0, y1 - 0.003]) {
+            b.box('marco', X0, X0 + (y === y0 ? 0.02 : 0.05), y, y + 0.003, za, zb); b.box('marco', X1 - 0.045, X1 + 0.005, y, y + 0.003, za, zb)
+            b.box('marco', X0, X1, y, y + 0.003, za, za + 0.05); b.box('marco', X0, X1, y, y + 0.003, zb - 0.05, zb)
+        }
     } }
 }
 export const VISTA_P = { p: new THREE.Vector3(-3, 1.7, 0.4), t: new THREE.Vector3(-10.2, -0.4, -6) }

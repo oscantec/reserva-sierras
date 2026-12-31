@@ -9,7 +9,7 @@ const pt = (u, w, h) => { const [x, z] = plat(u, w); return new THREE.Vector3(x,
 export function traslado() {
     return { dibujar(b) {
         for (const u of MARCOS) {
-            for (const s of [-1, 1]) { const p = pt(u, s * EJE_P, 0); b.add('concrete', new THREE.CylinderGeometry(0.15, 0.15, 0.6, 14), new THREE.Matrix4().makeTranslation(p.x, p.y - 0.2, p.z)); b.add('white', new THREE.BoxGeometry(0.08, ALTO + 0.4, 0.08), new THREE.Matrix4().makeRotationY(RY).setPosition(p.x, p.y + (ALTO - 0.4) / 2, p.z)) }
+            for (const s of [-1, 1]) { const p = pt(u, s * EJE_P, 0); b.add('concrete', new THREE.CylinderGeometry(0.175, 0.175, 0.7, 14), new THREE.Matrix4().makeTranslation(p.x, p.y - 0.25, p.z)); b.add('white', new THREE.BoxGeometry(0.08, ALTO + 0.4, 0.08), new THREE.Matrix4().makeRotationY(RY).setPosition(p.x, p.y + (ALTO - 0.4) / 2, p.z)) }
             const A = pt(u, -EJE_P - VUELO, ALTO), B = pt(u, EJE_P + VUELO, ALTO), d = B.clone().sub(A)
             b.add('white', new THREE.BoxGeometry(d.length(), 0.08, 0.08), new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0), d.clone().normalize())).setPosition(A.add(B).multiplyScalar(0.5)))
         }

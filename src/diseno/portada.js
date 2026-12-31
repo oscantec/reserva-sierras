@@ -43,7 +43,7 @@ export function quitarPorton(scene, mats, propio) {
 export const VISTA_PO = { p: new THREE.Vector3(-50.6, -12.7, 42.6), t: new THREE.Vector3(-41.7, -13.5, 39.5) }, VISTA_PO2 = { p: new THREE.Vector3(-49.5, -11, 33), t: new THREE.Vector3(-41.2, -13.8, 39.4) }
 export function estructuraP() {
     const rep = (k, v) => Array(k).fill(v), fila = (uso, ref, cod, P, trabajo) => ({ uso, ref, cod, trabajo, u: 'tubos', ...repartir(P) }), otro = (uso, ref, cod, cant) => ({ uso, ref, cod, cant })
-    const grupos = [fila('Parales (2)', 'Tubo cuadrado 100 × 100 × 2 mm × 6 m', '', [3, 3], 80), fila('Marco del aviso', 'Tubo cuadrado 50 × 50 × 1,5 mm × 6 m', '156250', [6, 6], 90), fila('Soportes del aviso (7)', 'Tubo cuadrado 3/4 × 1,1 mm × 6 m', '183861', rep(7, 0.45))]
+    const grupos = [fila('Parales (2)', 'Tubo cuadrado 100 × 100 × 2 mm × 6 m', '', [3, 3], 80), fila('Marco del aviso', 'Tubo cuadrado 50 × 50 × 2 mm × 6 m', '156251', [6, 6], 70), fila('Soportes del aviso (7)', 'Tubo cuadrado 3/4 × 1,1 mm × 6 m', '183861', rep(7, 0.45))]
     const tubos = grupos.reduce((s, g) => s + g.tubos, 0), usado = grupos.reduce((s, g) => s + g.usado, 0)
     return { grupos, otros: [otro('Portón', 'El de hoy, con sus postes, pintado de gris oscuro', '', 'Se reutiliza'), otro('Fondo del aviso', 'Placa de fibrocemento 8 mm, 122 × 244 cm, dos tiras de 45 cm', '21443', '1 placa'), otro('Pintura', 'Esmalte exterior gris oscuro', '447584', '1 galón'), otro('Cimientos (2)', 'Cemento gris 50 kg, para 0,6 m³ de concreto y 0,4 m³ de piedra', '354581', '5 bultos')], tubos, sobra: tubos * 6 - usado, uso: usado / (tubos * 6), num: (v, d = 2) => v.toLocaleString('es-CO', { maximumFractionDigits: d }) }
 }

@@ -16,7 +16,7 @@ export const APOYOS = [0.05, 2.44, 4.83], FILAS = [0.06, 3.6], PILOTES = [1.5, 1
 const V = (x, y, z) => new THREE.Vector3(x, y, z), vis = (s, d, y, s1, d1, y1) => { const a = at(s, d), b = at(s1, d1); return { p: V(a[0], PISO + y, a[1]), t: V(b[0], PISO + y1, b[1]) } }
 export const VISTA_C = vis(5.6, 11.4, 4.6, 2.75, 2.4, 1), VISTA_C2 = vis(5.4, 3.4, 7, 2.5, 2.05, 0), VISTA_C3 = vis(8.6, -3.4, 3.4, 2.6, 0.9, 0.9), VISTA_C4 = vis(0.6, 10.2, 0.1, 2.6, 2.2, 0)
 // tanques de reserva bajo la terraza, entre sus columnas: dos de 500 L sobre una base de concreto. El agua baja sola a la cabaña
-export const TANQUES = { s: [2.5, 3.62], d: 1.4, y: -1.75, r: 0.465, h: 0.93 }
+export const TANQUES = { s: [1.88, 3], d: 1.4, y: -1.75, r: 0.465, h: 0.93 }
 export const VISTA_C5 = (() => { const a = atT(2.2, 6.6), c = atT(3.05, 1.3); return { p: V(a[0], -0.9, a[1]), t: V(c[0], -1.4, c[1]) } })()
 const V0 = PISO - 0.17, VB = V0 - 0.15 // debajo de las viguetas y debajo de las vigas
 
@@ -94,10 +94,10 @@ export function cabana() {
     // bastidor de muros y divisiones
     c.fino.push(4.6, 4.6, 4.6, 4.6, 4.3, 4.3, 4.3, 0.7, 0.7, 0.7, ...[0.61, 1.83, 2.44, 3.05].map(s => Math.round(techo(s) * 10) / 10), ...[1.83, 2.44, 4.27].map(s => Math.round(techo(s) * 10) / 10), 2.2, 2.2, 2.2, 2.2, 3.66, 3.66, 4.8, 4.0, 2.2, 2.2, 2.2, 2.2, 1.22, 1.22, 1.83, 1.7, 1.7, 3.56, 3.56, 3.56, 3.56) // las cuatro últimas sostienen la cara de adentro de la pared inclinada
     c.liv.push(2.05, 2.05, 0.85, 0.85, 2.05, 2.05, 0.85, 0.85, 2.05, 2.05, 0.8, 0.8, 1.05, 1.05, 0.7, 0.85, 0.85, 0.85, 0.85, 1.1, 1.1, 0.75, 0.75, 1.75, 1.75, 2.4)
-    { const Q = TANQUES, [c0, c1] = [atT(3.06, Q.d), atT(4.06, Q.d)], ry = -Math.atan2(c1[1] - c0[1], c1[0] - c0[0]); parts.push(b => b.rot('concrete', 2.3, 0.4, 1.1, c0[0], Q.y - 0.2, c0[1], 0, ry))
+    { const Q = TANQUES, [c0, c1] = [atT(2.44, Q.d), atT(3.44, Q.d)], ry = -Math.atan2(c1[1] - c0[1], c1[0] - c0[0]); parts.push(b => b.rot('concrete', 2.3, 0.4, 1.1, c0[0], Q.y - 0.2, c0[1], 0, ry))
         for (const s of Q.s) { const [x, z] = atT(s, Q.d); parts.push(b => { b.cyl('dark', Q.r, Q.r * 0.93, Q.h - 0.1, x, Q.y + (Q.h - 0.1) / 2, z, 28); b.cyl('dark', 0.24, 0.42, 0.1, x, Q.y + Q.h - 0.05, z, 20) }) }
         // tubo de 1" a ras de suelo, de los tanques al baño
-        const A = atT(3.06, Q.d + 0.7), B = at(4.75, 0.9), P = Array.from({ length: 25 }, (_, i) => { const x = A[0] + (B[0] - A[0]) * i / 24, z = A[1] + (B[1] - A[1]) * i / 24; return V(x, groundY(x, z) + 0.03, z) })
+        const A = atT(2.44, Q.d + 0.7), B = at(4.75, 0.9), P = Array.from({ length: 25 }, (_, i) => { const x = A[0] + (B[0] - A[0]) * i / 24, z = A[1] + (B[1] - A[1]) * i / 24; return V(x, groundY(x, z) + 0.03, z) })
         parts.push(b => b.add('steel', new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P), 60, 0.03, 8))) }
     const fila = (uso, ref, cod, k, u, trabajo) => ({ uso, ref, cod, trabajo, u, ...repartir(c[k]) }), otro = (uso, ref, cod, cant) => ({ uso, ref, cod, cant })
     const grupos = [fila('Columnas, la A y parales de la caja', 'Tubo cuadrado 70 × 70 × 1,5 mm × 6 m', '156252', 'col', 'tubos', 80), fila('Vigas y zancas de la escalera', 'Perfil C 150 × 50 × 2,0 mm × 6 m', '88262', 'viga', 'perfiles', 86), fila('Viguetas de piso y de mirador', 'Perfil C 150 × 50 × 1,5 mm × 6 m negro', '88259', 'vigueta', 'perfiles', 80),
