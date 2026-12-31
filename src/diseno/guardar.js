@@ -33,6 +33,7 @@ export function tablaStore(sb, name) {
         where: 'en tu página',
         watch(cb, error) { avisos.add(cb); leer().then(l => avisos.has(cb) && cb(l)).catch(e => error?.(e)); return () => avisos.delete(cb) },
         save: (p) => queue(p.id, () => { const { id, ...data } = p; return T().upsert({ coleccion: name, id, data, updated_at: new Date().toISOString() }) }),
+        releer: () => { if (avisos.size) leer().then(l => avisos.forEach(f => f(l))).catch(() => {}) },
         remove: (id) => queue(id, () => T().delete().eq('coleccion', name).eq('id', id)),
     }
 }
