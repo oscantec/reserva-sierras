@@ -94,7 +94,7 @@ export default function BaseDatos() {
                                 ))}
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#f1f1f1] dark:divide-[#2a3825]">
+                        <tbody className="divide-y divide-[#f1f1f1] dark:divide-gray-800">
                             {data.map((row, index) => (
                                 <tr key={index} className={`hover:bg-gray-100 transition-colors ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}>
                                     {headers.map((key, i) => (

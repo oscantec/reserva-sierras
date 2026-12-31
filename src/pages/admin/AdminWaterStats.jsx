@@ -36,11 +36,11 @@ const SHAPE_LABELS = { cone: 'Cónico', rect: 'Rectangular', cylinder: 'Cilindro
 
 // Series de la gráfica histórica (colores distinguibles por zona)
 const CHART_SERIES = [
-    { key: 'zonaBaja', label: 'Abajo', color: '#2563eb' },   // azul
-    { key: 'zonaAlta', label: 'Arriba', color: '#f59e0b' },  // ámbar
-    { key: 'zonaCasa', label: 'Casa', color: '#8b5cf6' },    // violeta
+    { key: 'zonaBaja', label: 'Abajo', color: 'rgb(var(--tmt))' },
+    { key: 'zonaAlta', label: 'Arriba', color: 'rgb(var(--ta))' },
+    { key: 'zonaCasa', label: 'Casa', color: 'rgb(var(--tc))' },
 ]
-const CHART_TOTAL_COLOR = '#16a34a' // verde
+const CHART_TOTAL_COLOR = 'rgb(var(--tvt))'
 
 // Carga la config de "Valores Reales". Usa la guardada solo si es de la versión
 // actual (formato con grupos); de lo contrario aplica los valores por defecto.
@@ -91,7 +91,7 @@ function TrendText({ delta, small = false }) {
     }
     const up = delta > 0
     return (
-        <span className={`inline-flex items-center gap-1 rounded-full font-medium ${small ? 'px-2 py-0.5 text-xs' : 'px-3 py-1 text-sm'} ${up ? 'bg-[rgb(var(--tp))] text-[rgb(var(--tvt))]' : 'bg-[rgb(var(--tap))] text-[#8a4511]'}`}>
+        <span className={`inline-flex items-center gap-1 rounded-full font-medium ${small ? 'px-2 py-0.5 text-xs' : 'px-3 py-1 text-sm'} ${up ? 'bg-[rgb(var(--tp))] text-[rgb(var(--tvt))]' : 'bg-[rgb(var(--tap))] text-[rgb(var(--tat))]'}`}>
             <span className="material-symbols-outlined" style={{ fontSize: small ? 14 : 18 }} aria-hidden="true">{up ? 'trending_up' : 'trending_down'}</span>
             {up ? 'Subió' : 'Bajó'} {fmtM3(Math.abs(delta))} m³ en 24 h
         </span>
@@ -104,7 +104,7 @@ function Sparkline({ values }) {
     return (
         <svg viewBox="0 0 100 36" preserveAspectRatio="none" className="w-full h-10" aria-hidden="true">
             <line x1="0" y1="18" x2="100" y2="18" stroke="rgb(var(--tg))" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-            <polyline points={`0,36 ${pts} 100,36`} fill="rgba(64,145,108,.16)" stroke="none" />
+            <polyline points={`0,36 ${pts} 100,36`} fill="rgb(var(--tc) / .28)" stroke="none" />
             <polyline points={pts} fill="none" stroke="rgb(var(--tm))" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
         </svg>
     )
@@ -218,7 +218,7 @@ function WaterHistoryChart({ data, capacities }) {
                                 <text x={padL - 8} y={y(p) + 4} textAnchor="end" fontSize="12" fill="rgb(var(--tl))">{p === 100 ? 'Lleno' : p === 50 ? '50%' : 'Vacío'}</text>
                             </g>
                         ))}
-                        <path d={area} fill="rgba(64,145,108,.16)" />
+                        <path d={area} fill="rgb(var(--tc) / .28)" />
                         <path d={line} fill="none" stroke="rgb(var(--tm))" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
                         {ticks.map(tk => (
                             <text key={tk.i} x={x(tk.i)} y={H - 8} textAnchor="middle" fontSize="12" fill="rgb(var(--tl))">{tk.label}</text>

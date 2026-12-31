@@ -87,9 +87,9 @@ export default function Conexiones() {
     })
 
     const [siteColors, setSiteColors] = useState({
-        platformAirbnb: '#2f4858',
-        platformBooking: '#006076',
-        platformGoogle: '#0094a8'
+        platformAirbnb: 'rgb(var(--tc))',
+        platformBooking: 'rgb(var(--tm))',
+        platformGoogle: 'rgb(var(--ta))'
     })
 
     const [saved, setSaved] = useState(false)
@@ -141,9 +141,6 @@ export default function Conexiones() {
                 if (savedConfig.siteColors) {
                     setSiteColors(prev => ({
                         ...prev,
-                        platformAirbnb: savedConfig.siteColors.platformAirbnb || prev.platformAirbnb,
-                        platformBooking: savedConfig.siteColors.platformBooking || prev.platformBooking,
-                        platformGoogle: savedConfig.siteColors.platformGoogle || prev.platformGoogle
                     }))
                 }
             } else {
@@ -311,7 +308,7 @@ export default function Conexiones() {
                                     max="50"
                                     value={config.heroBlurAmount || 15}
                                     onChange={(e) => handleChange('heroBlurAmount', parseInt(e.target.value))}
-                                    className="w-full h-3 rounded-lg appearance-none cursor-pointer bg-gray-200 dark:bg-gray-700 accent-[#2d6a4f]"
+                                    className="w-full h-3 rounded-lg appearance-none cursor-pointer bg-gray-200 dark:bg-gray-700 accent-[rgb(var(--ta))]"
                                 />
                                 <div className="flex justify-between text-xs text-text-muted mt-1">
                                     <span>0px (Nítido)</span>
@@ -364,7 +361,7 @@ export default function Conexiones() {
                         </div>
 
                         {/* Preview */}
-                        <div className="p-4 bg-slate-900 rounded-xl">
+                        <div className="p-4 bg-premium-forest rounded-xl">
                             <p className="text-xs text-text-muted mb-2">Vista previa del texto:</p>
                             <p className="text-2xl font-bold text-white">
                                 {config.heroRotatingPhrases?.[0]?.split(' ').slice(0, -1).join(' ')}{' '}
@@ -390,8 +387,8 @@ export default function Conexiones() {
                         {/* Airbnb */}
                         <div className="flex flex-col md:flex-row md:items-center gap-4">
                             <div className="flex items-center gap-3 md:w-48">
-                                <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ backgroundColor: `${siteColors.platformAirbnb}15` }}>
-                                    <span className="font-bold text-sm" style={{ color: siteColors.platformAirbnb }}>Air</span>
+                                <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ backgroundColor: 'rgb(var(--tgl))' }}>
+                                    <span className="font-bold text-sm" style={{ color: 'rgb(var(--tvt))' }}>Air</span>
                                 </div>
                                 <span className="font-medium text-text-main-light dark:text-text-main-dark">Airbnb</span>
                             </div>
@@ -410,8 +407,8 @@ export default function Conexiones() {
                         {/* Booking.com */}
                         <div className="flex flex-col md:flex-row md:items-center gap-4">
                             <div className="flex items-center gap-3 md:w-48">
-                                <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ backgroundColor: `${siteColors.platformBooking}15` }}>
-                                    <span className="font-bold text-sm" style={{ color: siteColors.platformBooking }}>B</span>
+                                <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ backgroundColor: 'rgb(var(--tgl))' }}>
+                                    <span className="font-bold text-sm" style={{ color: 'rgb(var(--tvt))' }}>B</span>
                                 </div>
                                 <span className="font-medium text-text-main-light dark:text-text-main-dark">Booking.com</span>
                             </div>
@@ -430,8 +427,8 @@ export default function Conexiones() {
                         {/* Google Calendar */}
                         <div className="flex flex-col md:flex-row md:items-center gap-4">
                             <div className="flex items-center gap-3 md:w-48">
-                                <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ backgroundColor: `${siteColors.platformGoogle}15` }}>
-                                    <span className="material-symbols-outlined text-lg" style={{ color: siteColors.platformGoogle }}>event</span>
+                                <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ backgroundColor: 'rgb(var(--tgl))' }}>
+                                    <span className="material-symbols-outlined text-lg" style={{ color: 'rgb(var(--tvt))' }}>event</span>
                                 </div>
                                 <span className="font-medium text-text-main-light dark:text-text-main-dark">Google Calendar</span>
                             </div>

@@ -190,7 +190,7 @@ export default function House3D({ onOpenSpace, onClose, start = 'fachadas', embe
                 const at = new THREE.Vector3(r.at[0], (r.y ?? 0) + 1, r.at[1]), near = r.id === 'casa' ? 34 : 25
                 tween = { t0: performance.now() - (reduce ? 1000 : 0), p0: camera.position.clone(), a0: controls.target.clone(), y0: FLOOR_H, to: { at, pos: at.clone().addScaledVector(new THREE.Vector3(-13, 9, 5.5).normalize(), near * (camera.aspect < 0.8 ? 1.15 : 1)), y: FLOOR_H } }
             }
-            pick.forEach(m => { if (m.material.emissive) { m.material.emissive.set(m.userData.room === selected ? '#f0913a' : '#000000'); m.material.emissiveIntensity = 0.55 } })
+            pick.forEach(m => { if (m.material.emissive) { m.material.emissive.set(m.userData.room === selected ? (window.Tema?.color('ta').replaceAll(' ', ',') || '#5ee74d') : '#000000'); m.material.emissiveIntensity = 0.55 } })
             setPicked(selected)
             wake()
         }

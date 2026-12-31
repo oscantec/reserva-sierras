@@ -2,6 +2,8 @@
    De ellos salen los demás tonos. Si no se ha guardado ninguno, quedan los del diseño. */
 (function () {
   var DEFECTO = { verde: '#16291f', gris: '#f7f7f7', naranja: '#f0913a' }
+  // Con estos arranca quien entra por primera vez, mientras llega lo guardado
+  var INICIAL = { verde: '#191b1a', gris: '#efeee8', naranja: '#5ee74d' }
   var FLECHA = function (h) { return 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%23' + h + '\' stroke-width=\'2\' stroke-linecap=\'round\'%3E%3Cpath d=\'M7 17 17 7M8 7h9v9\'/%3E%3C/svg%3E")' }
   // Tonos exactos del diseño: --tv verde, --tn noche, --tm musgo, --tf y --te filtro de la foto, --tl texto de apoyo,
   // --ti tinta, --tg gris, --tgd y --tgl gris más oscuro y más claro, --th texto sobre fondo oscuro,
@@ -34,7 +36,7 @@
 
   function limpio(t) {
     t = t || {}; var o = {}
-    for (var k in DEFECTO) o[k] = esHex(t[k]) ? t[k].toLowerCase() : DEFECTO[k]
+    for (var k in DEFECTO) o[k] = esHex(t[k]) ? t[k].toLowerCase() : INICIAL[k]
     return o
   }
   // El principal y el de los botones se usan TAL CUAL. Solo el claro se aclara si no deja leer
@@ -74,17 +76,16 @@
     o.sh = o.th; o.sn = o.tn; o.sb = o.tb; o.sam = o.am
     return o
   }
-  // Los verdes viejos que aún guarda la configuración siguen al color nuevo; los que se hayan cambiado a mano no se tocan
-  function adaptar(colores, tema) {
+  // Los verdes viejos que aún guarda la configuración siguen a los tres colores
+  var FONDO = { '#1b4332': 'tv', '#214d3a': 'tv', '#2d6a4f': 'tm', '#40916c': 'tm', '#3a624c': 'tm', '#081c15': 'tv', '#111b0e': 'tv', '#2a3d24': 'tm', '#00a658': 'ta', '#16382a': 'tv', '#0a2429': 'tv', '#74c69d': 'tc', '#95d5b2': 'tc', '#b7e4c7': 'tk', '#b7d8c2': 'tk', '#bfd3c5': 'tk', '#c5e5d3': 'tk', '#d8f3dc': 'tp', '#e7f0ea': 'tp', '#eef4f0': 'tgl', '#f0f6f2': 'tgl', '#f8fbf9': 'tgl', '#f8fcf6': 'tgl' }
+  var LETRA = { '#1b4332': 'tvt', '#214d37': 'tvt', '#16382a': 'tvt', '#182c25': 'ti', '#2d6a4f': 'tmt', '#40916c': 'tmt', '#577767': 'tl', '#ffffff': 'th', '#d8f3dc': 'th', '#b7d8c2': 'th', '#f3fbf5': 'th' }
+  var PLATAFORMA = { platformAirbnb: 'tc', platformBooking: 'tm', platformGoogle: 'ta', platformDirecta: 'ta' }
+  function adaptar(colores) {
     if (!colores) return colores
-    var o = derivar(tema), v = num(o.tv), m = num(o.tm), th = num(o.th), al = o.li === '.06' ? BLANCO : NEGRO, r = {}
-    var fondo = function (c) { return hasta(c, al, function (x) { return contraste(x, th) >= 4.5 }) }
-    var FONDO = { '#1b4332': v, '#214d3a': fondo(mezcla(v, BLANCO, .06)), '#2d6a4f': m, '#40916c': fondo(mezcla(m, BLANCO, .15)), '#3a624c': fondo(mezcla(m, BLANCO, .1)) }
-    var LETRA = { '#1b4332': num(o.tvt), '#182c25': num(o.ti), '#2d6a4f': num(o.tmt), '#40916c': num(o.tmt), '#577767': num(o.tl), '#ffffff': th, '#d8f3dc': th, '#b7d8c2': th }
-    var OTRO = { '#74c69d': .5, '#95d5b2': .6, '#b7e4c7': .72, '#bfd3c5': .75, '#d8f3dc': .85, '#e7f0ea': .9, '#eef4f0': .94, '#f0f6f2': .95 }
+    var r = {}
     for (var k in colores) {
-      var c = String(colores[k]).toLowerCase(), letra = /(Text|Title|Icon)$|^text|^iconColor/.test(k), x = letra ? LETRA[c] : FONDO[c] || (OTRO[c] && mezcla(m, BLANCO, OTRO[c]))
-      r[k] = x ? hex(x) : colores[k]
+      var c = String(colores[k]).toLowerCase(), letra = /(Text|Title|Icon|Muted)$|^text|^iconColor/.test(k), x = PLATAFORMA[k] || (letra ? LETRA : FONDO)[c]
+      r[k] = x ? 'rgb(var(--' + x + '))' : colores[k]
     }
     return r
   }

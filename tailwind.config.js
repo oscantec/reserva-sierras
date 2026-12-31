@@ -1,3 +1,8 @@
+import paleta from 'tailwindcss/colors'
+
+const tono = (k) => `rgb(var(--${k}) / <alpha-value>)`
+const verdes = { 50: tono('tp'), 100: tono('tp'), 200: tono('tk'), 300: tono('tk'), 400: tono('tc'), 500: tono('tmt'), 600: tono('tmt'), 700: tono('tmt'), 800: tono('tvt'), 900: tono('tvt') }
+
 /** @type {import('tailwindcss').Config} */
 export default {
     content: [
@@ -8,6 +13,10 @@ export default {
     theme: {
         extend: {
             colors: {
+                gray: paleta.neutral,
+                slate: paleta.neutral,
+                green: verdes,
+                emerald: verdes,
                 // === BOTONES ===
                 "primary": "var(--color-btn-primary)",
                 "primary-hover": "var(--color-btn-primary-hover)",
@@ -110,7 +119,7 @@ export default {
                     cream: "#e7e7e7",
                     sand: "#dadada",
                     gold: "rgb(var(--tad) / <alpha-value>)",
-                    "gold-light": "#fde6cf",
+                    "gold-light": tono('tap'),
                     ink: "rgb(var(--ti) / <alpha-value>)",
                     mist: "#f3f3f3",
                     mango: "rgb(var(--ta) / <alpha-value>)",
@@ -130,10 +139,10 @@ export default {
                 "premium-body": ["Archivo", "system-ui", "sans-serif"],
             },
             boxShadow: {
-                "premium-sm": "0 1px 2px rgba(22,48,43,0.06), 0 2px 8px rgba(22,48,43,0.04)",
-                "premium": "0 2px 8px rgba(22,48,43,0.06), 0 12px 32px rgba(22,48,43,0.10)",
-                "premium-lg": "0 4px 16px rgba(22,48,43,0.08), 0 24px 64px rgba(22,48,43,0.14)",
-                "gold-glow": "0 0 0 1px rgba(27,67,50,0.25), 0 8px 24px rgba(27,67,50,0.18)",
+                "premium-sm": "0 1px 2px rgb(var(--ti) / 0.06), 0 2px 8px rgb(var(--ti) / 0.04)",
+                "premium": "0 2px 8px rgb(var(--ti) / 0.06), 0 12px 32px rgb(var(--ti) / 0.10)",
+                "premium-lg": "0 4px 16px rgb(var(--ti) / 0.08), 0 24px 64px rgb(var(--ti) / 0.14)",
+                "gold-glow": "0 0 0 1px rgb(var(--ti) / 0.25), 0 8px 24px rgb(var(--ti) / 0.18)",
             },
             borderRadius: {
                 "premium": "1.25rem",

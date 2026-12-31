@@ -61,10 +61,10 @@ export default function CheckIn() {
 
     // Colores configurables
     const [siteColors, setSiteColors] = useState({
-        warningBg: '#2d6a4f',
-        warningText: '#ffffff',
-        warningIcon: '#ffffff',
-        warningBorder: '#1b4332'
+        warningBg: 'rgb(var(--tm))',
+        warningText: 'rgb(var(--th))',
+        warningIcon: 'rgb(var(--th))',
+        warningBorder: 'rgb(var(--tv))'
     })
 
     // Contenido dinámico de la página

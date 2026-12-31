@@ -7,12 +7,12 @@ export default function Calendario() {
     const [currentDate, setCurrentDate] = useState(new Date())
     const [config, setConfig] = useState(null)
     const [siteColors, setSiteColors] = useState({
-        todayBorder: '#2d6a4f',
-        todayText: '#1b4332',
-        todayPulse: '#40916c',
-        platformAirbnb: '#2f4858',
-        platformBooking: '#006076',
-        platformGoogle: '#0094a8'
+        todayBorder: 'rgb(var(--ta))',
+        todayText: 'rgb(var(--tvt))',
+        todayPulse: 'rgb(var(--ta))',
+        platformAirbnb: 'rgb(var(--tc))',
+        platformBooking: 'rgb(var(--tm))',
+        platformGoogle: 'rgb(var(--ta))'
     })
 
     useEffect(() => {
@@ -45,9 +45,6 @@ export default function Calendario() {
                         todayBorder: configData.siteColors.todayBorder || prev.todayBorder,
                         todayText: configData.siteColors.todayText || prev.todayText,
                         todayPulse: configData.siteColors.todayPulse || prev.todayPulse,
-                        platformAirbnb: configData.siteColors.platformAirbnb || prev.platformAirbnb,
-                        platformBooking: configData.siteColors.platformBooking || prev.platformBooking,
-                        platformGoogle: configData.siteColors.platformGoogle || prev.platformGoogle
                     }))
                 }
             }
@@ -96,7 +93,7 @@ export default function Calendario() {
             case 'airbnb': return siteColors.platformAirbnb
             case 'booking': return siteColors.platformBooking
             case 'google': return siteColors.platformGoogle
-            default: return '#888888'
+            default: return 'rgb(var(--tk))'
         }
     }
 
@@ -196,7 +193,7 @@ export default function Calendario() {
 
                                     if (status === 'reserved') {
                                         // Reserved: Dark gray background
-                                        buttonClass += "bg-gray-800 text-white font-bold shadow-md"
+                                        buttonClass += "bg-premium-forest font-bold shadow-md"
                                     } else if (status === 'past') {
                                         // Past: Light gray background
                                         buttonClass += "bg-gray-200 text-gray-400 cursor-not-allowed"
@@ -222,7 +219,7 @@ export default function Calendario() {
                                                         <span
                                                             key={i}
                                                             className="w-4 h-1 rounded-full"
-                                                            style={{ backgroundColor: p.color }}
+                                                            style={{ backgroundColor: p.color, boxShadow: '0 0 0 1px rgb(var(--th) / .75)' }}
                                                             title={p.source}
                                                         />
                                                     ))}
@@ -249,7 +246,7 @@ export default function Calendario() {
                     {/* Legend - Centered */}
                     <div className="mt-6 flex flex-wrap justify-center gap-6 text-sm text-gray-600 border-t border-gray-200 pt-4">
                         <div className="flex items-center gap-2">
-                            <div className="size-3 rounded-full bg-gray-800"></div>
+                            <div className="size-3 rounded-full bg-premium-forest"></div>
                             <span>Reservado</span>
                         </div>
                         <div className="flex items-center gap-2">

@@ -2495,7 +2495,7 @@ export default function AdminContenido() {
                 {/* Info Banner */}
                 <div className="bg-gray-50 border border-gray-200 rounded-xl p-5">
                     <div className="flex items-start gap-4">
-                        <div className="w-12 h-12 rounded-xl flex items-center justify-center" style={{ background: 'linear-gradient(to bottom right, #40916c, #1b4332)' }}>
+                        <div className="w-12 h-12 rounded-xl flex items-center justify-center" style={{ background: 'linear-gradient(rgb(var(--tm)), rgb(var(--tv)))' }}>
                             <span className="material-symbols-outlined text-white text-2xl">text_format</span>
                         </div>
                         <div className="flex-1">
@@ -2705,7 +2705,7 @@ export default function AdminContenido() {
                 {/* Info Banner */}
                 <div className="bg-gray-50 border border-gray-200 rounded-xl p-5">
                     <div className="flex items-start gap-4">
-                        <div className="w-12 h-12 rounded-xl flex items-center justify-center" style={{ background: 'linear-gradient(to bottom right, #1b4332, #1e2e1a)' }}>
+                        <div className="w-12 h-12 rounded-xl flex items-center justify-center" style={{ background: 'linear-gradient(rgb(var(--tm)), rgb(var(--tv)))' }}>
                             <span className="material-symbols-outlined text-white text-2xl">palette</span>
                         </div>
                         <div className="flex-1">

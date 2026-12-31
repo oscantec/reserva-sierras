@@ -49,8 +49,8 @@ export default function Login() {
                 <div className="admin-login__card bg-white rounded-3xl shadow-2xl shadow-green-900/10 p-8 border border-white/50">
                     {/* Logo & Header */}
                     <div className="text-center mb-8">
-                        <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl shadow-lg shadow-card mb-4" style={{ background: 'linear-gradient(to bottom right, #40916c, #1b4332)' }}>
-                            <span className="material-symbols-outlined text-white text-3xl">cabin</span>
+                        <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl shadow-lg shadow-card mb-4" style={{ background: 'rgb(var(--ta))', color: 'rgb(var(--ts))' }}>
+                            <span className="material-symbols-outlined text-3xl">cabin</span>
                         </div>
                         <h1 className="text-2xl font-bold text-gray-900">Panel de Administración</h1>
                         <p className="text-text-muted mt-1">Reserva de las Sierras</p>

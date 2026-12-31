@@ -575,12 +575,12 @@ export default function Booking() {
 
                                             // 3. DEFINICIÓN DE COLORES (IZQUIERDA | DERECHA)
                                             const cTrans = "transparent"
-                                            const cGray = "rgba(239, 233, 220, 0.85)" // premium-sand (reservado)
+                                            const cGray = "rgb(var(--tgd))" // premium-sand (reservado)
 
                                             // Selección: premium-forest sólido para inicio/fin,
                                             // premium-pine al 15% para los días intermedios del rango
-                                            const cGreen = "#16302B" // premium-forest
-                                            const cRange = "rgba(31, 74, 62, 0.15)" // premium-pine/15
+                                            const cGreen = "rgb(var(--tv))" // premium-forest
+                                            const cRange = "rgb(var(--ta) / 0.22)" // premium-pine/15
 
                                             let leftColor = cTrans
                                             let rightColor = cTrans
