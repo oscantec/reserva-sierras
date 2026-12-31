@@ -4,7 +4,7 @@ import { LOTE, VIA } from './modelo/terrain'
 
 const cash = (v) => '$' + Math.round(v).toLocaleString('es-CO'), num = (v, d = 2) => v.toLocaleString('es-CO', { minimumFractionDigits: d, maximumFractionDigits: d })
 export const CAPS = ['Licencia', 'Tierra y base', 'Cimientos y anclajes', 'Estructura', 'Cubierta y acabados', 'Baño, cocina y redes', 'Transporte']
-const IDS = ['empalme-3-geocelda', 'empalme-4-huella', 'via-parqueo', 'portada-parqueadero', 'piscina-295x630', 'pergola-420x500', 'terraza-610x244', 'lindero-teja', 'traslado-cubierta', 'via-publica-182m', 'cabana-488x366', 'malla-via'], linea = (r) => (+r.cantidad || 0) * (+r.precio || 0), suma = (l) => l.reduce((s, r) => s + linea(r), 0)
+const IDS = ['empalme-3-geocelda', 'empalme-4-huella', 'via-parqueo', 'portada-parqueadero', 'piscina-295x630', 'pergola-420x500', 'terraza-610x244', 'lindero-teja', 'traslado-cubierta', 'via-publica-182m', 'cabana-488x366', 'malla-via', 'tanque-australiano'], linea = (r) => (+r.cantidad || 0) * (+r.precio || 0), suma = (l) => l.reduce((s, r) => s + linea(r), 0)
 export const costos = (p) => { const ob = p.filas.filter(r => r.tipo !== 'Mano de obra'), mo = p.filas.filter(r => r.tipo === 'Mano de obra'), b = suma(ob), x = b * (+p.imprevistos || 0) / 100; return { ob, mo, x, total: b + x, mano: suma(mo) } }
 export function useEmpalmes(store) { const [l, set] = useState([]); useEffect(() => { const stop = store.watch(rows => set(IDS.map(id => rows.find(r => r.id === id))), () => {}); return () => stop?.() }, [store]); return l }
 

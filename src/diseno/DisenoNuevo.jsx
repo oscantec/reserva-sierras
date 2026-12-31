@@ -14,6 +14,8 @@ import { VISTA_PO, VISTA_PO2, estructuraP, quitarPorton } from './portada'
 import { VISTA_K, VISTA_G, VISTA_P as VISTA_E0, VISTA_T, VISTA_V, rebajeVia } from './via'
 import Lindero, { Alzado } from './Lindero'
 import { DetalleM, PerfilM } from './Malla'
+import { CorteT, PlantaT } from './Tanque'
+import { AL_LINDERO, CORTE_MAX, CORTE_V, DISTANCIA, VISTA_TA, VISTA_TA2, VISTA_TA3, rebajeTanque } from './tanque'
 import { VISTA_M, VISTA_M2, VISTA_M3, estructuraM, quitarCerca } from './malla'
 import { VISTA_L, VISTA_L3, estructuraL } from './lindero'
 import Traslado from './Traslado'
@@ -29,7 +31,7 @@ import Empalme from './Empalme'
 import Ficha, { useEmpalmes, Tabla } from './Ficha'
 import { VISTA_E, VISTA_H, VISTA_TB, rebaje } from './empalme'
 const VISTA_S = { p: new THREE.Vector3(-11.5, -1.9, 12.8), t: new THREE.Vector3(-5.6, -1.4, 9.2) }
-const VISTAS = { pergola: VISTA, piscina: VISTA_P, via: VISTA_V, portada: VISTA_PO, empalme: VISTA_E, huella: VISTA_H, lindero: VISTA_L, malla: VISTA_M2, traslado: VISTA_Q, publica: VISTA_PU, cabana: VISTA_C }
+const VISTAS = { pergola: VISTA, piscina: VISTA_P, via: VISTA_V, portada: VISTA_PO, empalme: VISTA_E, huella: VISTA_H, lindero: VISTA_L, malla: VISTA_M2, tanque: VISTA_TA, traslado: VISTA_Q, publica: VISTA_PU, cabana: VISTA_C }, num1 = (v) => v.toLocaleString('es-CO', { maximumFractionDigits: 1 })
 import './diseno.css'
 
 // Trabaja sobre una copia propia del 3D (carpeta modelo): lo que cambie aquí no toca la página pública
@@ -109,7 +111,7 @@ export default function DisenoNuevo({ store, ajustes, proyectos }) {
         const { scene, G, mats, controls, dom, camera } = api
         const groups = CAMBIOS.map(c => { const b = new Bin({ ...mats, caja: new THREE.MeshStandardMaterial({ color: '#7a6244', roughness: 1 }), celda: new THREE.MeshStandardMaterial({ color: '#15181a', roughness: 0.7 }), galva: new THREE.MeshStandardMaterial({ color: '#b3b9ba', roughness: 0.45, metalness: 0.4 }), acero: new THREE.MeshStandardMaterial({ color: '#33383a', roughness: 0.5, metalness: 0.3 }), placa: new THREE.MeshStandardMaterial({ color: '#c4c1b8', roughness: 0.9 }), cuneta: new THREE.MeshStandardMaterial({ color: '#a9adab', roughness: 0.95 }), raya: new THREE.MeshStandardMaterial({ color: '#8f8c84', roughness: 1 }), marco: new THREE.MeshStandardMaterial({ color: '#43494c', roughness: 0.7 }), glassGris: new THREE.MeshStandardMaterial({ color: '#4a5055', roughness: 0.25, transparent: true, opacity: 0.66, depthWrite: false, side: THREE.DoubleSide }), verde: new THREE.MeshStandardMaterial({ color: '#4c9a62', roughness: 0.6 }), tabla: new THREE.MeshStandardMaterial({ color: '#9a6a43', roughness: 0.8 }) }); c.hacer().dibujar(b); const g = b.build(new THREE.Group()); g.visible = seVe(c); (c.piso2 ? G.p2 : scene).add(g); return g })
         api.quitar.forEach(q => { q.visible = !tapa(q) })
-        const quitaM = quitarCerca(scene, mats, groups)
+        const quitaM = quitarCerca(scene, mats, groups), bajaT = rebajeTanque(scene, mats, groups); bajaT(onRef.current)
         const ie = groups.filter((x, i) => RAMPA.includes(CAMBIOS[i].obra)), rebaja = rebaje(scene, mats, ie); rebaja(onRef.current, RAMPA.indexOf(cual.current.rampa))
         const rebajaV = rebajeVia(scene, mats, groups); rebajaV(onRef.current)
         const quitaP = quitarPorton(scene, mats, groups); quitaP(onRef.current)
@@ -117,7 +119,7 @@ export default function DisenoNuevo({ store, ajustes, proyectos }) {
         const malla = new THREE.GridHelper(14, 14, '#ff7a1a', '#ffffff'); malla.material.transparent = true; malla.material.opacity = 0.55; malla.position.set(-8, 0, 8.5); malla.rotation.y = -1.231; malla.visible = false; scene.add(malla)
         const down = new THREE.Group(), up = new THREE.Group(); scene.add(down); G.p2.add(up)
         const look = { color: '#ff7a1a', depthTest: false, transparent: true, toneMapped: false }
-        model.current = { ...api, rebaja, rebajaV, quitaP, quitaC, quitaM, malla, groups, down, up, line: new THREE.MeshBasicMaterial(look), fill: new THREE.MeshBasicMaterial({ ...look, opacity: 0.35, side: THREE.DoubleSide }) }
+        model.current = { ...api, rebaja, rebajaV, quitaP, quitaC, quitaM, bajaT, malla, groups, down, up, line: new THREE.MeshBasicMaterial(look), fill: new THREE.MeshBasicMaterial({ ...look, opacity: 0.35, side: THREE.DoubleSide }) }
         // Punto del modelo que queda debajo del dedo o del mouse
         const ray = new THREE.Raycaster(), ptr = new THREE.Vector2()
         const hit = (e) => {
@@ -194,7 +196,7 @@ export default function DisenoNuevo({ store, ajustes, proyectos }) {
     const g = grados
     const deLado = () => { const m = model.current; if (!m) return; m.controls.target.set(-8.5, -2.4, 8.5); m.camera.position.set(-10.5, 0.6, 24); m.controls.update(); m.redraw() }
 
-    const vista3d = () => { const m = model.current; if (!m) return; m.groups.forEach((x, i) => { x.visible = seVe(CAMBIOS[i]) }); m.rebajaV(onRef.current); m.rebaja(onRef.current, RAMPA.indexOf(cual.current.rampa)); m.lejos(cual.current.obra === 'publica'); m.quitaP(onRef.current); m.quitaC(onRef.current); m.quitaM(onRef.current); m.quitar.forEach(q => { q.visible = !tapa(q) }); m.redraw() }
+    const vista3d = () => { const m = model.current; if (!m) return; m.groups.forEach((x, i) => { x.visible = seVe(CAMBIOS[i]) }); m.rebajaV(onRef.current); m.rebaja(onRef.current, RAMPA.indexOf(cual.current.rampa)); m.lejos(cual.current.obra === 'publica'); m.quitaP(onRef.current); m.quitaC(onRef.current); m.quitaM(onRef.current); m.bajaT(onRef.current); m.quitar.forEach(q => { q.visible = !tapa(q) }); m.redraw() }
     const show = (v) => { setOn(v); onRef.current = v; vista3d() }
     const elegir = (o, v) => { cual.current = { obra: o, opcion: v, rampa: RAMPA.includes(o) ? o : cual.current.rampa }; setObra(o); setOpcion(v); show(true) }
     const abrir = (o) => { elegir(o, o === 'empalme' ? 'geo' : 'completa'); if (o === 'terraza') return deLado(); const m = model.current, v = VISTAS[o]; if (m) { m.controls.target.copy(v.t); m.camera.position.copy(v.p); m.controls.update(); m.redraw() } }
@@ -203,7 +205,7 @@ export default function DisenoNuevo({ store, ajustes, proyectos }) {
 
     return (
         <div className={`diseno${draft ? ' is-drawing' : ''}`}>
-            <div className="dn-grupos" role="group" aria-label="Qué obra ver">{[['Entrada', [['via', 'Vía y parqueo'], ['traslado', 'Cubierta del parqueo'], ['portada', 'Portada']]], ['Vía pública, opciones', [['empalme', 'Empalme'], ['huella', 'Rampa en huellas'], ['publica', 'Vía completa']]], ['Casa', [['piscina', 'Piscina'], ['pergola', 'Pérgola'], ['terraza', 'Terraza']]], ['Lote', [['lindero', 'Lindero'], ['malla', 'Malla del camino'], ['cabana', 'Cabaña']]]].map(([gr, l]) => <div key={gr}><span>{gr}</span><div className="diseno-compara dn-obras">{l.map(([id, t]) => <button key={id} type="button" aria-pressed={obra === id} onClick={() => abrir(id)}>{t}</button>)}</div></div>)}</div>
+            <div className="dn-grupos" role="group" aria-label="Qué obra ver">{[['Entrada', [['via', 'Vía y parqueo'], ['traslado', 'Cubierta del parqueo'], ['portada', 'Portada']]], ['Vía pública, opciones', [['empalme', 'Empalme'], ['huella', 'Rampa en huellas'], ['publica', 'Vía completa']]], ['Casa', [['piscina', 'Piscina'], ['pergola', 'Pérgola'], ['terraza', 'Terraza']]], ['Lote', [['lindero', 'Lindero'], ['malla', 'Malla del camino'], ['cabana', 'Cabaña'], ['tanque', 'Tanque de agua']]]].map(([gr, l]) => <div key={gr}><span>{gr}</span><div className="diseno-compara dn-obras">{l.map(([id, t]) => <button key={id} type="button" aria-pressed={obra === id} onClick={() => abrir(id)}>{t}</button>)}</div></div>)}</div>
             {CAMBIOS.length > 0 && <div className="diseno-compara" role="group" aria-label="Comparar"><button type="button" aria-pressed={!on} onClick={() => show(false)}>Hoy</button><button type="button" aria-pressed={on} onClick={() => show(true)}>Todo implementado</button></div>}
             {grados == null ? <p className="dnp-empty">Abriendo el 3D…</p> : <Lienzo key={grados} vista={vista} onView={setVista} onScene={onScene} onTap={tap} onFrame={frame} overlay={overlay} />}
             <div className="dns-bar" role="toolbar" aria-label="Marcar en el 3D">
@@ -382,6 +384,28 @@ export default function DisenoNuevo({ store, ajustes, proyectos }) {
                 <h3 className="dnp-h3">Piezas</h3>
                 <Piezas k={conDespiece(cabana())} />
                 <p className="dnp-status">Es un predimensionamiento. Falta medir en sitio la pendiente y la distancia al lindero, ubicar y medir el foso séptico, medir el recorrido de la luz, y revisar viento, sismo, uniones y el empuje de la ladera.</p></>}
+            </section>}
+            {g != null && obra === 'tanque' && <section className="dnp dnt" aria-label="Tanque australiano de reserva de agua">
+                <div className="dnp-head"><h2>Tanque australiano de reserva, 12.000 litros</h2><span className="dnt-tag">Prediseño</span></div>
+                <p className="dnp-status">Justo abajo de los tanques de arriba. Se llena solo desde ellos y baja solo a la casa, sin bomba. Lámina corrugada galvanizada por fuera y geomembrana por dentro.</p>
+                <div className="dns-nivel" style={{ margin: '12px 0' }}><button type="button" onClick={() => { elegir('tanque', 'completa'); mirar(VISTA_TA) }}>Ver desde abajo</button><button type="button" onClick={() => { elegir('tanque', 'abierta'); mirar(VISTA_TA2) }}>Ver sin la tapa</button><button type="button" onClick={() => { elegir('tanque', 'completa'); mirar(VISTA_TA3) }}>Ver desde arriba</button></div>
+                <Tabla p={empalmes[12]} />
+                <h3 className="dnp-h3">Corte del terreno</h3>
+                <CorteT />
+                <h3 className="dnp-h3">Diseño</h3>
+                <table className="dnt-tabla dnt-dos"><tbody>
+                    <tr><td>Tanque</td><td>3,73 m de diámetro y 1,10 m de alto, un anillo, según la cotización CR-000255. Lámina calibre 18 y geomembrana HDPE calibre 40. Llegan por piezas y se arman con tornillos en el sitio. Con esas medidas caben 12.000 litros llenos hasta el borde, y unos 10.900 con el agua a 1 m</td></tr>
+                    <tr><td>Sitio</td><td>A unos {num1(DISTANCIA)} m de los tanques de arriba y a {num1(AL_LINDERO)} m del lindero</td></tr>
+                    <tr><td>Plano</td><td>Redondo, de 4,53 m: el tanque y 40 cm de paso, lo justo para apretar los tornillos. Todo en corte, unos {Math.round(CORTE_V)} m³, porque lleno y con la placa pesa unas 15 toneladas y no puede quedar sobre relleno. El corte de atrás llega a {num1(CORTE_MAX)} m y sigue inclinado</td></tr>
+                    <tr><td>Placa</td><td>De concreto, redonda, de 3,90 m de diámetro y 7 cm, con una malla electrosoldada de 4 mm partida en dos. Va sobre el piso apisonado y se afina bien lisa. Encima, geotextil para cuidar la geomembrana. Son 0,85 m³ de concreto</td></tr>
+                    <tr><td>Llenado</td><td>Tubo de 1 pulgada desde los tanques de arriba, con registro y flotador: cuando se llena, se cierra solo</td></tr>
+                    <tr><td>Salida</td><td>Tubo de 1 pulgada, con registro y cheque, unido a la tubería que baja a la casa</td></tr>
+                    <tr><td>Rebose</td><td>Tubo de 2 pulgadas que recibe también el desagüe, y suelta el agua sobre piedra, lejos del plano</td></tr>
+                    <tr><td>Tapa</td><td>Polisombra del 80 % doble, amarrada al borde: menos algas, hojas y zancudos. No aguanta el peso de una persona</td></tr>
+                </tbody></table>
+                <h3 className="dnp-h3">Planta</h3>
+                <PlantaT />
+                <p className="dnp-status">Falta medir en sitio la pendiente, por dónde baja hoy la tubería a la casa y el camino para subir las láminas. La tierra del corte se riega en capas delgadas, lejos del borde de abajo del plano, para que no ruede hacia la casa. El agua guardada así no es para tomar sin tratarla.</p>
             </section>}
             {g != null && obra === 'malla' && <section className="dnp dnt" aria-label="Malla eslabonada sobre el camino">
                 <div className="dnp-head"><h2>Cerramiento en malla eslabonada sobre el camino, 72 m</h2><span className="dnt-tag">Prediseño</span></div>
