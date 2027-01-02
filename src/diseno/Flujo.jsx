@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 // Flujo por meses: cada proyecto es una barra. Los valores salen siempre del presupuesto; aquí se guarda el mes, la duración, los aportes y lo que cada obra costó de verdad (real), que manda sobre lo proyectado
-const CORTO = { 'via-parqueo': 'Vía y parqueo', 'arreglo-casa-grietas': 'Arreglo casa: grietas', 'traslado-cubierta': 'Techo de los carros', 'cabana-488x366': 'Cabaña', 'terraza-610x244': 'Terraza', 'lindero-teja': 'Lindero', 'malla-via': 'Malla del camino', 'tanque-australiano': 'Tanque de agua', 'pergola-420x500': 'Pérgola', 'portada-parqueadero': 'Portada', 'piscina-295x630': 'Piscina', 'empalme-3-geocelda': 'Vía pública: empalme', 'empalme-4-huella': 'Vía pública: rampa', 'via-publica-182m': 'Vía pública completa' }
-const ORDEN = Object.keys(CORTO), CABANA = 'cabana-488x366', LIC = ':licencia', MES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'], LARGO = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
+const CORTO = { 'via-parqueo': 'Vía y parqueo', 'arreglo-casa-grietas': 'Arreglo casa: grietas', 'traslado-cubierta': 'Techo de los carros', 'cabana-488x366': 'Cabaña de abajo', 'cabana-arriba-732x488': 'Cabaña de arriba', 'terraza-610x244': 'Terraza', 'lindero-teja': 'Lindero', 'malla-via': 'Malla del camino', 'tanque-australiano': 'Tanque de agua', 'pergola-420x500': 'Pérgola', 'portada-parqueadero': 'Portada', 'piscina-295x630': 'Piscina', 'empalme-3-geocelda': 'Vía pública: empalme', 'empalme-4-huella': 'Vía pública: rampa', 'via-publica-182m': 'Vía pública completa' }
+const ORDEN = Object.keys(CORTO), CABANA = 'cabana-488x366', ARRIBA = 'cabana-arriba-732x488', esCab = (b) => b.id === CABANA || b.id === ARRIBA, LIC = ':licencia', MES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'], LARGO = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 const DATOS = [['ini', 'Aporte propio inicial', 25e6, ''], ['casa', 'Aporte casa', 35e5, 'libre al mes'], ['cabana', 'Aporte cabaña', 15e5, 'libre al mes, desde que se alquile']]
 const VACIO = { N: 12, d: Object.fromEntries(DATOS.map(x => [x[0], x[2]])), p: {}, de: '' }
 const pes = (v) => Math.round(v).toLocaleString('es-CO'), mi = (v) => (Math.round(v / 1e5) / 10 || 0).toLocaleString('es-CO'), mm = (v) => { const a = Math.abs(v); return (v < 0 ? '-$' : '$') + (a < 1e6 ? pes(Math.round(a / 1000) * 1000) : mi(a) + ' millones') }, num = (t) => +String(t).replace(/\D/g, '') || 0
@@ -17,8 +17,8 @@ function barras(todos) {
 }
 // Un proyecto que todavía no tiene mes queda después del último
 function situar(l, plan) { const fin = Math.max(0, ...l.filter(b => plan.p[b.id]).map(b => plan.p[b.id].m + plan.p[b.id].n - 1)); let k = fin
-    return l.map(b => { const q = plan.p[b.id]; if (!q) { k = Math.min(plan.N, k + 1); return { ...b, m: k, n: 1, nuevo: true } } const m = Math.min(q.m, plan.N); return { ...b, m, n: Math.min(q.n, plan.N + 1 - m) } }) }
-function correr(l, plan) { const cab = l.find(b => b.id === CABANA), desde = cab ? cab.m + cab.n : 999, d = plan.d, r = [], una = (k) => (k === (d.mes || 0) ? d.ini : 0) + (plan.extra || []).reduce((s, x) => s + (x.m === k ? x.v : 0), 0), hoy = una(0); let c = hoy
+    return l.map(b => { const q = plan.p[b.id] || plan.p[b.id.replace(ARRIBA, CABANA)]; if (!q) { k = Math.min(plan.N, k + 1); return { ...b, m: k, n: 1, nuevo: true } } const m = Math.min(q.m, plan.N); return { ...b, m, n: Math.min(q.n, plan.N + 1 - m) } }) }
+function correr(l, plan) { const cab = l.find(esCab), desde = cab ? cab.m + cab.n : 999, d = plan.d, r = [], una = (k) => (k === (d.mes || 0) ? d.ini : 0) + (plan.extra || []).reduce((s, x) => s + (x.m === k ? x.v : 0), 0), hoy = una(0); let c = hoy
     for (let k = 1; k <= plan.N; k++) { const a = k >= desde, i = d.casa + (a ? d.cabana : 0) + una(k), o = l.reduce((s, b) => s + (k >= b.m && k < b.m + b.n ? b.v / b.n : 0), 0); c += i - o; r.push({ k, i, o, c }) }
     return { r, desde, hoy } }
 
@@ -70,7 +70,7 @@ export default function Flujo({ todos, cuenta, marcar, marcas, aplicar, ajustes,
     const agregar = (e) => { e.preventDefault(); const nombre = nuevo.nombre.trim(), v = num(nuevo.v); if (!nombre || !v) return; const id = 'p' + Date.now().toString(36); setEstado('saving')
         proyectos.save({ id, nombre, notas: 'Agregado desde el flujo como valor global.', imprevistos: 0, orden: Date.now(), metrica: [1, 'global'], sobrantes: [], filas: [{ id: 'o00', cap: 'Cubierta y acabados', concepto: nombre + ', valor global', cantidad: '1', unidad: 'global', precio: String(v), detalle: 'Materiales y mano de obra juntos, por separar', origen: 'Valor dado por el dueño', tipo: 'Material' }] }).then(() => { setNuevo(null); setEstado('ok') }, () => setEstado('error')) }
 
-    const pro = l.reduce((s, b) => s + b.pro, 0), dif = l.reduce((s, b) => s + b.v - b.pro, 0), hechos = l.filter(b => b.hecho).length, fin = Math.max(0, ...l.map(b => b.m + b.n - 1)), low = r.reduce((a, x) => x.c < a.c ? x : a), neg = r.find(x => x.c < 0), ult = r[N - 1], cab = l.find(b => b.id === CABANA), lic = l.find(b => b.id === CABANA + LIC), hueco = cab && lic ? cab.m - (lic.m + lic.n - 1) : 9
+    const pro = l.reduce((s, b) => s + b.pro, 0), dif = l.reduce((s, b) => s + b.v - b.pro, 0), hechos = l.filter(b => b.hecho).length, fin = Math.max(0, ...l.map(b => b.m + b.n - 1)), low = r.reduce((a, x) => x.c < a.c ? x : a), neg = r.find(x => x.c < 0), ult = r[N - 1], cab = l.find(esCab), lic = l.find(b => b.id.endsWith(LIC)), hueco = cab && lic ? cab.m - (lic.m + lic.n - 1) : 9
     return <div className="vf">
         <div className="vf-op">
             {doc.opciones.length > 0 && <label>Opción<select id="vf-opcion" value={op ? op.id : ''} onChange={e => abrir(e.target.value)}>{!op && <option value="">Sin guardar</option>}{doc.opciones.map(o => <option key={o.id} value={o.id}>{o.nombre}{o === op && !igual ? ' (con cambios)' : ''}</option>)}</select></label>}
@@ -95,7 +95,7 @@ export default function Flujo({ todos, cuenta, marcar, marcas, aplicar, ajustes,
                     <button type="button" className="vf-val" title="Ver y cambiar el presupuesto" onClick={() => verDetalle(b.de)}>{pes(b.pro)}</button>
                     <input type="text" className={`vf-r${b.hecho ? ' is-si' : ''}`} id={'vf-r-' + b.id} inputMode="numeric" placeholder="Real" aria-label={`Valor real de ${b.nombre}, en pesos`} value={b.hecho ? pes(b.v) : ''} onChange={e => ponerReal(b.id, e.target.value)} /></div>
                 <div className="vf-via" onClick={e => { if (on && e.target === e.currentTarget) mover(b, Math.floor((e.clientX - e.currentTarget.getBoundingClientRect().left) / (e.currentTarget.clientWidth / (N + 1))), b.n) }}>
-                    {b.id === CABANA && on && desde <= N && <div className="vf-renta" style={{ left: desde * col + '%', width: (N + 1 - desde) * col + '%' }} />}
+                    {esCab(b) && on && desde <= N && <div className="vf-renta" style={{ left: desde * col + '%', width: (N + 1 - desde) * col + '%' }} />}
                     {on && <button type="button" className={`vf-bar${mueve === b.id ? ' is-mueve' : ''}`} style={{ left: `calc(${b.m * col}% + 1px)`, width: `calc(${b.n * col}% - 1px)` }} aria-label={`${b.nombre}: ${mesDe(b.m)}${b.n > 1 ? ' a ' + mesDe(b.m + b.n - 1) : ''}, ${mm(b.v)}`} onPointerDown={e => baja(e, b)} onPointerMove={arrastra} onPointerUp={suelta} onPointerCancel={suelta} onKeyDown={e => tecla(e, b)}>{mi(b.v)}<i /></button>}
                 </div></div> })}
             <h3>Lo que entra, lo que sale y lo que queda, en millones</h3>

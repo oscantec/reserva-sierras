@@ -27,7 +27,7 @@ import Publica from './Publica'
 import Cabana from './Cabana'
 import Taller from './Taller'
 import { conDespiece } from './despiece'
-import { VISTA_C, VISTA_C2, VISTA_C3, VISTA_C4, VISTA_C5, VISTA_C6, cabana } from './cabana'
+import { VISTA_C, VISTA_C2, VISTA_C3, VISTA_C4, VISTA_C5, VISTA_C6, VISTA_C7, cabana } from './cabana'
 import { VISTA_PU, VISTA_PU1, VISTA_PU2, VISTA_PU3, VISTA_PU4 } from './publica'
 import Empalme from './Empalme'
 import Ficha, { useEmpalmes, Tabla } from './Ficha'
@@ -207,7 +207,7 @@ export default function DisenoNuevo({ store, ajustes, proyectos }) {
 
     return (
         <div className={`diseno${draft ? ' is-drawing' : ''}`}>
-            <div className="dn-grupos" role="group" aria-label="Qué obra ver">{[['Entrada', [['via', 'Vía y parqueo'], ['traslado', 'Cubierta del parqueo'], ['portada', 'Portada']]], ['Vía pública, opciones', [['empalme', 'Empalme'], ['huella', 'Rampa en huellas'], ['publica', 'Vía completa']]], ['Casa', [['piscina', 'Piscina'], ['pergola', 'Pérgola'], ['terraza', 'Terraza']]], ['Lote', [['lindero', 'Lindero'], ['malla', 'Malla del camino'], ['cabana', 'Cabaña'], ['tanque', 'Tanque de agua']]], ['Para evaluar', [['caja', 'Cabaña de arriba']]]].map(([gr, l]) => <div key={gr}><span>{gr}</span><div className="diseno-compara dn-obras">{l.map(([id, t]) => <button key={id} type="button" aria-pressed={obra === id} onClick={() => abrir(id)}>{t}</button>)}</div></div>)}</div>
+            <div className="dn-grupos" role="group" aria-label="Qué obra ver">{[['Entrada', [['via', 'Vía y parqueo'], ['traslado', 'Cubierta del parqueo'], ['portada', 'Portada']]], ['Vía pública, opciones', [['empalme', 'Empalme'], ['huella', 'Rampa en huellas'], ['publica', 'Vía completa']]], ['Casa', [['piscina', 'Piscina'], ['pergola', 'Pérgola'], ['terraza', 'Terraza']]], ['Lote', [['lindero', 'Lindero'], ['malla', 'Malla del camino'], ['cabana', 'Cabaña de abajo'], ['tanque', 'Tanque de agua']]], ['Para evaluar', [['caja', 'Cabaña de arriba']]]].map(([gr, l]) => <div key={gr}><span>{gr}</span><div className="diseno-compara dn-obras">{l.map(([id, t]) => <button key={id} type="button" aria-pressed={obra === id} onClick={() => abrir(id)}>{t}</button>)}</div></div>)}</div>
             {CAMBIOS.length > 0 && <div className="diseno-compara" role="group" aria-label="Comparar"><button type="button" aria-pressed={!on} onClick={() => show(false)}>Hoy</button><button type="button" aria-pressed={on} onClick={() => show(true)}>Todo implementado</button></div>}
             {grados == null ? <p className="dnp-empty">Abriendo el 3D…</p> : <Lienzo key={grados} vista={vista} onView={setVista} onScene={onScene} onTap={tap} onFrame={frame} overlay={overlay} />}
             <div className="dns-bar" role="toolbar" aria-label="Marcar en el 3D">
@@ -353,17 +353,18 @@ export default function DisenoNuevo({ store, ajustes, proyectos }) {
                 <p className="dnp-status">Predimensionamiento con viento supuesto de 0,80 kN/m². "Trabaja al" es la demanda sobre la resistencia de la pieza. Falta medir en el sitio el ancho del portón y revisar que sus postes estén firmes.</p>
             </section>}
             {g != null && obra === 'cabana' && <section className="dnp dnt" aria-label="Cabaña del cuidador">
-                <div className="dnp-head"><h2>Cabaña del cuidador, 4,88 × 3,66 m</h2><span className="dnt-tag">Prediseño</span></div>
+                <div className="dnp-head"><h2>Cabaña de abajo, 4,88 × 3,66 m</h2><span className="dnt-tag">Prediseño</span></div>
                 <p className="dnp-status">Con la forma de la foto: la A con frente de vidrio, la caja con mirador, la escalera por fuera y el deck. Adentro caben tres personas, en 17,9 m². Queda en la marca nueva, en la parte casi plana, sobre columnas cortas y sin aplanar. Se corrió 80 cm para no tocar el corte de la zona de parqueo.</p>
-                <div className="dns-nivel" style={{ margin: '12px 0' }}><button type="button" onClick={() => { elegir('cabana', 'completa'); mirar(VISTA_C) }}>Ver frente</button><button type="button" onClick={() => { elegir('cabana', 'abierta'); mirar(VISTA_C2) }}>Ver adentro</button><button type="button" onClick={() => { elegir('cabana', 'completa'); mirar(VISTA_C6) }}>Ver alero</button><button type="button" onClick={() => { elegir('cabana', 'completa'); mirar(VISTA_C3) }}>Ver por atrás</button><button type="button" onClick={() => { elegir('cabana', 'completa'); mirar(VISTA_C4) }}>Ver estructura</button><button type="button" onClick={() => { elegir('cabana', 'completa'); mirar(VISTA_C5) }}>Ver tanques</button></div>
+                <div className="dns-nivel" style={{ margin: '12px 0' }}><button type="button" onClick={() => { elegir('cabana', 'completa'); mirar(VISTA_C) }}>Ver frente</button><button type="button" onClick={() => { elegir('cabana', 'abierta'); mirar(VISTA_C2) }}>Ver adentro</button><button type="button" onClick={() => { elegir('cabana', 'abierta'); mirar(VISTA_C7) }}>Ver cuartos</button><button type="button" onClick={() => { elegir('cabana', 'completa'); mirar(VISTA_C6) }}>Ver alero</button><button type="button" onClick={() => { elegir('cabana', 'completa'); mirar(VISTA_C3) }}>Ver por atrás</button><button type="button" onClick={() => { elegir('cabana', 'completa'); mirar(VISTA_C4) }}>Ver estructura</button><button type="button" onClick={() => { elegir('cabana', 'completa'); mirar(VISTA_C5) }}>Ver tanques</button></div>
                 <div className="diseno-compara" role="group" aria-label="Qué ver de la cabaña" style={{ margin: '14px 0' }}><button type="button" aria-pressed={!taller} onClick={() => setTaller(false)}>Presupuesto y diseño</button><button type="button" aria-pressed={taller} onClick={() => setTaller(true)}>Para el maestro</button></div>
                 {taller ? <Taller /> : <>
                 <Tabla p={empalmes[10]} />
                 <Cabana />
                 <h3 className="dnp-h3">Diseño</h3>
                 <table className="dnt-tabla dnt-dos"><tbody>
-                    <tr><td>Dormitorios</td><td>Cama de 1,40 m para la pareja y de 80 cm para el hijo, separadas por una división. Las camas y el clóset van donde baja el techo, que es donde no se necesita estar de pie</td></tr>
-                    <tr><td>Baño</td><td>1,22 × 1,83 m, con ducha, sanitario, lavamanos, ventana alta y puerta corrediza, para que no choque con la de entrada</td></tr>
+                    <tr><td>Cuartos</td><td>Dos cuartos cerrados: el de la pareja, de 2,38 × 2,00 m con cama de 1,40, y el del hijo, de 2,38 × 1,47 con cama de 80 cm. Cada uno con clóset bajo donde cae el techo, puerta y ventana que abre</td></tr>
+                    <tr><td>Puertas de adentro</td><td>Tres de Homecenter, en triplex de 70 × 200 cm, pintadas de verde como la de entrada: dos en los cuartos y una en el baño. Corren por fuera del cuarto, porque al abrir hacia adentro pegarían con las camas</td></tr>
+                    <tr><td>Baño</td><td>1,22 × 1,83 m, con ducha, sanitario, lavamanos y ventana alta</td></tr>
                     <tr><td>Cocina y mesa</td><td>Mesón de 1,75 m con lavaplatos y estufa, pegado al baño para que toda el agua quede en un solo muro. Mesa para tres</td></tr>
                     <tr><td>Deck</td><td>4,88 × 1,22 m, a todo lo ancho, con el marco metálico adelante y baranda de barrotes cada 12 cm, por el niño</td></tr>
                     <tr><td>Pasillo de atrás</td><td>4,88 × 0,61 m, a todo lo largo de la entrada. Va sobre las mismas viguetas del piso, que se alargan 61 cm. No lleva baranda porque queda a menos de 50 cm del terreno</td></tr>
@@ -378,8 +379,8 @@ export default function DisenoNuevo({ store, ajustes, proyectos }) {
                     <tr><td>Muros</td><td>Dobles, en Superboard o Eterboard: 8 mm por fuera y 6 mm por dentro, sobre bastidor de tubo de 50 mm. Quedan de 6,4 cm, con cámara de aire. Las divisiones llevan 6 mm por las dos caras y la pared inclinada, teja por fuera y 6 mm por dentro</td></tr>
                     <tr><td>Placas</td><td>Piso, deck, pasillo, mirador y peldaños en Superboard o Eterboard de 20 mm, con apoyo cada 61 cm</td></tr>
                     <tr><td>Fachadas</td><td>En el crema de la casa, con la estructura gris oscuro. El frente de la A, las ventanas y la corrediza van en policarbonato gris: deja pasar luz, pero no se ve a través</td></tr>
-                    <tr><td>Ventanas</td><td>Las tres abren y llevan angeo. La de la cocina abre hacia adentro, por la escalera. La corrediza lleva cerradura con llave, y sobre ventanas y puerta van remates de lámina</td></tr>
-                    <tr><td>Estructura</td><td>La A y la caja en tubo de 70 × 70 mm: de cada tubo salen dos patas de la A. Viguetas cada 61 cm. Calculada con 200 kg/m² adentro y 250 en deck y mirador</td></tr>
+                    <tr><td>Ventanas</td><td>Las cuatro abren y llevan angeo. La de la cocina abre hacia adentro, por la escalera. La corrediza lleva cerradura con llave, y sobre ventanas y puerta van remates de lámina</td></tr>
+                    <tr><td>Estructura</td><td>La A y la caja en tubo de 70 × 70 mm: de cada tubo salen dos patas de la A. Viguetas cada 61 cm; la del centro es de 2 mm porque carga la división de los cuartos. Calculada con 200 kg/m² adentro y 250 en deck y mirador</td></tr>
                     <tr><td>Cimientos</td><td>Seis pilotes de 30 cm y 1,50 m, hechos a mano y sin vigas de amarre. Son más cortos que antes porque el terreno es casi plano</td></tr>
                     <tr><td>Vecino</td><td>La A queda del lado del lindero, a unos 2,40 m y sin ventana hacia allá, y el mirador a más de 4,50 m. Por eso está al revés de la foto</td></tr>
                 </tbody></table>
@@ -389,8 +390,9 @@ export default function DisenoNuevo({ store, ajustes, proyectos }) {
             </section>}
             {g != null && obra === 'caja' && <section className="dnp dnt" aria-label="Cabaña de arriba, para evaluar">
                 <div className="dnp-head"><h2>Cabaña de arriba, 7,32 × 4,88 m</h2><span className="dnt-tag">Para evaluar</span></div>
-                <p className="dnp-status">La idea de la foto, optimizada para que cueste menos y con los colores de la casa: muros crema, teja y puerta verdes, acero oscuro. Solo se ve con este botón y no suma en el presupuesto.</p>
+                <p className="dnp-status">La idea de la foto, optimizada para que cueste menos y con los colores de la casa: muros crema, teja y puerta verdes, acero oscuro. Es una de las dos opciones de cabaña: en el presupuesto se suma esta o la de abajo, nunca las dos.</p>
                 <div className="dns-nivel" style={{ margin: '12px 0' }}><button type="button" onClick={() => { elegir('caja', 'completa'); mirar(VISTA_J) }}>Ver frente</button><button type="button" onClick={() => { elegir('caja', 'abierta'); mirar(VISTA_J2) }}>Ver adentro</button><button type="button" onClick={() => { elegir('caja', 'completa'); mirar(VISTA_J3) }}>Ver por atrás</button><button type="button" onClick={() => { elegir('caja', 'completa'); mirar(VISTA_J4) }}>Ver desde la galería</button></div>
+                <Tabla p={empalmes[13]} />
                 <CajaD />
                 <h3 className="dnp-h3">Diseño optimizado</h3>
                 <table className="dnt-tabla dnt-dos"><tbody>

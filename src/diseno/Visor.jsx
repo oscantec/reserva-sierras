@@ -4,7 +4,8 @@ import Flujo from './Flujo'
 import './visor.css'
 
 // Presupuesto: se marcan los proyectos, se cambian cantidades y precios, y se reparte la obra por meses. Las filas nuevas se agregan en Diseño Nuevo
-const GRUPOS = [['Entrada', ['via-parqueo', 'traslado-cubierta', 'portada-parqueadero']], ['Casa', ['piscina-295x630', 'pergola-420x500', 'terraza-610x244', 'arreglo-casa-grietas']], ['Lote', ['lindero-teja', 'malla-via', 'cabana-488x366', 'tanque-australiano']]]
+const GRUPOS = [['Entrada', ['via-parqueo', 'traslado-cubierta', 'portada-parqueadero']], ['Casa', ['piscina-295x630', 'pergola-420x500', 'terraza-610x244', 'arreglo-casa-grietas']], ['Lote', ['lindero-teja', 'malla-via', 'tanque-australiano']]]
+const ABAJO = 'cabana-488x366', ARRIBA = 'cabana-arriba-732x488', SI = ARRIBA + ':si', CABANAS = [ABAJO, ARRIBA] // dos opciones: se construye una. La de arriba solo cuenta si se marca
 const RAMPA = ['empalme-3-geocelda', 'empalme-4-huella', 'via-publica-182m'] // tres opciones de la misma obra: se cuenta una o ninguna
 const CAPS = ['Licencia', 'Tierra y base', 'Cimientos y anclajes', 'Estructura', 'Cubierta y acabados', 'Baño, cocina y redes', 'Transporte']
 const cash = (v) => '$' + Math.round(v).toLocaleString('es-CO'), num = (v) => (+v || 0).toLocaleString('es-CO', { maximumFractionDigits: 2 })
@@ -47,14 +48,14 @@ export default function Visor({ proyectos, ajustes }) {
     useEffect(() => ajustes.watch(l => { const v = l.find(r => r.id === 'visor'); if (v) { setFuera(v.fuera || []); setRampa(v.rampa || '') } }, () => {}), [ajustes])
     const guardar = (f, r) => { setFuera(f); setRampa(r); ajustes.save({ id: 'visor', fuera: f, rampa: r }).catch(() => {}) }
 
-    const grupos = useMemo(() => { if (!lista) return []; const ya = new Set([...GRUPOS.flatMap(g => g[1]), ...RAMPA]), ver = (id) => { const p = lista.find(q => q.id === id); return p && { p, c: cuentas(p) } }
+    const grupos = useMemo(() => { if (!lista) return []; const ya = new Set([...GRUPOS.flatMap(g => g[1]), ...CABANAS, ...RAMPA]), ver = (id) => { const p = lista.find(q => q.id === id); return p && { p, c: cuentas(p) } }
         const otros = lista.filter(p => !ya.has(p.id)).sort((a, b) => (a.orden || 0) - (b.orden || 0)).map(p => p.id)
-        return [...GRUPOS, ['Otros', otros]].map(([t, ids]) => [t, ids.map(ver).filter(Boolean)]).filter(g => g[1].length).concat([['Vía pública', RAMPA.map(ver).filter(Boolean)]]) }, [lista])
+        return [...GRUPOS, ['Otros', otros]].map(([t, ids]) => [t, ids.map(ver).filter(Boolean)]).filter(g => g[1].length).concat([['Cabaña', CABANAS.map(ver).filter(Boolean)], ['Vía pública', RAMPA.map(ver).filter(Boolean)]]) }, [lista])
 
     if (error) return <div className="vp"><p className="vp-aviso">No se pudo abrir el presupuesto. Revisa la conexión y vuelve a cargar la página.</p></div>
     if (!lista) return <div className="vp"><p className="vp-aviso">Abriendo el presupuesto…</p></div>
-    const cuenta = (x) => RAMPA.includes(x.p.id) ? rampa === x.p.id : !fuera.includes(x.p.id), todos = grupos.flatMap(g => g[1]), dentro = todos.filter(cuenta), T = (k) => suma(dentro, x => x.c[k])
-    const marcar = (id) => RAMPA.includes(id) ? guardar(fuera, rampa === id ? '' : id) : guardar(fuera.includes(id) ? fuera.filter(q => q !== id) : [...fuera, id], rampa)
+    const cuenta = (x) => RAMPA.includes(x.p.id) ? rampa === x.p.id : x.p.id === ARRIBA ? fuera.includes(SI) : !fuera.includes(x.p.id) && !(x.p.id === ABAJO && fuera.includes(SI)), todos = grupos.flatMap(g => g[1]), dentro = todos.filter(cuenta), T = (k) => suma(dentro, x => x.c[k])
+    const marcar = (id) => CABANAS.includes(id) ? guardar([...fuera.filter(q => q !== ABAJO && q !== SI), ...(todos.some(x => x.p.id === id && cuenta(x)) ? [ABAJO] : id === ARRIBA ? [ABAJO, SI] : [])], rampa) : RAMPA.includes(id) ? guardar(fuera, rampa === id ? '' : id) : guardar(fuera.includes(id) ? fuera.filter(q => q !== id) : [...fuera, id], rampa)
     const abrir = (id) => setAbiertos(a => a.includes(id) ? a.filter(q => q !== id) : [...a, id]), todosAbiertos = abiertos.length >= todos.length
     const verDetalle = (id) => { setFlujo(false); setAbiertos(a => a.includes(id) ? a : [...a, id]); setTimeout(() => document.getElementById('vp-' + id)?.scrollIntoView({ block: 'start' }), 60) }
 
@@ -67,8 +68,8 @@ export default function Visor({ proyectos, ajustes }) {
         {flujo ? <Flujo {...{ todos, cuenta, marcar, ajustes, proyectos, verDetalle }} marcas={{ fuera, rampa }} aplicar={guardar} rampas={RAMPA} /> : <>
         <div className="vp-barra"><p>Marca lo que quieres sumar. Toca un proyecto para ver y cambiar sus cantidades y precios.{estado !== 'ok' && <b role="status">{estado === 'saving' ? ' Guardando…' : ' No se pudo guardar. Revisa la conexión y vuelve a cambiar el dato.'}</b>}</p>
             <button type="button" onClick={() => setAbiertos(todosAbiertos ? [] : todos.map(x => x.p.id))}>{todosAbiertos ? 'Cerrar todo' : 'Abrir todo'}</button><button type="button" onClick={() => window.print()}>Imprimir o PDF</button></div>
-        {grupos.map(([t, l]) => { const si = l.filter(cuenta), via = t === 'Vía pública'; return <section key={t} className="vp-grupo" aria-label={t}>
-            <header><h2>{t}{via && <small>Son tres opciones de la misma obra: se suma una sola</small>}</h2>{COLS.map(([k, c]) => <span key={k} aria-hidden="true">{c}</span>)}</header>
+        {grupos.map(([t, l]) => { const si = l.filter(cuenta), via = t === 'Vía pública' ? 'Son tres opciones de la misma obra: se suma una sola' : t === 'Cabaña' ? 'Son dos opciones: se construye una sola' : ''; return <section key={t} className="vp-grupo" aria-label={t}>
+            <header><h2>{t}{via && <small>{via}</small>}</h2>{COLS.map(([k, c]) => <span key={k} aria-hidden="true">{c}</span>)}</header>
             <div className="vp-tabla">{l.map(x => { const id = x.p.id, on = cuenta(x), ver = abiertos.includes(id), m = x.p.metrica; return <article key={id} id={'vp-' + id} className={on ? '' : 'is-fuera'}>
                 <div className="vp-fila"><label><input type="checkbox" checked={on} onChange={() => marcar(id)} aria-label={`Sumar ${x.p.nombre}`} /></label>
                     <button type="button" aria-expanded={ver} onClick={() => abrir(id)}><span className="vp-nombre">{x.p.nombre}<small>{!on ? 'No se está sumando' : m && +m[0] > 1 ? `${cash(Math.round(x.c.total / m[0] / 1000) * 1000)} por ${m[1]}` : ''}</small></span><Cifras de={k => x.c[k]} /><i aria-hidden="true" /></button></div>
