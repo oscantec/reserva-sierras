@@ -567,7 +567,7 @@ function site(group, mats, around, lote, acceso) {
     quitar.forEach(q => { q.userData.obra = 'terraza' }); quitar.push(carpa, parasol)
     const tallo = new THREE.CylinderGeometry(0.1, 0.17, 1.1, 7).translate(0, 0.52, 0), hoja = mats.leaf.clone(); hoja.color.set('#5f8f3e')
     BP0.filter(q => enVia(q[0], q[1])).forEach(([x, z, s], i) => { const g = new THREE.Group(); g.add(new THREE.Mesh(plant, mats.banana), new THREE.Mesh(tallo, mats.trunk)); g.position.set(x, groundY(x, z) - 0.05, z); g.rotation.y = i * 1.3; g.scale.setScalar(s); g.userData.obra = 'via'; group.add(g); quitar.push(g) })
-    enCamino.forEach(([x, z, s]) => { const g = new THREE.Group(), y = groundY(x, z), copa = new THREE.Mesh(near, hoja), tr = new THREE.Mesh(trunk, mats.trunk); copa.position.y = s * 1.35; copa.scale.setScalar(s); tr.position.y = -0.2; tr.scale.set(s, s * 1.35 + 0.2, s); copa.castShadow = true; g.add(copa, tr); g.position.set(x, y, z); g.userData.obra = enVia(x, z) ? 'via' : enCaja(x, z) ? 'caja' : 'cabana'; group.add(g); quitar.push(g) })
+    enCamino.forEach(([x, z, s]) => { const g = new THREE.Group(), y = groundY(x, z), copa = new THREE.Mesh(near, hoja), tr = new THREE.Mesh(trunk, mats.trunk); copa.position.y = s * 1.35; copa.scale.setScalar(s); tr.position.y = -0.2; tr.scale.set(s, s * 1.35 + 0.2, s); copa.castShadow = true; g.add(copa, tr); g.position.set(x, y, z); g.userData.obra = enVia(x, z) ? 'via' : enCaja(x, z) ? 'caja' : 'cabana'; g.userData.otra = enCabana(x, z) ? 'cabana' : ''; group.add(g); quitar.push(g) })
     return { clearView, routes, quitar }
 }
 
