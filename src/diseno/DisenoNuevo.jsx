@@ -15,6 +15,8 @@ import { VISTA_K, VISTA_G, VISTA_P as VISTA_E0, VISTA_T, VISTA_V, rebajeVia } fr
 import Lindero, { Alzado } from './Lindero'
 import { DetalleM, PerfilM } from './Malla'
 import { CorteT, PlantaT } from './Tanque'
+import CajaD from './Caja'
+import { ALTO_COL, AL_LINDERO_J, VISTA_J, VISTA_J2, VISTA_J3, VISTA_J4 } from './caja'
 import { AL_LINDERO, CORTE_MAX, CORTE_V, DISTANCIA, VISTA_TA, VISTA_TA2, VISTA_TA3, rebajeTanque } from './tanque'
 import { VISTA_M, VISTA_M2, VISTA_M3, estructuraM, quitarCerca } from './malla'
 import { VISTA_L, VISTA_L3, estructuraL } from './lindero'
@@ -31,7 +33,7 @@ import Empalme from './Empalme'
 import Ficha, { useEmpalmes, Tabla } from './Ficha'
 import { VISTA_E, VISTA_H, VISTA_TB, rebaje } from './empalme'
 const VISTA_S = { p: new THREE.Vector3(-11.5, -1.9, 12.8), t: new THREE.Vector3(-5.6, -1.4, 9.2) }
-const VISTAS = { pergola: VISTA, piscina: VISTA_P, via: VISTA_V, portada: VISTA_PO, empalme: VISTA_E, huella: VISTA_H, lindero: VISTA_L, malla: VISTA_M2, tanque: VISTA_TA, traslado: VISTA_Q, publica: VISTA_PU, cabana: VISTA_C }, num1 = (v) => v.toLocaleString('es-CO', { maximumFractionDigits: 1 })
+const VISTAS = { pergola: VISTA, piscina: VISTA_P, via: VISTA_V, portada: VISTA_PO, empalme: VISTA_E, huella: VISTA_H, lindero: VISTA_L, malla: VISTA_M2, tanque: VISTA_TA, caja: VISTA_J, traslado: VISTA_Q, publica: VISTA_PU, cabana: VISTA_C }, num1 = (v) => v.toLocaleString('es-CO', { maximumFractionDigits: 1 })
 import './diseno.css'
 
 // Trabaja sobre una copia propia del 3D (carpeta modelo): lo que cambie aquí no toca la página pública
@@ -105,7 +107,7 @@ export default function DisenoNuevo({ store, ajustes, proyectos }) {
         })
     }
     // Dos vistas: "Hoy" y "Todo implementado", con todas las obras a la vez. El empalme y la rampa en huellas son la misma obra: se ve la última que se abrió
-    const RAMPA = ['empalme', 'huella', 'publica'], vive = (o) => onRef.current && (!RAMPA.includes(o) || o === cual.current.rampa)
+    const RAMPA = ['empalme', 'huella', 'publica'], vive = (o) => onRef.current && (o !== 'caja' || o === cual.current.obra) && (!RAMPA.includes(o) || o === cual.current.rampa)
     const seVe = (c) => vive(c.obra) && (!c.opcion || c.opcion === (c.obra === cual.current.obra ? cual.current.opcion : c.obra === 'empalme' ? 'geo' : 'completa')), tapa = (q) => vive(q.userData.obra)
     const onScene = useCallback((api) => {
         const { scene, G, mats, controls, dom, camera } = api
@@ -205,7 +207,7 @@ export default function DisenoNuevo({ store, ajustes, proyectos }) {
 
     return (
         <div className={`diseno${draft ? ' is-drawing' : ''}`}>
-            <div className="dn-grupos" role="group" aria-label="Qué obra ver">{[['Entrada', [['via', 'Vía y parqueo'], ['traslado', 'Cubierta del parqueo'], ['portada', 'Portada']]], ['Vía pública, opciones', [['empalme', 'Empalme'], ['huella', 'Rampa en huellas'], ['publica', 'Vía completa']]], ['Casa', [['piscina', 'Piscina'], ['pergola', 'Pérgola'], ['terraza', 'Terraza']]], ['Lote', [['lindero', 'Lindero'], ['malla', 'Malla del camino'], ['cabana', 'Cabaña'], ['tanque', 'Tanque de agua']]]].map(([gr, l]) => <div key={gr}><span>{gr}</span><div className="diseno-compara dn-obras">{l.map(([id, t]) => <button key={id} type="button" aria-pressed={obra === id} onClick={() => abrir(id)}>{t}</button>)}</div></div>)}</div>
+            <div className="dn-grupos" role="group" aria-label="Qué obra ver">{[['Entrada', [['via', 'Vía y parqueo'], ['traslado', 'Cubierta del parqueo'], ['portada', 'Portada']]], ['Vía pública, opciones', [['empalme', 'Empalme'], ['huella', 'Rampa en huellas'], ['publica', 'Vía completa']]], ['Casa', [['piscina', 'Piscina'], ['pergola', 'Pérgola'], ['terraza', 'Terraza']]], ['Lote', [['lindero', 'Lindero'], ['malla', 'Malla del camino'], ['cabana', 'Cabaña'], ['tanque', 'Tanque de agua']]], ['Para evaluar', [['caja', 'Cabaña de arriba']]]].map(([gr, l]) => <div key={gr}><span>{gr}</span><div className="diseno-compara dn-obras">{l.map(([id, t]) => <button key={id} type="button" aria-pressed={obra === id} onClick={() => abrir(id)}>{t}</button>)}</div></div>)}</div>
             {CAMBIOS.length > 0 && <div className="diseno-compara" role="group" aria-label="Comparar"><button type="button" aria-pressed={!on} onClick={() => show(false)}>Hoy</button><button type="button" aria-pressed={on} onClick={() => show(true)}>Todo implementado</button></div>}
             {grados == null ? <p className="dnp-empty">Abriendo el 3D…</p> : <Lienzo key={grados} vista={vista} onView={setVista} onScene={onScene} onTap={tap} onFrame={frame} overlay={overlay} />}
             <div className="dns-bar" role="toolbar" aria-label="Marcar en el 3D">
@@ -384,6 +386,29 @@ export default function DisenoNuevo({ store, ajustes, proyectos }) {
                 <h3 className="dnp-h3">Piezas</h3>
                 <Piezas k={conDespiece(cabana())} />
                 <p className="dnp-status">Es un predimensionamiento. Falta medir en sitio la pendiente y la distancia al lindero, ubicar y medir el foso séptico, medir el recorrido de la luz, y revisar viento, sismo, uniones y el empuje de la ladera.</p></>}
+            </section>}
+            {g != null && obra === 'caja' && <section className="dnp dnt" aria-label="Cabaña de arriba, para evaluar">
+                <div className="dnp-head"><h2>Cabaña de arriba, 7,32 × 4,88 m</h2><span className="dnt-tag">Para evaluar</span></div>
+                <p className="dnp-status">La idea de la foto, optimizada para que cueste menos y con los colores de la casa: muros crema, teja y puerta verdes, acero oscuro. Solo se ve con este botón y no suma en el presupuesto.</p>
+                <div className="dns-nivel" style={{ margin: '12px 0' }}><button type="button" onClick={() => { elegir('caja', 'completa'); mirar(VISTA_J) }}>Ver frente</button><button type="button" onClick={() => { elegir('caja', 'abierta'); mirar(VISTA_J2) }}>Ver adentro</button><button type="button" onClick={() => { elegir('caja', 'completa'); mirar(VISTA_J3) }}>Ver por atrás</button><button type="button" onClick={() => { elegir('caja', 'completa'); mirar(VISTA_J4) }}>Ver desde la galería</button></div>
+                <CajaD />
+                <h3 className="dnp-h3">Diseño optimizado</h3>
+                <table className="dnt-tabla dnt-dos"><tbody>
+                    <tr><td>Tamaño</td><td>26,8 m² cerrados y 8,9 de galería cubierta. Tres placas de largo por dos de fondo: el piso sale en 12 placas enteras, sin recortes</td></tr>
+                    <tr><td>Adentro</td><td>Un solo espacio con cocina, mesa para dos, sofá cama y cama doble. El baño y el clóset van atrás</td></tr>
+                    <tr><td>Columnas</td><td>Ocho, metidas 1,22 m bajo la galería. Así las de adelante bajan a {num1(Math.min(...ALTO_COL[1]))} a {num1(Math.max(...ALTO_COL[1]))} m y las viguetas trabajan con menos luz. Adelante en tubo de 100 × 100 × 2 mm y atrás de 70 × 70 × 1,5</td></tr>
+                    <tr><td>Piso</td><td>Trece viguetas C 150 × 50 cada 61 cm, una por perfil de 6 m, sobre dos vigas dobles C 150 × 50 × 2. Las siete que cargan los parales de la baranda van de 2 mm y las demás de 1,5</td></tr>
+                    <tr><td>Techo</td><td>Una sola agua en teja verde, con 12 % de caída hacia atrás y canal. El marco de lámina doblada la tapa por el frente y los lados</td></tr>
+                    <tr><td>Ventanas</td><td>En policarbonato gris, de 2,10 m de alto: todas salen de una lámina. Corrediza, vidrio fijo, ventana en cinta y una angosta</td></tr>
+                    <tr><td>Muros</td><td>Dobles: 8 mm por fuera y 6 por dentro. Los costados de la galería van en color madera, con pintura</td></tr>
+                    <tr><td>Lindero</td><td>La esquina más cercana queda a {num1(AL_LINDERO_J)} m</td></tr>
+                    <tr><td>Agua</td><td>Baja sola desde los tanques de arriba: no lleva tanques propios. El desagüe se supuso hasta una caja de la casa, a unos 15 m</td></tr>
+                </tbody></table>
+                <h3 className="dnp-h3">Trabajo de las piezas</h3>
+                <table className="dnt-tabla dnt-dos"><tbody>
+                    <tr><td>Viguetas de piso</td><td>81 % en el voladizo de la galería, y 93 % en las que además reciben el empuje de la baranda</td></tr><tr><td>Vigas dobles</td><td>89 %</td></tr><tr><td>Vigas del techo, C 150 × 50 × 1,5</td><td>86 %</td></tr><tr><td>Correas</td><td>87 %</td></tr>
+                </tbody></table>
+                <p className="dnp-status">Predimensionamiento con carga viva de 1,8 kN/m² adentro y 3,5 en la galería. Faltan viento, sismo, uniones y suelo; medir la pendiente y el lindero; y confirmar los árboles: en el modelo hay dos en el sitio.</p>
             </section>}
             {g != null && obra === 'tanque' && <section className="dnp dnt" aria-label="Tanque australiano de reserva de agua">
                 <div className="dnp-head"><h2>Tanque australiano de reserva, 12.000 litros</h2><span className="dnt-tag">Prediseño</span></div>
